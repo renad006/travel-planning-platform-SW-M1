@@ -411,6 +411,16 @@ as a type there and the project's TypeScript settings require type-only
 imports for that.
 ================================================
 ================================================
+Date: 2026-11-28
+Student: Arwa
+Tool: Claude
+Related Requirement: FLT-01 to FLT-30 (Frontend Integration)
+Prompt:
+Help me build the Next.js Airline Dashboard for Member 2. I need a flights list with status badges (Scheduled/Cancelled/Departed), filters, a "Create Flight" form, a "Manage" page to add/edit cabins and cancel flights, and a Bookings page with a CSV download button.
+How the output was used:
+Built the frontend pages, connected them to my backend endpoints using the httpOnly cookies for auth, and verified that all data (seats, statuses, times) displays correctly. Tested the CSV download and cabin error handling in the browser.
+================================================
+================================================
 Date: 2026-11-11
 Student: Suha 
 Tool: Claude

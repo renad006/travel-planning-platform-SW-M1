@@ -18,6 +18,7 @@ import { Airport, AirportDocument } from '../reference-data/schemas/airport.sche
 import { CreateAirlineDto } from './dto/create-airline.dto';
 import { CreateCabinDto } from './dto/create-cabin.dto';
 import { CreateFlightDto } from './dto/create-flight.dto';
+import { ListAirlineFlightsDto } from './dto/list-airline-flights.dto';
 import { ListAirlinesDto } from './dto/list-airlines.dto';
 import { ListAirportsDto } from './dto/list-airports.dto';
 import { PaginationDto } from './dto/pagination.dto';
@@ -190,6 +191,23 @@ export class FlightsService {
       departure: this.timeView(flight.departureTime, o.timeZone),
       arrival: this.timeView(flight.arrivalTime, d.timeZone),
       durationMinutes: Math.round((flight.arrivalTime.getTime() - flight.departureTime.getTime()) / 60000),
+    };
+  }
+
+  /**
+   * One cabin as the frontend sees it (details page + airline dashboard).
+   * totalSeats lets the moderator's edit form know the current capacity, and
+   * totalSeats - availableSeats = seats already held or booked (the minimum allowed, FLT-05).
+   */
+  private cabinView(c: any) {
+    return {
+      cabinId: c._id,
+      cabinClass: c.cabinClass,
+      price: c.price,
+      totalSeats: c.totalSeats,
+      availableSeats: c.totalSeats - c.heldSeats - c.bookedSeats,
+      freeBags: c.freeBags,
+      maxWeightKg: c.maxWeightKg,
     };
   }
 
@@ -867,19 +885,69 @@ export class FlightsService {
       departure: view.departure,
       arrival: view.arrival,
       durationMinutes: view.durationMinutes,
-      cabins: cabins.map((c) => ({
-        cabinId: c._id,
-        cabinClass: c.cabinClass,
-        price: c.price,
-        availableSeats: c.totalSeats - c.heldSeats - c.bookedSeats,
-        freeBags: c.freeBags,
-        maxWeightKg: c.maxWeightKg,
-      })),
+      // FLT-05: the dashboard locks the airport fields when this is true
+      hasBookings:
+        !!flight.hasBookings || cabins.some((c) => c.heldSeats + c.bookedSeats > 0),
+      cabins: cabins.map((c) => this.cabinView(c)),
       baggagePolicy: airline.baggagePolicy ?? null,
       cancellationPolicy: [...(airline.cancellationPolicy ?? [])].sort(
         (a: CancellationTier, b: CancellationTier) => b.daysBeforeDeparture - a.daysBeforeDeparture,
       ),
     };
+  }
+
+  // ================================================================
+  // Airline dashboard: all flights of one airline (FLT-30 status, GEN-05 pagination)
+  // ================================================================
+
+  /**
+   * Every flight of the airline, whatever its status (Scheduled / Cancelled / Departed),
+   * latest departure first, 10 per page. Moderator: own airline only. Admin: any airline.
+   */
+  async listAirlineFlights(airlineId: string, dto: ListAirlineFlightsDto, user: AuthUser) {
+    const airline = await this.loadManagedAirline(airlineId, user, true);
+    const page = dto.page ?? 1;
+    const limit = dto.limit ?? 10;
+    const filter: Record<string, any> = { airlineId: airline._id };
+    if (dto.status) filter.status = dto.status;
+
+    const [flights, total] = await Promise.all([
+      this.flightModel
+        .find(filter)
+        .sort({ departureTime: -1, _id: 1 })
+        .skip((page - 1) * limit)
+        .limit(limit)
+        .lean(),
+      this.flightModel.countDocuments(filter),
+    ]);
+
+    const codes = [...new Set(flights.flatMap((f) => [f.originAirport, f.destinationAirport]))];
+    const [airports, cabins] = await Promise.all([
+      this.findAirportMap(codes),
+      this.cabinModel
+        .find({ flightId: { $in: flights.map((f) => f._id) } })
+        .sort({ price: 1 })
+        .lean(),
+    ]);
+
+    const data = flights.map((f) => {
+      const view = this.flightView(f, airports.get(f.originAirport), airports.get(f.destinationAirport));
+      const own = cabins.filter((c) => c.flightId.toString() === f._id.toString());
+      return {
+        _id: view._id,
+        flightNumber: view.flightNumber,
+        status: view.status,
+        origin: view.origin,
+        destination: view.destination,
+        departure: view.departure,
+        arrival: view.arrival,
+        durationMinutes: view.durationMinutes,
+        hasBookings: !!f.hasBookings || own.some((c) => c.heldSeats + c.bookedSeats > 0),
+        cabins: own.map((c) => this.cabinView(c)),
+      };
+    });
+
+    return { data, page, limit, total, totalPages: Math.ceil(total / limit) };
   }
 
   // ================================================================
