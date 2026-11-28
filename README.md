@@ -58,7 +58,10 @@ To test protected endpoints in Swagger, call `POST /api/auth/login` first. The J
 - **Status**: A flight becomes `Departed` automatically once its departure time passes (FLT-30).
 - **Time zones** (GEN-06): Every flight time is returned as UTC, local time and the airport's time zone.
 - **Seat inventory**: Holding, confirming and releasing seats is atomic, so held plus booked seats can never exceed a cabin's capacity. Member 3's bookings use these methods.
-
+### Frontend (Milestone 2)
+* **Airline Dashboard (`/dashboard/airline/flights`)**: Interactive UI for moderators to view all their flights, filter by status (Scheduled, Cancelled, Departed), and see seat availability.
+* **Flight Management**: Forms to create new flights, manage cabins (Economy, Business, etc.), and cancel scheduled flights.
+* **Bookings & Export**: A dedicated page to view passenger bookings for a flight and download the passenger list as a CSV file (FLT-29).
 ## Flight Bookings & Itinerary Budgeting (Member 3)
 
 - **Flight bookings** (`/api/flight-bookings`): Booking summary before payment (FLT-19, FLT-21), atomic 10-minute seat hold so seats can never be overbooked, with a job that releases expired holds (FLT-22). After booking is `Confirmed` with a unique reference and a PDF e-ticket (FLT-23). The user can list their bookings as Upcoming, Past and Cancelled (FLT-25) and cancel one after seeing the refund from the airline's tiers (FLT-26). Ownership is enforced (other users get 404).

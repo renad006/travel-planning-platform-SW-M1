@@ -35,6 +35,7 @@ import { Role } from '../common/enums/role.enum';
 import { CreateAirlineDto } from './dto/create-airline.dto';
 import { CreateCabinDto } from './dto/create-cabin.dto';
 import { CreateFlightDto } from './dto/create-flight.dto';
+import { ListAirlineFlightsDto } from './dto/list-airline-flights.dto';
 import { ListAirlinesDto } from './dto/list-airlines.dto';
 import { ListAirportsDto } from './dto/list-airports.dto';
 import { PaginationDto } from './dto/pagination.dto';
@@ -123,6 +124,20 @@ export class FlightsController {
     @CurrentUser() user: AuthUser,
   ) {
     return this.flightsService.setLogo(id, file, user);
+  }
+
+  @Get('airlines/:id/flights')
+  @Roles(Role.ADMIN, Role.AIRLINE_MODERATOR)
+  @ApiOperation({
+    summary:
+      'Airline dashboard: all flights of an airline (Scheduled / Cancelled / Departed, FLT-30), 10 per page, optional status filter (moderator: own airline)',
+  })
+  listAirlineFlights(
+    @Param('id') id: string,
+    @Query() dto: ListAirlineFlightsDto,
+    @CurrentUser() user: AuthUser,
+  ) {
+    return this.flightsService.listAirlineFlights(id, dto, user);
   }
 
   @Put('airlines/:id/baggage-policy')
