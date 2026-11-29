@@ -1403,3 +1403,13 @@ Help me build the Tag Page (`/tags/[tag]`) that shows all published posts with a
 How the output was used:
 Created `app/(public)/tags/[tag]/page.tsx`. Used `getPostsByTag` from `features/blog/api.ts`. Reused the card layout from the Blog List page. Verified clicking a tag on the Blog List correctly routes to this page.
 ================================================================================
+================================================================================
+Date: 2026-11-29
+Student: Noor
+Tool: deepseek
+Related Requirement: BLG-03
+Prompt:
+Help me build the "My Posts" dashboard (protected route `/my/posts`). It needs to be a Client Component that fetches the logged-in user's posts (including drafts) and displays them in a table with Edit/Delete actions.
+How the output was used:
+Created `app/(user)/my/posts/page.tsx`. Split the API file into `api.client.ts` (for client-side auth fetches) and `api.ts` (for server-side SSR/ISR fetches) to fix a `next/headers` build error. Used `useAuth()` and `useEffect` to fetch and display data.
+================================================================================
