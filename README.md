@@ -140,3 +140,5 @@ To test protected endpoints in Swagger, call `POST /api/auth/login` first. The J
 - **My Posts Dashboard** (`/my/posts`): Table view of drafts and published posts with Edit and Delete actions (BLG-03).
 - **Create/Edit Post** (`/my/posts/create`, `/my/posts/[id]/edit`): Forms with title, body, tag management (max 5, max 30 chars), and Draft/Published status (BLG-01, BLG-04, BLG-08).
 - **Report Button**: Reusable Client Component that opens a modal to report posts, comments, reviews, or itineraries (GEN-09).
+- **Admin Moderation** (`/dashboard/admin/reports`): Resolve user reports (dismiss, hide, delete) with a custom confirmation modal (GEN-10).
+- **Admin Audit Logs** (`/dashboard/admin/audit-logs`): View a chronological history of all moderation actions (GEN-07).
