@@ -24,8 +24,8 @@ const [showToast, setShowToast] = useState(false);
       try {
         const data = await getMyPosts(1);
         setPosts(data.data || []); // Backend returns { data: [...], meta: {...} }
-      } catch (err: any) {
-        setError(err.message || "Failed to load your posts");
+      } catch (err: unknown) {
+        setError(err instanceof Error ? err.message : "Failed to load your posts");
       } finally {
         setLoading(false);
       }

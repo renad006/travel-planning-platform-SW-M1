@@ -84,11 +84,11 @@ export default async function BlogPage({
               
                            <div className="mb-3">
                 <Link 
-                  href={`/authors/${(post.authorId as any)?._id || post.authorId}`} 
+                  href={`/authors/${(post.authorId as { _id: string; name: string })._id || post.authorId}`} 
                   className="inline-flex items-center gap-1.5 bg-brand-maroon/10 text-brand-maroon text-xs font-bold px-3 py-1.5 rounded-full hover:bg-brand-maroon hover:text-background transition-all duration-200"
                 >
                   <UserIcon />
-                  By {(post.authorId as any)?.name || 'Author'}
+                  By { (post.authorId as { _id: string; name: string }).name|| 'Author'}
                 </Link>
               </div>
               <h2 className="text-2xl font-bold text-brand-navy mb-2 line-clamp-2">{post.title}</h2>

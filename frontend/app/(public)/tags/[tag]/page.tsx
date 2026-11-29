@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { getPostsByTag } from '@/features/blog/api';
+import { Post } from '@/features/blog/types';
 
 export default async function TagPage({
   params,
@@ -34,7 +35,7 @@ export default async function TagPage({
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {posts.map((post: any) => (
+          {posts.map((post: Post) => (
             <div key={post._id} className="border border-slate-gray rounded-lg p-6 shadow-sm hover:shadow-md transition-shadow flex flex-col">
               <h2 className="text-2xl font-bold text-primary mb-2 line-clamp-2">{post.title}</h2>
               <p className="text-coffee mb-4 line-clamp-3 flex-grow">{post.body}</p>

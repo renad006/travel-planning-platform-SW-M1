@@ -30,8 +30,8 @@ export default function EditPostPage() {
         setBody(post.body);
         setStatus(post.status);
         setTags(post.tags || []);
-      } catch (err) {
-        setError("Failed to load post. It may not exist or you don't have permission.");
+      } catch (err: unknown) {
+        setError(err instanceof Error ? err.message : "Failed to load your posts");
       } finally {
         setLoading(false);
       }

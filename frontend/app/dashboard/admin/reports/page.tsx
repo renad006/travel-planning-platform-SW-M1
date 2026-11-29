@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState } from "react";
 import { getOpenReports, resolveReport } from "@/features/admin/api.client";
 
 interface Report {
@@ -29,34 +29,32 @@ export default function AdminReportsPage() {
   const [note, setNote] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
-  // Moved fetchReports up and wrapped it in useCallback
-  const fetchReports = useCallback(async () => {
-    try {
-      const data = await getOpenReports();
-      setReports(data.data || []);
-    } catch (err) {
-      setError("Failed to load reports.");
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  // Now useEffect can safely call it
   useEffect(() => {
-    fetchReports();
-  }, [fetchReports]);
+    let isMounted = true;
+    async function loadData() {
+      try {
+        const data = await getOpenReports();
+        if (isMounted) setReports(data.data || []);
+      } catch {
+        if (isMounted) setError("Failed to load reports.");
+      } finally {
+        if (isMounted) setLoading(false);
+      }
+    }
+    loadData();
+    return () => { isMounted = false; };
+  }, []);
 
   async function handleResolve() {
     if (!selectedReport || !action) return;
     setSubmitting(true);
     try {
       await resolveReport(selectedReport, action, note);
-      // Remove the resolved report from the list
       setReports((prev) => prev.filter((r) => r._id !== selectedReport));
       setSelectedReport(null);
       setNote("");
       setAction(null);
-    } catch (err) {
+    } catch {
       alert("Failed to resolve report.");
     } finally {
       setSubmitting(false);
