@@ -35,3 +35,11 @@ export const ROLE_HOME: Record<Role, string> = {
 export function homeForRole(role: Role): string {
   return ROLE_HOME[role];
 }
+/** Shape returned by the flights endpoints: { data, page, limit, total, totalPages }. */
+export type PagedData<T> = {
+  data: T[];
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+};
