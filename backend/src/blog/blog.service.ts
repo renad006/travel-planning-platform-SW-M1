@@ -50,9 +50,10 @@ export class BlogService {
       ];
     }
 
-    const [posts, total] = await Promise.all([
+        const [posts, total] = await Promise.all([
       this.postModel
         .find(query)
+        .populate('authorId', 'name') // <--- ADD THIS LINE
         .sort({ interactionScore: -1, publishedAt: -1 })
         .skip(skip)
         .limit(limit)
@@ -334,10 +335,9 @@ export class BlogService {
   }
 
   // Fix: Added the missing GET single post method
-  async getPostById(postId: string, userId?: string) {
-    const post = await this.postModel.findById(postId);
+    async getPostById(postId: string, userId?: string) {
+    const post = await this.postModel.findById(postId).populate('authorId', 'name'); // <--- ADD THIS
     if (!post) throw new NotFoundException('Post not found');
-
     const authorIdStr = post.authorId.toString();
 
     if (post.status === PostStatus.DRAFT && authorIdStr !== userId) {
