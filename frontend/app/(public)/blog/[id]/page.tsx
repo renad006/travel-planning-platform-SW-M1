@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import LikeButton from '@/features/blog/components/LikeButton';
 import CommentSection from '@/features/blog/components/CommentSection';
 import ReportButton from '@/features/blog/components/ReportButton';
+import Image from 'next/image';
 
 const MessageIcon = () => (
   <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="transition-transform duration-200 group-hover:scale-110">
@@ -28,8 +29,9 @@ export default async function PostDetailPage({
 
   return (
     <div className="container mx-auto p-4 max-w-3xl mt-8">
-      <Link href="/blog" className="text-brand-steel hover:text-brand-navy font-semibold mb-6 inline-block transition-colors">
-        ← Back to Blog
+               <Link href="/blog" className="group text-brand-steel hover:text-brand-navy font-semibold mb-6 inline-flex items-center gap-2 transition-colors">
+        <span className="transition-transform duration-200 group-hover:-translate-x-1">←</span>
+        Back to Blog
       </Link>
 
       <article className="border border-brand-steel/30 rounded-xl p-8 bg-background shadow-sm">
@@ -77,7 +79,7 @@ export default async function PostDetailPage({
         {post.images && post.images.length > 0 && (
           <div className="grid grid-cols-2 gap-4 mb-8">
             {post.images.map((img) => (
-               <img key={img.id} src={img.url} alt="Post image" className="rounded-lg object-cover w-full h-48" />
+          <Image key={img.id} src={img.url} alt="Post image" width={500} height={300} className="rounded-lg object-cover w-full h-48" />
             ))}
           </div>
         )}
@@ -93,9 +95,9 @@ export default async function PostDetailPage({
       </div>
 
       <CommentSection 
-        postId={post._id} 
-        initialComments={post.comments || []} 
-      />
+      postId={post._id}
+       initialComments={post.comments || []} />
+       
     </div>
   );
 }

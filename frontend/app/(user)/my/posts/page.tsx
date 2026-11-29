@@ -4,10 +4,11 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { deleteMyPost, getMyPosts } from "@/features/blog/api.client";
 import { useAuth } from "@/lib/auth";
+import { Post } from '@/features/blog/types';
 
 export default function MyPostsPage() {
   const { user, loading: authLoading } = useAuth();
-  const [posts, setPosts] = useState<any[]>([]);
+const [posts, setPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   
@@ -45,7 +46,7 @@ const [showToast, setShowToast] = useState(false);
       setShowToast(true);
       setTimeout(() => setShowToast(false), 3000);
       
-    } catch (err) {
+    } catch { /* ignore */ } {
       alert("Failed to delete post");
     }
   }
@@ -68,7 +69,7 @@ const [showToast, setShowToast] = useState(false);
 
       {posts.length === 0 ? (
         <div className="text-center py-20 border-2 border-dashed border-brand-steel/30 rounded-lg bg-background">
-          <p className="text-brand-steel text-lg mb-4">You haven't written any posts yet.</p>
+          <p className="text-brand-steel text-lg mb-4">You haven&apos;t written any posts yet.</p>
           <Link href="/my/posts/create" className="text-brand-navy font-semibold hover:underline">
             Write your first post →
           </Link>

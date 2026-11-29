@@ -1,8 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { getOpenReports, resolveReport } from "@/features/admin/api.client";
 
+interface Report {
+  _id: string;
+  targetType: string;
+  targetId: string;
+  reporterId: string;
+  reason: string;
+}
 
 const ShieldIcon = () => (
   <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-green-500 mb-4">
@@ -12,7 +19,7 @@ const ShieldIcon = () => (
 );
 
 export default function AdminReportsPage() {
-  const [reports, setReports] = useState<any[]>([]);
+  const [reports, setReports] = useState<Report[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   
@@ -22,11 +29,8 @@ export default function AdminReportsPage() {
   const [note, setNote] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
-  useEffect(() => {
-    fetchReports();
-  }, []);
-
-  async function fetchReports() {
+  // Moved fetchReports up and wrapped it in useCallback
+  const fetchReports = useCallback(async () => {
     try {
       const data = await getOpenReports();
       setReports(data.data || []);
@@ -35,7 +39,12 @@ export default function AdminReportsPage() {
     } finally {
       setLoading(false);
     }
-  }
+  }, []);
+
+  // Now useEffect can safely call it
+  useEffect(() => {
+    fetchReports();
+  }, [fetchReports]);
 
   async function handleResolve() {
     if (!selectedReport || !action) return;
@@ -67,7 +76,7 @@ export default function AdminReportsPage() {
       <h1 className="text-3xl font-bold text-brand-navy mb-8">Moderation Reports</h1>
       {error && <div className="bg-brand-maroon/10 text-brand-maroon p-4 rounded-md mb-4">{error}</div>}
 
-           {reports.length === 0 ? (
+      {reports.length === 0 ? (
         <div className="text-center py-20 border-2 border-dashed border-brand-steel/30 rounded-lg bg-background flex flex-col items-center justify-center">
           <ShieldIcon />
           <p className="text-brand-steel text-lg">No open reports. The community is safe!</p>
@@ -95,19 +104,19 @@ export default function AdminReportsPage() {
                   <td className="p-4 text-right space-x-3">
                     <button 
                       onClick={() => openModal(report._id, 'dismiss')}
-                      className="text-brand-steel font-semibold text-sm hover:underline transition-colors"
+                      className="text-brand-steel font-semibold text-sm hover:underline transition-colors hover:scale-105"
                     >
                       Dismiss
                     </button>
                     <button 
                       onClick={() => openModal(report._id, 'hide')}
-                      className="text-brand-navy font-semibold text-sm hover:underline transition-colors"
+                      className="text-brand-navy font-semibold text-sm hover:underline transition-colors hover:scale-105"
                     >
                       Hide
                     </button>
                     <button 
                       onClick={() => openModal(report._id, 'delete')}
-                      className="text-brand-maroon font-semibold text-sm hover:underline transition-colors"
+                      className="text-brand-maroon font-semibold text-sm hover:underline transition-colors hover:scale-105"
                     >
                       Delete
                     </button>

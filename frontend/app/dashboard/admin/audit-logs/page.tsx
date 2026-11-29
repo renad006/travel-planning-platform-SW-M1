@@ -3,9 +3,18 @@
 import { useEffect, useState } from "react";
 import { getAuditLogs } from "@/features/admin/api.client";
 
+interface AuditLog {
+  _id: string;
+  action: string;
+  targetType: string;
+  targetId: string;
+  actorId: string;
+  timestamp: string;
+}
+
 export default function AuditLogsPage() {
-  const [logs, setLogs] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
+    const [logs, setLogs] = useState<AuditLog[]>([]);
+    const [loading, setLoading] = useState(true);
 
     useEffect(() => {
     async function fetchLogs() {

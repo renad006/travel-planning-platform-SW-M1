@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
-import { api, ApiError } from "@/lib/api";
+import {  ApiError } from "@/lib/api";
 import { getMyPostById, updatePost } from "@/features/blog/api.client";
 import Link from "next/link";
 

@@ -53,7 +53,7 @@ export default function CreatePostPage() {
     setLoading(true);
 
     try {
-      const newPost = await api.post<any>("/api/posts", {
+      await api.post<any>("/api/posts", {
         title,
         body,
         tags,

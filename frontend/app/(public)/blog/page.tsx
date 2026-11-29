@@ -35,9 +35,9 @@ export default async function BlogPage({
 
   try {
     data = await getPublicPosts({ page, tag, q });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("FETCH ERROR:", error);
-    errorMsg = error.message || "Unknown error occurred";
+    errorMsg = error instanceof Error ? error.message : "Unknown error";
   }
 
   if (errorMsg) {
@@ -82,16 +82,15 @@ export default async function BlogPage({
                     {data.items.map((post) => (
             <div key={post._id} className="border border-brand-steel/30 rounded-lg p-6 bg-background shadow-sm hover:shadow-md transition-shadow flex flex-col">
               
-              <div className="mb-3">
+                           <div className="mb-3">
                 <Link 
-                  href={`/authors/${(post.authorId as any)._id || post.authorId}`} 
+                  href={`/authors/${(post.authorId as any)?._id || post.authorId}`} 
                   className="inline-flex items-center gap-1.5 bg-brand-maroon/10 text-brand-maroon text-xs font-bold px-3 py-1.5 rounded-full hover:bg-brand-maroon hover:text-background transition-all duration-200"
                 >
                   <UserIcon />
-                  By {(post.authorId as any).name || 'Author'}
+                  By {(post.authorId as any)?.name || 'Author'}
                 </Link>
               </div>
-
               <h2 className="text-2xl font-bold text-brand-navy mb-2 line-clamp-2">{post.title}</h2>
               
               {/* Changed text to navy */}

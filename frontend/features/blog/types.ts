@@ -2,7 +2,7 @@ import { Paginated } from '@/lib/types';
 
 export interface Post {
   _id: string;
-  authorId: string;
+  authorId: string | { _id: string, name: string }
   title: string;
   body: string;
   tags: string[];
@@ -29,4 +29,9 @@ export interface Comment {
   isHidden: boolean;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface SinglePost extends Post {
+  comments?: Comment[];
+  likedByMe?: boolean;
 }
