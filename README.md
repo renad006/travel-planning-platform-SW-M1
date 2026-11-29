@@ -136,3 +136,4 @@ To test protected endpoints in Swagger, call `POST /api/auth/login` first. The J
 - **Author Profile** (`/authors/[id]`): Public profile showing author name, join date, and their published posts (BLG-12).
 - **Tag Page** (`/tags/[tag]`): Filtered view of all posts with a specific tag (BLG-08).
 - **My Posts** (`/my/posts`): Protected dashboard showing the user's own posts (drafts and published) with edit/delete actions (BLG-03).
+- **Create Post** (`/my/posts/create`): Form to create a post with title, body, max 5 tags, and Draft/Published status (BLG-01, BLG-08).
