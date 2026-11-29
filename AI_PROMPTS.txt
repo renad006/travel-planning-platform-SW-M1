@@ -1433,3 +1433,13 @@ Help me build the "My Posts" dashboard, Create Post form, Edit Post form, and a 
 How the output was used:
 Created `app/(user)/my/posts/page.tsx`, `create/page.tsx`, and `[id]/edit/page.tsx`. Split API logic into `api.client.ts` and `api.ts`. Built a custom Tailwind modal with brand tokens and proper validation. Added a centered toast notification for delete success.
 ================================================================================
+================================================================================
+Date: 2026-11-29
+Student: Noor
+Tool: deepseek
+Related Requirement: GEN-09
+Prompt:
+Help me build a reusable ReportButton Client Component. It needs to open a modal to ask for a reason, submit to the backend, and handle 409 (already reported) and 401 (login) errors cleanly.
+How the output was used:
+Created `ReportButton.tsx`. Used the shared `api` wrapper and `ApiError`. Added a custom Tailwind modal with brand colors. Added a success state. Added it to the Post Detail page for testing.
+================================================================================
