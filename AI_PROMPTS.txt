@@ -1423,3 +1423,13 @@ Help me build the Create Post form. It needs title, body, tags (max 5, max 30 ch
 How the output was used:
 Created `app/(user)/my/posts/create/page.tsx`. Used `useState` for form fields and tag management. Sent a POST request via the client `api` wrapper. Redirected to `/my/posts` on success.
 ================================================================================
+================================================================================
+Date: 2026-11-29
+Student: Noor
+Tool: deepseek
+Related Requirement: BLG-01, BLG-03, BLG-04, BLG-08
+Prompt:
+Help me build the "My Posts" dashboard, Create Post form, Edit Post form, and a custom Delete confirmation modal. I need the modal to use the specific brand color tokens (Tan, Navy, Maroon) and have a hollow-to-filled hover effect on the buttons. I also need a centered toast notification after a successful deletion.
+How the output was used:
+Created `app/(user)/my/posts/page.tsx`, `create/page.tsx`, and `[id]/edit/page.tsx`. Split API logic into `api.client.ts` and `api.ts`. Built a custom Tailwind modal with brand tokens and proper validation. Added a centered toast notification for delete success.
+================================================================================

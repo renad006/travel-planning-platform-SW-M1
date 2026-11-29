@@ -137,3 +137,5 @@ To test protected endpoints in Swagger, call `POST /api/auth/login` first. The J
 - **Tag Page** (`/tags/[tag]`): Filtered view of all posts with a specific tag (BLG-08).
 - **My Posts** (`/my/posts`): Protected dashboard showing the user's own posts (drafts and published) with edit/delete actions (BLG-03).
 - **Create Post** (`/my/posts/create`): Form to create a post with title, body, max 5 tags, and Draft/Published status (BLG-01, BLG-08).
+- **My Posts Dashboard** (`/my/posts`): Table view of drafts and published posts with Edit and Delete actions (BLG-03).
+- **Create/Edit Post** (`/my/posts/create`, `/my/posts/[id]/edit`): Forms with title, body, tag management (max 5, max 30 chars), and Draft/Published status (BLG-01, BLG-04, BLG-08).
