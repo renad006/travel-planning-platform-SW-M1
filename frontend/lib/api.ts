@@ -52,6 +52,7 @@ function refreshSession(): Promise<boolean> {
 function redirectToLogin() {
   const { pathname, search } = window.location;
   if (pathname === "/login" || pathname === "/register") return;
+  // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- full-page redirect outside React is intentional
   window.location.href = `/login?returnTo=${encodeURIComponent(pathname + search)}`;
 }
 
