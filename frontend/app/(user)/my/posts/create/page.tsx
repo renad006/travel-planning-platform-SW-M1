@@ -53,7 +53,7 @@ export default function CreatePostPage() {
     setLoading(true);
 
     try {
-      const newPost = await api.post<any>("/api/posts", {
+     await api.post("/api/posts", {
         title,
         body,
         tags,
@@ -62,14 +62,14 @@ export default function CreatePostPage() {
 
       // Redirect to the post's edit page or the my-posts page
       router.push("/my/posts");
-    } catch (err) {
-      if (err instanceof ApiError) {
-        setError(err.messages.join(", "));
-      } else {
-        setError("Failed to create post.");
-      }
-      setLoading(false);
-    }
+    } catch (err: unknown) {
+  if (err instanceof ApiError) {
+    setError(err.messages.join(", "));
+  } else {
+    setError("Failed to create post.");
+  }
+  setLoading(false);
+}
   };
 
   return (

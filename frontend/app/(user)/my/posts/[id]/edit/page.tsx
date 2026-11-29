@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
-import { api, ApiError } from "@/lib/api";
+import {  ApiError } from "@/lib/api";
 import { getMyPostById, updatePost } from "@/features/blog/api.client";
 import Link from "next/link";
 
@@ -30,8 +30,8 @@ export default function EditPostPage() {
         setBody(post.body);
         setStatus(post.status);
         setTags(post.tags || []);
-      } catch (err) {
-        setError("Failed to load post. It may not exist or you don't have permission.");
+      } catch (err: unknown) {
+        setError(err instanceof Error ? err.message : "Failed to load your posts");
       } finally {
         setLoading(false);
       }
