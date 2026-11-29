@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import LikeButton from '@/features/blog/components/LikeButton';
 import CommentSection from '@/features/blog/components/CommentSection';
+import ReportButton from '@/features/blog/components/ReportButton';
 
 // ISR: Revalidate every 60 seconds
 export const revalidate = 60;
@@ -66,6 +67,10 @@ export default async function PostDetailPage({
         </div>
       </article>
 
+      <div className="flex justify-end mt-4">
+        <ReportButton targetType="post" targetId={post._id} />
+      </div>
+      
       {/* Placeholder for Comments (We will build this next) */}
       <div className="mt-12 border-t border-slate-gray/50 pt-8">
         <h3 className="text-2xl font-bold text-primary mb-4">Comments</h3>

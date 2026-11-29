@@ -56,12 +56,12 @@ const [showToast, setShowToast] = useState(false);
     <div className="container mx-auto p-6 max-w-5xl mt-8">
       <div className="flex justify-between items-center mb-8">
         <h1 className="text-3xl font-bold text-brand-navy">My Posts</h1>
-        <Link 
-          href="/my/posts/create" 
-          className="bg-brand-navy text-background font-semibold px-6 py-2 rounded-md hover:opacity-90 transition-opacity"
-        >
-          + Create New Post
-        </Link>
+       <Link 
+  href="/my/posts/create" 
+  className="bg-brand-navy text-background font-semibold px-6 py-2 rounded-md transition-all duration-200 hover:scale-105 hover:opacity-90 active:scale-95 shadow-sm hover:shadow-md"
+>
+  + Create New Post
+</Link>
       </div>
 
       {error && <div className="bg-brand-maroon/10 text-brand-maroon p-4 rounded-md mb-4">{error}</div>}

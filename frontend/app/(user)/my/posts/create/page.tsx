@@ -84,14 +84,14 @@ export default function CreatePostPage() {
       {error && <div className="bg-red-50 text-red-500 p-4 rounded-md mb-6">{error}</div>}
 
       <form onSubmit={handleSubmit} className="bg-white border border-slate-gray rounded-lg p-6 shadow-sm">
-        {/* Title */}
+               {/* Title */}
         <div className="mb-6">
-          <label className="block text-sm font-semibold text-primary mb-2">Title *</label>
+          <label className="block text-sm font-semibold text-brand-navy mb-2">Title *</label>
           <input
             type="text"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            className="w-full border border-slate-gray rounded-md p-2 focus:ring-2 focus:ring-primary"
+            className="w-full border border-brand-steel/40 rounded-md p-2 focus:ring-2 focus:ring-brand-navy focus:border-transparent outline-none transition-all"
             placeholder="My Trip to Paris..."
             required
           />
@@ -99,11 +99,11 @@ export default function CreatePostPage() {
 
         {/* Body */}
         <div className="mb-6">
-          <label className="block text-sm font-semibold text-primary mb-2">Body *</label>
+          <label className="block text-sm font-semibold text-brand-navy mb-2">Body *</label>
           <textarea
             value={body}
             onChange={(e) => setBody(e.target.value)}
-            className="w-full border border-slate-gray rounded-md p-2 focus:ring-2 focus:ring-primary"
+            className="w-full border border-brand-steel/40 rounded-md p-2 focus:ring-2 focus:ring-brand-navy focus:border-transparent outline-none transition-all"
             rows={8}
             placeholder="Write your story here..."
             required
@@ -123,19 +123,25 @@ export default function CreatePostPage() {
               maxLength={30}
               onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), handleAddTag())}
             />
-            <button
-              type="button"
-              onClick={handleAddTag}
-              className="bg-brand-tan text-primary font-semibold px-4 rounded-md"
-            >
-              Add
-            </button>
+                   <button 
+  type="button" 
+  onClick={handleAddTag} 
+  className="bg-brand-tan text-brand-navy font-semibold px-6 rounded-md transition-all duration-200 hover:opacity-80 hover:scale-105 active:scale-95 shadow-sm"
+>
+  Add
+</button>
           </div>
           <div className="flex flex-wrap gap-2">
             {tags.map((t) => (
               <span key={t} className="bg-brand-tan/40 text-primary text-sm px-3 py-1 rounded-full flex items-center gap-2">
                 {t}
-                <button type="button" onClick={() => handleRemoveTag(t)} className="text-red-500 hover:text-red-700">×</button>
+                <button 
+  type="button" 
+  onClick={() => handleRemoveTag(t)} 
+  className="text-brand-maroon font-bold text-lg transition-transform hover:scale-125"
+>
+  ×
+</button>
               </span>
             ))}
           </div>
@@ -169,16 +175,19 @@ export default function CreatePostPage() {
         </div>
 
         <div className="flex justify-end gap-4 pt-4 border-t border-slate-gray/30">
-          <Link href="/my/posts" className="text-slate-gray font-semibold py-2">
+                    <Link 
+            href="/my/posts" 
+            className="text-brand-steel font-semibold py-2 px-4 rounded-md transition-colors hover:bg-brand-steel/10 hover:text-brand-navy"
+            >
             Cancel
-          </Link>
-          <button
-            type="submit"
-            disabled={loading}
-            className="bg-primary text-white font-semibold px-6 py-2 rounded-md hover:bg-opacity-90 disabled:opacity-50"
-          >
+            </Link>
+           <button 
+            type="submit" 
+            disabled={loading} 
+            className="bg-brand-navy text-background font-semibold px-6 py-2 rounded-md transition-all duration-200 hover:opacity-90 hover:scale-105 active:scale-95 shadow-md hover:shadow-lg disabled:opacity-50 disabled:hover:scale-100"
+            >
             {loading ? "Saving..." : "Save Post"}
-          </button>
+            </button>
         </div>
       </form>
     </div>

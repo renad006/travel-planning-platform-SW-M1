@@ -1,4 +1,7 @@
 import { api } from '@/lib/api';
+export async function submitReport(data: { targetType: 'post' | 'comment' | 'review' | 'itinerary', targetId: string, reason: string }) {
+  return api.post('/api/reports', data);
+}
 
 export async function getMyPosts(page: number = 1) {
   return api.get<any>('/api/posts/mine', { params: { page } });
