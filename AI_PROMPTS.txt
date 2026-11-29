@@ -1413,3 +1413,13 @@ Help me build the "My Posts" dashboard (protected route `/my/posts`). It needs t
 How the output was used:
 Created `app/(user)/my/posts/page.tsx`. Split the API file into `api.client.ts` (for client-side auth fetches) and `api.ts` (for server-side SSR/ISR fetches) to fix a `next/headers` build error. Used `useAuth()` and `useEffect` to fetch and display data.
 ================================================================================
+================================================================================
+Date: 2026-11-29
+Student: Noor
+Tool: deepseek
+Related Requirement: BLG-01, BLG-08
+Prompt:
+Help me build the Create Post form. It needs title, body, tags (max 5, max 30 chars), and a Draft/Published status toggle.
+How the output was used:
+Created `app/(user)/my/posts/create/page.tsx`. Used `useState` for form fields and tag management. Sent a POST request via the client `api` wrapper. Redirected to `/my/posts` on success.
+================================================================================
