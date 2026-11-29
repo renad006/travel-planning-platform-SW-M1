@@ -1453,3 +1453,13 @@ Help me build the Admin Dashboard for moderation (Reports and Audit Logs). It ne
 How the output was used:
 Created `dashboard/admin/layout.tsx` with custom SVG icons and hover effects. Created `reports/page.tsx` and `audit-logs/page.tsx`. Added the API functions to `features/admin/api.client.ts`. Verified that resolving a report logs the action and displays it in the audit log table.
 ================================================================================
+================================================================================
+Date: 2026-11-29
+Student: Noor
+Tool: deepseek
+Related Requirement: BLG-02, BLG-05, BLG-06, BLG-07, GEN-09
+Prompt:
+Help me refine the Blog List and Single Post UI. I need to replace emojis with SVG icons, add hover scaling effects to all buttons (Like, Report, Edit, Delete), add a custom tooltip on the comment link, and fix the scroll-to-comments behavior.
+How the output was used:
+Updated `blog/page.tsx`, `[id]/page.tsx`, `CommentSection.tsx`, `LikeButton.tsx`, and `ReportButton.tsx`. Used native SVG icons, `group-hover` for tooltips, `scroll-mt-24` for anchor scrolling, and `hover:scale-105` for interactivity. Fixed the Like button state by fetching it on mount.
+================================================================================

@@ -15,6 +15,8 @@ export interface Post {
   publishedAt?: string;
   createdAt: string;
   updatedAt: string;
+  likedByMe?: boolean; // <--- ADD THIS
+  comments?: Comment[]; // (We'll add this too since getPostById returns it)
 }
 
 export type PaginatedPosts = Paginated<Post>;

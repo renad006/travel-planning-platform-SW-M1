@@ -94,8 +94,8 @@ export default async function BlogPage({
 
               <h2 className="text-2xl font-bold text-brand-navy mb-2 line-clamp-2">{post.title}</h2>
               
-              {/* Changed text to Slate Gray (brand-steel) */}
-              <p className="text-brand-steel mb-4 line-clamp-3 flex-grow">{post.body}</p>
+              {/* Changed text to navy */}
+              <p className="text-brand-navy mb-4 line-clamp-3 flex-grow">{post.body}</p>
               
               <div className="flex flex-wrap gap-2 mb-4">
                 {post.tags.map((t: string) => (

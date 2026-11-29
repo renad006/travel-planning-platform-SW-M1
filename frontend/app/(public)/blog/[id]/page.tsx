@@ -5,6 +5,12 @@ import LikeButton from '@/features/blog/components/LikeButton';
 import CommentSection from '@/features/blog/components/CommentSection';
 import ReportButton from '@/features/blog/components/ReportButton';
 
+const MessageIcon = () => (
+  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="transition-transform duration-200 group-hover:scale-110">
+    <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>
+  </svg>
+);
+
 // ISR: Revalidate every 60 seconds
 export const revalidate = 60;
 
@@ -16,40 +22,55 @@ export default async function PostDetailPage({
   const resolvedParams = await params;
   const post = await getPostById(resolvedParams.id);
 
-  // If the post doesn't exist, show the 404 page
   if (!post) {
     notFound();
   }
 
   return (
     <div className="container mx-auto p-4 max-w-3xl mt-8">
-      <Link href="/blog" className="text-slate-gray hover:text-primary mb-6 inline-block">
+      <Link href="/blog" className="text-brand-steel hover:text-brand-navy font-semibold mb-6 inline-block transition-colors">
         ← Back to Blog
       </Link>
 
-      <article className="border border-slate-gray rounded-xl p-8 bg-white shadow-sm">
-        <h1 className="text-4xl font-bold text-primary mb-4">{post.title}</h1>
+      <article className="border border-brand-steel/30 rounded-xl p-8 bg-background shadow-sm">
+        <h1 className="text-4xl font-bold text-brand-navy mb-4">{post.title}</h1>
         
         <div className="flex flex-wrap gap-2 mb-6">
           {post.tags.map((t) => (
             <Link 
               key={t} 
-              href={`/blog?tag=${t}`}
-              className="bg-brand-tan text-primary text-sm px-3 py-1 rounded-full font-semibold hover:opacity-80"
+              href={`/tags/${t}`}
+              className="bg-brand-tan text-brand-navy text-sm px-3 py-1 rounded-full font-semibold hover:opacity-80 transition-opacity"
             >
               #{t}
             </Link>
           ))}
         </div>
 
-        <div className="text-slate-gray text-sm mb-8 flex gap-4 border-b border-slate-gray/30 pb-4">
+        <div className="flex items-center justify-between text-sm text-brand-steel mb-8 border-b border-brand-steel/30 pb-4">
           <span>Published: {new Date(post.publishedAt || post.createdAt).toLocaleDateString()}</span>
-          <LikeButton 
-  postId={post._id} 
-  initialLikes={post.likeCount} 
-  initialLikedByMe={(post as any).likedByMe || false} 
-/>
-          <span>💬 {post.commentCount} Comments</span>
+          
+          <div className="flex items-center gap-6">
+            <LikeButton 
+              postId={post._id} 
+              initialLikes={post.likeCount} 
+              initialLikedByMe={post.likedByMe || false} 
+            />
+
+            {/* The Interactive Comment Link */}
+                       <a 
+              href="#comments" 
+              className="group flex items-center gap-1.5 hover:text-brand-navy transition-colors relative"
+            >
+              <MessageIcon /> 
+              <span>{post.commentCount} Comments</span>
+              
+              {/* Custom Tooltip */}
+              <span className="absolute -bottom-8 left-1/2 -translate-x-1/2 bg-brand-navy text-background text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none z-10">
+                Click to see comments
+              </span>
+            </a>
+          </div>
         </div>
 
         {/* Images Grid */}
@@ -62,7 +83,7 @@ export default async function PostDetailPage({
         )}
 
         {/* Post Body */}
-        <div className="text-coffee leading-relaxed whitespace-pre-wrap text-lg">
+        <div className="text-brand-navy leading-relaxed whitespace-pre-wrap text-lg">
           {post.body}
         </div>
       </article>
@@ -70,15 +91,11 @@ export default async function PostDetailPage({
       <div className="flex justify-end mt-4">
         <ReportButton targetType="post" targetId={post._id} />
       </div>
-      
-      {/* Placeholder for Comments (We will build this next) */}
-      <div className="mt-12 border-t border-slate-gray/50 pt-8">
-        <h3 className="text-2xl font-bold text-primary mb-4">Comments</h3>
-       <CommentSection 
-  postId={post._id} 
-  initialComments={(post as any).comments || []} 
-/>
-      </div>
+
+      <CommentSection 
+        postId={post._id} 
+        initialComments={post.comments || []} 
+      />
     </div>
   );
 }

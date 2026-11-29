@@ -45,9 +45,9 @@ export default function ReportButton({
 
   return (
     <>
-      <button 
+           <button 
         onClick={() => setIsOpen(true)}
-        className="text-brand-steel text-sm hover:text-brand-maroon hover:underline transition-colors"
+        className="text-brand-maroon text-sm font-semibold transition-all duration-200 hover:scale-105 hover:text-brand-navy"
       >
         Report
       </button>
