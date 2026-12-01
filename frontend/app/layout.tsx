@@ -1,9 +1,10 @@
-import { ToastProvider } from "@/components/ui/toast";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { AuthProvider } from "@/lib/auth";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
+import MustChangePasswordGate from "@/components/layout/MustChangePasswordGate";
+import { ToastProvider } from "@/components/ui/toast";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -30,6 +31,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col">
         <AuthProvider>
           <ToastProvider>
+            <MustChangePasswordGate />
             <Navbar />
             <main className="flex-1">{children}</main>
             <Footer />
