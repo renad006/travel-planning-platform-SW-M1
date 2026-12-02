@@ -1522,3 +1522,13 @@ Help me refine the Blog List and Single Post UI. I need to replace emojis with S
 How the output was used:
 Updated `blog/page.tsx`, `[id]/page.tsx`, `CommentSection.tsx`, `LikeButton.tsx`, and `ReportButton.tsx`. Used native SVG icons, `group-hover` for tooltips, `scroll-mt-24` for anchor scrolling, and `hover:scale-105` for interactivity. Fixed the Like button state by fetching it on mount.
 ================================================================================
+================================================================================
+Date: 2026-12-02
+Student: Noor
+Tool: deepseek
+Related Requirement: BLG-10
+Prompt:
+Help me integrate the shared ImageUploader component into the Create and Edit Post forms. The backend requires the post to be created first, then the image uploaded separately using FormData.
+How the output was used:
+Updated `create/page.tsx` and `[id]/edit/page.tsx`. Added state for `selectedFile` and `currentImageUrl`. In `handleSubmit`, saved the post first, then called `uploadPostImage` with the new post ID. Verified the image renders on the post detail page.
+================================================================================
