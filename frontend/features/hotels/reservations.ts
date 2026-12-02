@@ -25,6 +25,9 @@ export interface Reservation {
   cancelledBy?: "user" | "hotel";
   refundPercentage?: number;
   refundAmount?: number;
+  /** Payment and refund records (used by Member 5's payment and refund views). */
+  paymentId?: string;
+  refundId?: string;
 }
 
 export type ReservationGroups = Record<"upcoming" | "past" | "cancelled", Reservation[]>;

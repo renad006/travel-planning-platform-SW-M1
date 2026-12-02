@@ -42,6 +42,7 @@ export type Payment = {
   bookingType: BookingType;
   bookingId: string;
   amount: number;
+  refundedAmount?: number;
   currency?: string;
   status: PaymentStatus;
   failureReason?: string;
