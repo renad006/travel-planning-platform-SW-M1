@@ -932,6 +932,65 @@ test-mode PaymentIntents/Refunds via the actual webhook (not simulated): a "pay"
 change ($50 difference) completed and applied correctly; a "refund" change ($100 fare 
 drop) applied instantly
 ================================================
+================================================================================
+Date: 2026-12-01
+Student: Malak Haytham
+Tool: Claude
+Related Requirement: PAY-01, PAY-02, PAY-03, PAY-04
+Prompt:
+Extract my Member 5 tasks from the Milestone 2 frontend division document and
+the team notes, then help me build the checkout page: policies acceptance,
+Stripe Payment Element, retry on failure, hold expiry countdown, and a result
+step that waits for the booking to be confirmed.
+How the output was used:
+Used the task list to order my work. Used the generated CheckoutFlow,
+StripePayForm, PoliciesPanel and RefundStatusBadge components as the base for
+the checkout feature, then reviewed them, ran eslint and tsc, and tested them
+against the real backend.
+================================================================================
+
+================================================================================
+Date: 2026-12-02
+Student: Malak Haytham
+Tool: Claude
+Related Requirement: PAY-01
+Prompt:
+My payment shows "Still processing" and the booking stays pending. The Stripe
+CLI listener shows no events. How do I forward webhook events to the backend?
+How the output was used:
+Learned that the webhook is the only thing that confirms the booking, that
+stripe listen needs the --events flag, and that STRIPE_WEBHOOK_SECRET in the
+backend .env must match the secret printed by the listener. Fixed my local
+setup and re-tested until the booking became Confirmed.
+================================================================================
+
+================================================================================
+Date: 2026-12-02
+Student: Malak Haytham
+Tool: Claude
+Related Requirement: PAY-01, PAY-02
+Prompt:
+The checkout page shows empty policies. This is the JSON returned by
+GET /api/hotel-bookings/:id. Fix the policies panel so it displays the
+cancellation tiers.
+How the output was used:
+Found that the data is in policiesSnapshot with cancellationTiers
+(daysBeforeDeparture, refundPercentage). Used the rewritten PoliciesPanel and
+updated the types and CheckoutFlow to read policiesSnapshot.
+================================================================================
+
+================================================================================
+Date: 2026-12-02
+Student: Malak Haytham
+Tool: Claude
+Related Requirement: PAY-01, PAY-03
+Prompt:
+Build the payment detail page that shows the amount, status, booking link and
+refund status for a payment.
+How the output was used:
+Used the generated PaymentDetail component and the /payments/[id] page, then
+checked the types, lint and the page against a real payment.
+================================================================================
 ================================================
 Date: 2026-11-06
 Student: Malak Elsadek
