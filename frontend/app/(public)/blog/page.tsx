@@ -79,29 +79,36 @@ export default async function BlogPage({
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    {data.items.map((post) => (
-            <div key={post._id} className="border border-brand-steel/30 rounded-lg p-6 bg-background shadow-sm hover:shadow-md transition-shadow flex flex-col">
+                         {data.items.map((post) => (
+            <div 
+              key={post._id} 
+              // Added group, hover:-translate-y-1, and transition-all for the bounce
+              className="group border-2 border-brand-coffee/40 rounded-lg p-6 bg-background shadow-sm hover:shadow-lg hover:border-brand-coffee hover:-translate-y-1 transition-all duration-200 flex flex-col"
+            >
               
-                           <div className="mb-3">
+              <div className="mb-3">
                 <Link 
-                  href={`/authors/${(post.authorId as { _id: string; name: string })._id || post.authorId}`} 
+                  href={`/authors/${(post.authorId as any)?._id || post.authorId}`} 
                   className="inline-flex items-center gap-1.5 bg-brand-maroon/10 text-brand-maroon text-xs font-bold px-3 py-1.5 rounded-full hover:bg-brand-maroon hover:text-background transition-all duration-200"
                 >
                   <UserIcon />
-                  By { (post.authorId as { _id: string; name: string }).name|| 'Author'}
+                  By {(post.authorId as any)?.name || 'Author'}
                 </Link>
               </div>
-              <h2 className="text-2xl font-bold text-brand-navy mb-2 line-clamp-2">{post.title}</h2>
+
+              {/* Added group-hover:text-brand-maroon to the title */}
+              <h2 className="text-2xl font-bold text-brand-navy mb-2 line-clamp-2 group-hover:text-brand-maroon transition-colors">
+                {post.title}
+              </h2>
               
-              {/* Changed text to navy */}
-              <p className="text-brand-navy mb-4 line-clamp-3 flex-grow">{post.body}</p>
+              <p className="text-brand-steel mb-4 line-clamp-3 flex-grow">{post.body}</p>
               
               <div className="flex flex-wrap gap-2 mb-4">
                 {post.tags.map((t: string) => (
                   <Link 
                     key={t} 
                     href={`/tags/${t}`}
-                    className="bg-brand-tan/40 text-brand-navy text-xs px-3 py-1 rounded-full font-semibold hover:bg-brand-tan transition-colors"
+                    className="bg-brand-tan/40 text-brand-navy text-xs px-3 py-1 rounded-full font-semibold hover:bg-brand-tan transition-colors z-10"
                   >
                     #{t}
                   </Link>
@@ -110,24 +117,20 @@ export default async function BlogPage({
 
               <div className="flex items-center justify-between mt-auto pt-4 border-t border-brand-steel/20">
                 <div className="text-sm text-brand-steel flex items-center gap-4">
-                  
-                  {/* Made the Heart Maroon */}
                   <span className="flex items-center gap-1.5 text-brand-maroon font-medium">
                     <HeartIcon /> {post.likeCount}
                   </span>
-                  
                   <span className="flex items-center gap-1.5">
                     <MessageIcon /> {post.commentCount}
                   </span>
                 </div>
                 
-                {/* Dynamic Read More Link */}
                 <Link 
                   href={`/blog/${post._id}`} 
-                  className="group flex items-center gap-1 text-brand-navy font-semibold text-sm transition-colors hover:text-brand-maroon"
+                  className="group/link flex items-center gap-1 text-brand-navy font-semibold text-sm transition-colors hover:text-brand-maroon"
                 >
                   Read more 
-                  <span className="transition-transform duration-200 group-hover:translate-x-1">
+                  <span className="transition-transform duration-200 group-hover/link:translate-x-1">
                     →
                   </span>
                 </Link>
