@@ -1546,3 +1546,13 @@ Help me integrate the shared ImageUploader component into the Create and Edit Po
 How the output was used:
 Updated `create/page.tsx` and `[id]/edit/page.tsx`. Added state for `selectedFile` and `currentImageUrl`. In `handleSubmit`, saved the post first, then called `uploadPostImage` with the new post ID. Verified the image renders on the post detail page.
 ================================================================================
+================================================================================
+Date: 2026-12-02
+Student: Noor
+Tool: deepseek
+Related Requirement: BLG-03
+Prompt:
+Make the rows in the "My Posts" table clickable to view the post, add a hover tooltip saying "Click to view post", and replace the emojis with solid SVG icons (Maroon heart, Slate Gray message).
+How the output was used:
+Updated `my/posts/page.tsx`. Added `useRouter` for navigation, `e.stopPropagation()` on the Edit/Delete buttons to prevent row navigation, and applied `hover:scale-[1.01]` and a custom tooltip.
+================================================================================
