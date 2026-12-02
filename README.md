@@ -143,3 +143,4 @@ To test protected endpoints in Swagger, call `POST /api/auth/login` first. The J
 - **Admin Moderation** (`/dashboard/admin/reports`): Resolve user reports (dismiss, hide, delete) with a custom confirmation modal (GEN-10).
 - **Admin Audit Logs** (`/dashboard/admin/audit-logs`): View a chronological history of all moderation actions (GEN-07).
 - **Images (BLG-10)**: Create/Edit Post forms now use the shared `ImageUploader` component to upload cover images (JPG/PNG, max 5MB).
+- **My Posts Table**: Rows are now clickable to view the post, with a hover tooltip and solid SVG icons for likes/comments (BLG-03).
