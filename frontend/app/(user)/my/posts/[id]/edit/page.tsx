@@ -2,9 +2,10 @@
 
 import { useState, useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
-import {  ApiError } from "@/lib/api";
-import { getMyPostById, updatePost } from "@/features/blog/api.client";
 import Link from "next/link";
+import { ApiError } from "@/lib/api";
+import { ImageUploader } from "@/components/ui/image-uploader";
+import { getMyPostById, updatePost, uploadPostImage } from "@/features/blog/api.client";
 
 export default function EditPostPage() {
   const router = useRouter();
@@ -17,11 +18,14 @@ export default function EditPostPage() {
   const [tags, setTags] = useState<string[]>([]);
   const [tagInput, setTagInput] = useState("");
   
+  // Image upload states
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [currentImageUrl, setCurrentImageUrl] = useState<string | undefined>(undefined);
+
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Fetch the post data on mount
   useEffect(() => {
     async function fetchPost() {
       try {
@@ -30,8 +34,13 @@ export default function EditPostPage() {
         setBody(post.body);
         setStatus(post.status);
         setTags(post.tags || []);
-      } catch (err: unknown) {
-        setError(err instanceof Error ? err.message : "Failed to load your posts");
+        
+        // If the post already has an image, show it
+        if (post.images && post.images.length > 0) {
+          setCurrentImageUrl(post.images[0].url);
+        }
+      } catch (err) {
+        setError("Failed to load post. It may not exist or you don't have permission.");
       } finally {
         setLoading(false);
       }
@@ -62,7 +71,14 @@ export default function EditPostPage() {
     setSaving(true);
 
     try {
+      // 1. Update the text
       await updatePost(postId, { title, body, tags, status });
+      
+      // 2. Upload the new image if one was selected
+      if (selectedFile) {
+        await uploadPostImage(postId, selectedFile);
+      }
+
       router.push("/my/posts");
     } catch (err) {
       if (err instanceof ApiError) setError(err.messages.join(", "));
@@ -71,40 +87,40 @@ export default function EditPostPage() {
     }
   };
 
-  if (loading) return <div className="p-10 text-center text-slate-gray">Loading post...</div>;
-  if (error && !title) return <div className="p-10 text-center text-red-500">{error}</div>;
+  if (loading) return <div className="p-10 text-center text-brand-steel">Loading post...</div>;
+  if (error && !title) return <div className="p-10 text-center text-brand-maroon">{error}</div>;
 
   return (
     <div className="container mx-auto p-6 max-w-3xl mt-8">
       <div className="flex items-center gap-4 mb-8">
-        <Link href="/my/posts" className="text-slate-gray hover:text-primary">
+        <Link href="/my/posts" className="text-brand-steel hover:text-brand-navy font-semibold transition-colors">
           ← Back
         </Link>
-        <h1 className="text-3xl font-bold text-primary">Edit Post</h1>
+        <h1 className="text-3xl font-bold text-brand-navy">Edit Post</h1>
       </div>
 
-      {error && <div className="bg-red-50 text-red-500 p-4 rounded-md mb-6">{error}</div>}
+      {error && <div className="bg-brand-maroon/10 text-brand-maroon p-4 rounded-md mb-6">{error}</div>}
 
-      <form onSubmit={handleSubmit} className="bg-white border border-slate-gray rounded-lg p-6 shadow-sm">
+      <form onSubmit={handleSubmit} className="bg-background border border-brand-steel/30 rounded-lg p-6 shadow-sm">
         {/* Title */}
         <div className="mb-6">
-          <label className="block text-sm font-semibold text-primary mb-2">Title *</label>
+          <label className="block text-sm font-semibold text-brand-navy mb-2">Title *</label>
           <input
             type="text"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            className="w-full border border-slate-gray rounded-md p-2 focus:ring-2 focus:ring-primary"
+            className="w-full border border-brand-steel/40 rounded-md p-2 focus:ring-2 focus:ring-brand-navy focus:border-transparent outline-none transition-all"
             required
           />
         </div>
 
         {/* Body */}
         <div className="mb-6">
-          <label className="block text-sm font-semibold text-primary mb-2">Body *</label>
+          <label className="block text-sm font-semibold text-brand-navy mb-2">Body *</label>
           <textarea
             value={body}
             onChange={(e) => setBody(e.target.value)}
-            className="w-full border border-slate-gray rounded-md p-2 focus:ring-2 focus:ring-primary"
+            className="w-full border border-brand-steel/40 rounded-md p-2 focus:ring-2 focus:ring-brand-navy focus:border-transparent outline-none transition-all"
             rows={8}
             required
           />
@@ -112,48 +128,88 @@ export default function EditPostPage() {
 
         {/* Tags */}
         <div className="mb-6">
-          <label className="block text-sm font-semibold text-primary mb-2">Tags (Max 5)</label>
+          <label className="block text-sm font-semibold text-brand-navy mb-2">Tags (Max 5)</label>
           <div className="flex gap-2 mb-2">
             <input
               type="text"
               value={tagInput}
               onChange={(e) => setTagInput(e.target.value)}
-              className="border border-slate-gray rounded-md p-2 flex-grow"
+              className="border border-brand-steel/40 rounded-md p-2 flex-grow focus:ring-2 focus:ring-brand-navy outline-none transition-all"
               maxLength={30}
               onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), handleAddTag())}
             />
-            <button type="button" onClick={handleAddTag} className="bg-brand-tan text-primary font-semibold px-4 rounded-md">
+            <button 
+              type="button" 
+              onClick={handleAddTag} 
+              className="bg-brand-tan text-brand-navy font-semibold px-6 rounded-md transition-all duration-200 hover:opacity-80 hover:scale-105"
+            >
               Add
             </button>
           </div>
           <div className="flex flex-wrap gap-2">
             {tags.map((t) => (
-              <span key={t} className="bg-brand-tan/40 text-primary text-sm px-3 py-1 rounded-full flex items-center gap-2">
+              <span key={t} className="bg-brand-tan/40 text-brand-navy text-sm px-3 py-1 rounded-full flex items-center gap-2 font-semibold">
                 {t}
-                <button type="button" onClick={() => setTags(tags.filter((x) => x !== t))} className="text-caput-mortuum hover:text-red-700">×</button>
+                <button 
+                  type="button" 
+                  onClick={() => setTags(tags.filter((x) => x !== t))} 
+                  className="text-brand-maroon font-bold text-lg transition-transform hover:scale-125"
+                >
+                  ×
+                </button>
               </span>
             ))}
           </div>
         </div>
 
+        {/* Image Upload */}
+        <div className="mb-6">
+          <label className="block text-sm font-semibold text-brand-navy mb-2">Cover Image (Optional)</label>
+          <ImageUploader 
+            onFileSelected={setSelectedFile} 
+            currentUrl={currentImageUrl}
+            maxSizeMB={5} 
+            label="Change Cover Image"
+          />
+        </div>
+
         {/* Status */}
         <div className="mb-6">
-          <label className="block text-sm font-semibold text-primary mb-2">Status</label>
+          <label className="block text-sm font-semibold text-brand-navy mb-2">Status</label>
           <div className="flex gap-4">
-            <label className="flex items-center gap-2 cursor-pointer">
-              <input type="radio" checked={status === "Draft"} onChange={() => setStatus("Draft")} className="accent-primary" />
+            <label className="flex items-center gap-2 cursor-pointer text-brand-coffee">
+              <input 
+                type="radio" 
+                checked={status === "Draft"} 
+                onChange={() => setStatus("Draft")} 
+                className="accent-brand-navy" 
+              />
               <span>Save as Draft</span>
             </label>
-            <label className="flex items-center gap-2 cursor-pointer">
-              <input type="radio" checked={status === "Published"} onChange={() => setStatus("Published")} className="accent-primary" />
+            <label className="flex items-center gap-2 cursor-pointer text-brand-coffee">
+              <input 
+                type="radio" 
+                checked={status === "Published"} 
+                onChange={() => setStatus("Published")} 
+                className="accent-brand-navy" 
+              />
               <span>Publish</span>
             </label>
           </div>
         </div>
 
-        <div className="flex justify-end gap-4 pt-4 border-t border-slate-gray/30">
-          <Link href="/my/posts" className="text-slate-gray font-semibold py-2">Cancel</Link>
-          <button type="submit" disabled={saving} className="bg-primary text-white font-semibold px-6 py-2 rounded-md hover:bg-opacity-90 disabled:opacity-50">
+        <div className="flex justify-end gap-4 pt-4 border-t border-brand-steel/20">
+          <Link 
+            href="/my/posts" 
+            className="text-brand-steel font-semibold py-2 px-4 rounded-md transition-colors hover:bg-brand-steel/10 hover:text-brand-navy"
+          >
+            Cancel
+          </Link>
+          <button 
+            type="submit" 
+            disabled={saving} 
+            className="bg-brand-navy text-background font-semibold px-6 py-2 rounded-md transition-all duration-200 hover:opacity-90 hover:scale-105 active:scale-95 disabled:opacity-50 disabled:hover:scale-100"
+          >
             {saving ? "Saving..." : "Save Changes"}
           </button>
         </div>

@@ -19,3 +19,12 @@ export async function updatePost(postId: string, data: any) {
 export async function getMyPostById(postId: string) {
   return api.get<any>(`/api/posts/${postId}`);
 }
+
+export async function uploadPostImage(postId: string, file: File) {
+  const formData = new FormData();
+  formData.append('file', file);
+  
+  // Note: We don't set the Content-Type header here. 
+  // The browser will set it to multipart/form-data automatically.
+  return api.post(`/api/posts/${postId}/images`, formData);
+}
