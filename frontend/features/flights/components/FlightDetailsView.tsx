@@ -12,7 +12,9 @@ const linkButton =
 /** FLT-17: airline, number, airports, local times (GEN-06), duration, cabins, prices, baggage, cancellation policy. */
 export function FlightDetailsView({ flight, passengers }: { flight: FlightDetails; passengers: Passengers }) {
   const seatsNeeded = passengers.adults + passengers.children; // infants take no seat (FLT-12)
-  const bookable = flight.status === "Scheduled" && new Date(flight.departure.utc).getTime() > Date.now();
+  // Status only (no Date.now() during render): the backend cron marks departed flights
+  // "Departed", and booking a flight that has left is rejected by the backend anyway.
+  const bookable = flight.status === "Scheduled";
   const total = (price: number) =>
     Math.round((price * seatsNeeded + price * 0.1 * passengers.infants) * 100) / 100;
 

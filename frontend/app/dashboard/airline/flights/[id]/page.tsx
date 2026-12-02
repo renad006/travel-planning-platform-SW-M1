@@ -37,8 +37,10 @@ export default async function ManageFlightPage({ params, searchParams }: PagePro
     return <FormMessage errors={["This flight belongs to another airline."]} />;
   }
 
-  // FLT-05 / FLT-30: only Scheduled flights that have not departed yet can be changed.
-  const editable = flight.status === "Scheduled" && new Date(flight.departure.utc).getTime() > Date.now();
+  // FLT-05 / FLT-30: only Scheduled flights can be changed. The backend cron marks a flight
+  // Departed once its departure time passes and rejects changes to it, so the status is enough
+  // (no Date.now() during render: React's purity rule).
+  const editable = flight.status === "Scheduled";
 
   return (
     <div className="flex flex-col gap-6">
