@@ -6,6 +6,7 @@ import { PageTitle } from "@/features/hotels/components/PageTitle";
 import { formatDate, formatPrice } from "@/features/hotels/format";
 import { getMine, guestsLabel, roomLabel, STATUS_LABEL, type Reservation } from "@/features/hotels/reservations";
 import { chip, redButton, surface } from "@/features/hotels/styles";
+import { RefundStatusBadge } from "@/features/payments/components/RefundStatusBadge";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Reservation details | Travel Platform" };
@@ -66,6 +67,12 @@ export default async function ReservationPage({ params }: { params: Promise<{ id
         </p>
       )}
 
+      {booking.paymentId && booking.status !== "pending_payment" && (
+        <Link href={`/payments/${booking.paymentId}`} className="self-start text-sm font-semibold underline">
+          View payment details
+        </Link>
+      )}
+
       <section className={`flex flex-col gap-4 p-6 ${surface}`}>
         <h2 className="text-lg font-semibold tracking-tight">Your stay</h2>
         <dl className="grid gap-3 sm:grid-cols-2">
@@ -101,11 +108,11 @@ export default async function ReservationPage({ params }: { params: Promise<{ id
       </section>
 
       {booking.status === "cancelled" ? (
-        <section className={`flex flex-col gap-1 p-6 ${surface}`}>
+        <section className={`flex flex-col gap-2 p-6 ${surface}`}>
           <h2 className="font-semibold">
             Cancelled{booking.cancelledBy === "hotel" ? " by the hotel" : ""}
           </h2>
-          {/* Member 5's <RefundStatusBadge/> goes here (PAY-03). */}
+          {booking.refundId && <RefundStatusBadge refundId={booking.refundId} />}
           <p className="text-sm">
             Refund: {formatPrice(booking.refundAmount ?? 0)} ({booking.refundPercentage ?? 0}% of the total)
           </p>

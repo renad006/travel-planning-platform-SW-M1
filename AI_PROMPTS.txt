@@ -991,6 +991,20 @@ How the output was used:
 Used the generated PaymentDetail component and the /payments/[id] page, then
 checked the types, lint and the page against a real payment.
 ================================================================================
+================================================================================
+Date: 2026-12-02
+Student: Malak Haytham
+Tool: Claude
+Related Requirement: PAY-03
+Prompt:
+Show the refund status on the cancelled hotel reservation page and build a
+payment detail page. The cancelled booking JSON has paymentId and refundId.
+How the output was used:
+Used the generated PaymentDetail page and placed RefundStatusBadge (with the
+booking's refundId) on the reservation page. Added paymentId and refundId to
+the Reservation type. Tested by cancelling a confirmed booking: 50% tier gave
+a $361.50 refund shown as Refunded.
+================================================================================
 ================================================
 Date: 2026-11-06
 Student: Malak Elsadek
