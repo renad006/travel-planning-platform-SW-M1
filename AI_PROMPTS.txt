@@ -1021,7 +1021,7 @@ Used the generated WriteReview, HotelReviews, ReviewForm and star components,
 then plugged them into the reservation page and the hotel details page
 placeholders. Checked with tsc and eslint, and tested against the real backend.
 ================================================================================
-=====
+================================================================================
 Date: 2026-12-03
 Student: Malak Haytham
 Tool: Claude
@@ -1035,6 +1035,19 @@ secret), to throw 409 if the intent already succeeded, and to create a new
 intent with a unique idempotency key only when no usable one exists. 
 Tested manually.
 ================================================
+================================================
+Date: 2026-12-04
+Student: Malak Haytham
+Tool: Claude
+Related Requirement: ACC-14, ACC-15, ACC-16, ACC-07a
+Prompt: Build the admin Accounts page in Next.js against the real backend: 
+paginated table with search and role/status filters, suspend and reactivate 
+with a confirm dialog, and admin password reset that shows the temporary 
+password once.
+How the output was used: Created features/admin-accounts (types, api client, 
+AccountsManager) and app/dashboard/admin/accounts/page.tsx. Tested manually 
+against the backend. Sidebar and home links are added in a separate commit.
+===============================================================
 Date: 2026-11-06
 Student: Malak Elsadek
 Tool: Claude
