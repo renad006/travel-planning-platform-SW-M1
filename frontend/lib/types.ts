@@ -11,6 +11,8 @@ export interface User {
   phone?: string;
   preferredCurrency: string;
   mustChangePassword: boolean;
+  /** ACC-02: false until the emailed link is used. Missing on accounts created before ACC-02 (treated as verified). */
+  emailVerified?: boolean;
   termsAcceptedAt?: string;
   assignedProviderType?: ProviderType;
   assignedProviderId?: string;

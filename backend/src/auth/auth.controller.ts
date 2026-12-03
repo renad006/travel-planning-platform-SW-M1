@@ -25,6 +25,7 @@ import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
 import { ForgotPasswordDto } from './dto/forgot-password.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
+import { VerifyEmailDto } from './dto/verify-email.dto';
 
 const refreshCookieOf = (req: Request): string | undefined =>
   (req.cookies?.[REFRESH_TOKEN_COOKIE] as string | undefined) ?? undefined;
@@ -131,6 +132,34 @@ export class AuthController {
     return this.authService.resetPassword(dto);
   }
 
+  @Public()
+  @Post('verify-email')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Verify the email address with the emailed token (ACC-02, optional)',
+  })
+  @ApiResponse({ status: 200, description: 'Email verified (ACC-02)' })
+  @ApiResponse({
+    status: 400,
+    description: 'Validation failed, or the token is invalid, used or expired',
+  })
+  verifyEmail(@Body() dto: VerifyEmailDto) {
+    return this.authService.verifyEmail(dto);
+  }
+
+  @Post('resend-verification')
+  @HttpCode(HttpStatus.OK)
+  @ApiCookieAuth()
+  @ApiOperation({
+    summary: 'Send a new verification email to the logged-in user (ACC-02, optional)',
+  })
+  @ApiResponse({ status: 200, description: 'New verification link sent (ACC-02)' })
+  @ApiResponse({ status: 400, description: 'Email is already verified' })
+  @ApiResponse({ status: 401, description: 'Not logged in or session expired' })
+  resendVerification(@CurrentUser() user: UserDocument) {
+    return this.authService.resendVerification(user);
+  }
+  
   @Patch('change-password')
   @ApiCookieAuth()
   @ApiOperation({ summary: 'Change the current password (ACC-08)' })

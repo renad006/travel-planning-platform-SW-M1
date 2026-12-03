@@ -51,4 +51,21 @@ export class UsersService {
       )
       .exec();
   }
+
+  /** ACC-02: atomically consume a valid verification token, so it works only once. */
+  consumeVerificationToken(
+    tokenHash: string,
+    update: UpdateQuery<UserDocument>,
+  ) {
+    return this.userModel
+      .findOneAndUpdate(
+        {
+          emailVerificationTokenHash: tokenHash,
+          emailVerificationExpiresAt: { $gt: new Date() },
+        },
+        update,
+        { returnDocument: 'after' },
+      )
+      .exec();
+  }
 }

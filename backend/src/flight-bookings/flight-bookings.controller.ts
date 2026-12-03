@@ -7,6 +7,7 @@ import {
   Post,
   Query,
   Res,
+  UseGuards,
 } from '@nestjs/common';
 import {
   ApiConflictResponse,
@@ -21,6 +22,7 @@ import type { Response } from 'express';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { Roles } from '../common/decorators/roles.decorator';
 import { Role } from '../common/enums/role.enum';
+import { EmailVerifiedGuard } from '../common/guards/email-verified.guard';
 import type { UserDocument } from '../users/schemas/user.schema';
 import { CancelFlightBookingDto } from './dto/cancel-flight-booking.dto';
 import { CreateFlightBookingDto } from './dto/create-flight-booking.dto';
@@ -55,6 +57,7 @@ export class FlightBookingsController {
   }
 
   @Post('hold')
+  @UseGuards(EmailVerifiedGuard)
   @ApiOperation({
     summary: 'Hold the seats and proceed to payment (FLT-22)',
     description:

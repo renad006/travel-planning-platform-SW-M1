@@ -57,6 +57,8 @@ To test protected endpoints in Swagger, call `POST /api/auth/login` first. The J
 | :--- | :--- | :--- |
 | `/` | Home page | GEN-17 |
 | `/login`, `/register` | Sign in and sign up, redirect back to `returnTo` | ACC-01, ACC-04, ACC-10 |
+| `/forgot-password`, `/reset-password` | Request a reset link by email and set a new password from the emailed link | ACC-07 (bonus) |
+| `/verify-email` | Confirms the email link; a banner under the navbar blocks booking until verified and offers Resend | ACC-02 (bonus) |
 | `/change-password` | Change password and the mandatory change screen | ACC-08, ACC-13, ACC-07a |
 | `/profile` | Edit name, phone and preferred currency; deactivate account with confirmation | ACC-09, ACC-12 |
 | `/notifications` | Paginated list, All and Unread tabs, mark one or all as read; navbar bell shows the unread count | GEN-01, GEN-04, GEN-05 |
@@ -82,6 +84,7 @@ Use `lib/api.ts` instead of `fetch`, use design tokens, use `ConfirmDialog` for 
 - **Errors:** every error returns `{ statusCode, message, error, timestamp, path }`.
 - **Sessions:** the user is loaded from the database on every request, so suspended or deactivated accounts are blocked immediately.
 - **Bonus, forgot password by email** (ACC-07): `POST /api/auth/forgot-password` and `POST /api/auth/reset-password`. The emailed token is single use, expires after 30 minutes, and only its hash is stored.
+- **Bonus, email verification** (ACC-02): new accounts get a verification email (`POST /api/auth/verify-email`, `POST /api/auth/resend-verification`). The link is single use, expires after 24 hours, and only its hash is stored. Unverified users get 403 on flight hold and hotel booking. Accounts created before this feature count as verified.
 - **Bonus, email notifications** (GEN-01-B): every in-app notification also sends an email copy. Email problems never break the action that triggered the notification.
 
 ## Airlines & Flights (Member 2)
