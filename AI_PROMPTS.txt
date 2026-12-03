@@ -1668,3 +1668,12 @@ Help me build the bonus feature to attach an itinerary to a blog post. I need a 
 How the output was used:
 Updated `app/(user)/my/posts/[id]/edit/page.tsx`. Added a `getMyItineraries` call in the useEffect. Used `onMouseDown` state management to toggle a chevron SVG between right (`rotate-0`) and down (`rotate-90`), and added hover scaling effects to the wrapper.
 ================================================================================
+Date: 2026-12-04  
+Student: Noor  
+Tool: ChatGPT  
+Related Requirement: BON-02  
+Prompt:  
+Help me implement the BON-02 favourites feature. I need a dedicated favourites page that retrieves the logged-in user's saved hotels and itineraries from the backend API. Include filters for All, Hotels, and Itineraries, pagination, loading and error states, empty states, and the ability to remove favourites with confirmation. Also create a reusable FavouriteButton component that checks whether a hotel or itinerary is already saved and allows the user to add or remove it.
+
+How the output was used:  
+Created `app/(user)/favourites/page.tsx` and the files under `features/favourites/`. Implemented the favourites API functions, types, filtering, pagination, removal confirmation, and reusable FavouriteButton component. Used the existing authentication context and shared UI components.
