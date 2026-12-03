@@ -1556,3 +1556,63 @@ Make the rows in the "My Posts" table clickable to view the post, add a hover to
 How the output was used:
 Updated `my/posts/page.tsx`. Added `useRouter` for navigation, `e.stopPropagation()` on the Edit/Delete buttons to prevent row navigation, and applied `hover:scale-[1.01]` and a custom tooltip.
 ================================================================================
+================================================
+Date: 2026-11-27
+Student: Renad
+Tool: Claude
+Related Requirement: ACC-19, ACC-10, GEN-13 (frontend foundation)
+Prompt:
+Guide me step by step to create the Next.js frontend: API client with cookie auth and silent refresh, AuthProvider and useAuth, route protection with returnTo, design tokens from our colour palette.
+How the output was used:
+Built frontend/ (lib/api.ts, lib/api.server.ts, lib/auth.tsx, proxy.ts, globals.css tokens). Tested login, logout, refresh and guest redirects myself, and fixed errors found while testing.
+================================================
+================================================
+Date: 2026-11-29
+Student: Renad
+Tool: Claude
+Related Requirement: GEN-02, GEN-03, GEN-04, GEN-16, GEN-17 (shared UI, navbar, footer)
+Prompt:
+Help me build the role-aware navbar, footer, login and register pages and the shared components (pagination, confirm dialog, form field, empty, loading and error states, toast).
+How the output was used:
+Created components/layout and components/ui and the auth pages. Adjusted the colours so the maroon stands out, and tested the mobile menu at 375 px.
+================================================
+================================================
+Date: 2026-12-02
+Student: Renad
+Tool: Claude
+Related Requirement: ACC-08, ACC-13, ACC-07a
+Prompt:
+Build the change-password page and a gate that sends users with a temporary password to it from every page.
+How the output was used:
+Added ChangePasswordForm and MustChangePasswordGate. Tested wrong current password, same password, weak password, and the admin-reset and new-moderator flows.
+================================================
+================================================
+Date: 2026-12-03
+Student: Renad
+Tool: Claude
+Related Requirement: ACC-09, ACC-12
+Prompt:
+Build the profile page (edit name, phone, currency, with a fallback if the currency list is unavailable) and deactivate account with a confirm dialog.
+How the output was used:
+Added ProfileForm and DeactivateAccount. Tested validation, saving, the fallback by blocking the currency request, and deactivation then login.
+================================================
+================================================
+Date: 2026-12-03
+Student: Renad
+Tool: Claude
+Related Requirement: GEN-01, GEN-04, GEN-05
+Prompt:
+Build the notifications page with All and Unread tabs, pagination, mark one or all as read, and a navbar bell showing the unread count.
+How the output was used:
+Added NotificationsList and NotificationBell. Tested pagination by temporarily lowering the page size, the error state by stopping the backend, and the mobile layout.
+================================================
+================================================
+Date: 2026-12-03
+Student: Renad
+Tool: Claude
+Related Requirement: GEN-17 (home page)
+Prompt:
+Design a home page that follows our colour palette and does not look generic, using our real airports and links to existing pages.
+How the output was used:
+Replaced the default Next.js page with the new home page. Reviewed it in the browser and ran eslint and tsc.
+================================================
