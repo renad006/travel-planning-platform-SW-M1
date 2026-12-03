@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/lib/auth";
 import { homeForRole } from "@/lib/types";
+import NotificationBell from "./NotificationBell";
 
 const PRIMARY_LINKS = [
   { href: "/flights", label: "Flights" },
@@ -34,15 +35,6 @@ function PlaneIcon() {
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M22 2 11 13" />
       <path d="M22 2l-7 20-4-9-9-4 20-7z" />
-    </svg>
-  );
-}
-
-function BellIcon() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
-      <path d="M13.7 21a2 2 0 0 1-3.4 0" />
     </svg>
   );
 }
@@ -145,13 +137,7 @@ export default function Navbar() {
             <div className="h-9 w-24" aria-hidden="true" />
           ) : user ? (
             <>
-              <Link
-                href="/notifications"
-                aria-label="Notifications"
-                className="rounded-full p-2 text-brand-tan transition-colors hover:bg-white/10"
-              >
-                <BellIcon />
-              </Link>
+              <NotificationBell />
               <div className="relative" ref={menuRef}>
                 <button
                   type="button"
@@ -211,15 +197,18 @@ export default function Navbar() {
           )}
         </div>
 
-        <button
-          type="button"
-          onClick={() => setMobileOpen((o) => !o)}
-          aria-label="Toggle menu"
-          aria-expanded={mobileOpen}
-          className="rounded-lg p-2 text-brand-tan hover:bg-white/10 md:hidden"
-        >
-          <MenuIcon open={mobileOpen} />
-        </button>
+        <div className="flex items-center gap-1 md:hidden">
+          {!loading && user && <NotificationBell />}
+          <button
+            type="button"
+            onClick={() => setMobileOpen((o) => !o)}
+            aria-label="Toggle menu"
+            aria-expanded={mobileOpen}
+            className="rounded-lg p-2 text-brand-tan hover:bg-white/10"
+          >
+            <MenuIcon open={mobileOpen} />
+          </button>
+        </div>
       </nav>
 
       {mobileOpen && (
