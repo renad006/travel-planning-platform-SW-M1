@@ -4,6 +4,7 @@ import { AuthProvider } from "@/lib/auth";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import MustChangePasswordGate from "@/components/layout/MustChangePasswordGate";
+import VerifyEmailBanner from "@/components/layout/VerifyEmailBanner";
 import { ToastProvider } from "@/components/ui/toast";
 import "./globals.css";
 
@@ -33,6 +34,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <ToastProvider>
             <MustChangePasswordGate />
             <Navbar />
+            <VerifyEmailBanner />
             <main className="flex-1">{children}</main>
             <Footer />
           </ToastProvider>

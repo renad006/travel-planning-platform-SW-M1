@@ -90,6 +90,11 @@ export default function LoginForm({ returnTo }: { returnTo?: string }) {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />
+        <div className="-mt-2 text-right text-sm">
+          <Link href="/forgot-password" className="font-semibold text-brand-maroon underline">
+            Forgot password?
+          </Link>
+        </div>
         <SubmitButton pending={submitting}>Log in</SubmitButton>
       </form>
     </AuthCard>

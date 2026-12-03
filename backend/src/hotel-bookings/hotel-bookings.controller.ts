@@ -1,8 +1,9 @@
-import { Body, Controller, Get, HttpCode, Param, Post } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Param, Post, UseGuards } from '@nestjs/common';
 import { ApiCookieAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { Roles } from '../common/decorators/roles.decorator';
 import { Role } from '../common/enums/role.enum';
+import { EmailVerifiedGuard } from '../common/guards/email-verified.guard';
 import type { UserDocument } from '../users/schemas/user.schema';
 import { CreateHotelBookingDto } from './dto/create-hotel-booking.dto';
 import { HotelBookingsService } from './hotel-bookings.service';
@@ -14,6 +15,7 @@ export class HotelBookingsController {
   constructor(private readonly bookingsService: HotelBookingsService) {}
 
   @Post()
+  @UseGuards(EmailVerifiedGuard)
   @Roles(Role.USER)
   @ApiOperation({
     summary: 'Hold rooms for 10 minutes as a Pending Payment reservation (HTL-16, HTL-18)',
