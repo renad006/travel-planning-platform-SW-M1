@@ -1632,3 +1632,13 @@ Design a home page that follows our colour palette and does not look generic, us
 How the output was used:
 Replaced the default Next.js page with the new home page. Reviewed it in the browser and ran eslint and tsc.
 ================================================
+================================================================================
+Date: 2026-12-03
+Student: Noor
+Tool: deepseek
+Related Requirement: BLG-13
+Prompt:
+Help me build the bonus feature to attach an itinerary to a blog post. I need a dropdown in the Edit Post form that fetches the user's itineraries, handles the selection, and updates the post via the backend. I also want the dropdown to have a custom animated arrow that rotates when clicked.
+How the output was used:
+Updated `app/(user)/my/posts/[id]/edit/page.tsx`. Added a `getMyItineraries` call in the useEffect. Used `onMouseDown` state management to toggle a chevron SVG between right (`rotate-0`) and down (`rotate-90`), and added hover scaling effects to the wrapper.
+================================================================================
