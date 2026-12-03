@@ -184,3 +184,4 @@ Use `lib/api.ts` instead of `fetch`, use design tokens, use `ConfirmDialog` for 
 - **Images (BLG-10)**: Create/Edit Post forms now use the shared `ImageUploader` component to upload cover images (JPG/PNG, max 5MB).
 - **My Posts Table**: Rows are now clickable to view the post, with a hover tooltip and solid SVG icons for likes/comments (BLG-03).
 - **Bonus (BLG-13)**: Attach an itinerary to a post via a custom dropdown in the Edit Post form.
+- **Bonus (BON-02)**: Added a dedicated Favourites page for viewing, filtering, and managing saved hotels and itineraries, with pagination and a reusable FavouriteButton component.
