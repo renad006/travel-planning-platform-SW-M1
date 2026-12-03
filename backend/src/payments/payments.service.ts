@@ -124,7 +124,7 @@ export class PaymentsService {
     return { bookingType, bookingId, acceptedAt };
   }
 
-  // PAY-01: create a PaymentIntent for a Pending Payment booking
+    // PAY-01: create a PaymentIntent for a Pending Payment booking
   async createPayment(userId: string, dto: CreatePaymentDto) {
     const stripe = this.requireStripe();
     const bookingService = this.bookingServiceFor(dto.bookingType);
@@ -140,6 +140,46 @@ export class PaymentsService {
       );
     }
 
+    // Calling this twice for the same booking must not create a second payment:
+    // reuse the open PaymentIntent (the user may have reloaded the checkout page).
+    const existing = await this.paymentModel
+      .findOne({
+        bookingType: dto.bookingType,
+        bookingId: dto.bookingId,
+        status: PaymentStatus.PENDING,
+        changeId: { $exists: false },
+      })
+      .sort({ createdAt: -1 })
+      .exec();
+
+    if (existing) {
+      let existingIntent: Stripe.PaymentIntent | null = null;
+      try {
+        existingIntent = await stripe.paymentIntents.retrieve(
+          existing.stripePaymentIntentId,
+        );
+      } catch {
+        existingIntent = null;
+      }
+
+      if (existingIntent?.status === 'succeeded') {
+        // already paid at Stripe: never charge twice, wait for the webhook to confirm
+        throw new ConflictException(
+          'This booking has already been paid and is awaiting confirmation',
+        );
+      }
+      if (
+        existingIntent &&
+        existingIntent.status !== 'canceled' &&
+        existingIntent.client_secret
+      ) {
+        return {
+          paymentId: existing.id,
+          clientSecret: existingIntent.client_secret,
+        };
+      }
+    }
+
     const currency = this.config.get<string>('defaultCurrency') ?? 'USD';
 
     const intent = await stripe.paymentIntents.create(
@@ -148,7 +188,9 @@ export class PaymentsService {
         currency: currency.toLowerCase(),
         metadata: { bookingType: dto.bookingType, bookingId: dto.bookingId },
       },
-      { idempotencyKey: `payment-${dto.bookingType}-${dto.bookingId}` },
+      {
+        idempotencyKey: `payment-${dto.bookingType}-${dto.bookingId}-${Date.now()}`,
+      },
     );
 
     const payment = await this.paymentModel.create({
@@ -164,7 +206,6 @@ export class PaymentsService {
 
     return { paymentId: payment.id, clientSecret: intent.client_secret };
   }
-
   // FLT-27 / PAY-01: create a PaymentIntent for the price difference of a pending flight change
   async createFlightChangePayment(userId: string, dto: FlightChangePaymentDto) {
     const stripe = this.requireStripe();

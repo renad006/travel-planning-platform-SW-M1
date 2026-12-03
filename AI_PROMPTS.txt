@@ -1007,7 +1007,7 @@ a $361.50 refund shown as Refunded.
 ================================================================================
 ================================================================================
 Date: 2026-12-03
-Student: Malak
+Student: Malak Haytham
 Tool: Claude
 Related Requirement: HTL-23, HTL-24, GEN-09
 Prompt:
@@ -1021,6 +1021,19 @@ Used the generated WriteReview, HotelReviews, ReviewForm and star components,
 then plugged them into the reservation page and the hotel details page
 placeholders. Checked with tsc and eslint, and tested against the real backend.
 ================================================================================
+=====
+Date: 2026-12-03
+Student: Malak Haytham
+Tool: Claude
+Related Requirement: PAY-01
+Prompt: Clicking "Continue to payment" twice (or reloading the checkout page) 
+gave "Duplicate value: this record already exists". How should createPayment 
+handle a booking that already has a pending payment?
+How the output was used: Changed createPayment in payments.service.ts to 
+reuse the open pending PaymentIntent for the booking (returning its client 
+secret), to throw 409 if the intent already succeeded, and to create a new 
+intent with a unique idempotency key only when no usable one exists. 
+Tested manually.
 ================================================
 Date: 2026-11-06
 Student: Malak Elsadek
