@@ -1655,3 +1655,13 @@ Help me build the bonus feature to attach an itinerary to a blog post. I need a 
 How the output was used:
 Updated `app/(user)/my/posts/[id]/edit/page.tsx`. Added a `getMyItineraries` call in the useEffect. Used `onMouseDown` state management to toggle a chevron SVG between right (`rotate-0`) and down (`rotate-90`), and added hover scaling effects to the wrapper.
 ================================================================================
+================================================
+Date: 2026-12-04
+Student: Renad
+Tool: Claude
+Related Requirement: ACC-02, ACC-07, GEN-01-B (bonus)
+Prompt:
+Add the bonus email features: verify-email with a banner that blocks booking until verified, forgot and reset password pages, and confirm the backend sends the emails.
+How the output was used:
+Added the verify-email and resend-verification endpoints with a single-use hashed token, a guard on flight hold and hotel booking, and the /forgot-password, /reset-password and /verify-email pages plus a banner. Tested every flow in the browser with Ethereal emails, then ran eslint, tsc and the build.
+================================================
