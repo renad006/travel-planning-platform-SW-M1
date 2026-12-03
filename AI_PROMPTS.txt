@@ -1005,6 +1005,22 @@ booking's refundId) on the reservation page. Added paymentId and refundId to
 the Reservation type. Tested by cancelling a confirmed booking: 50% tier gave
 a $361.50 refund shown as Refunded.
 ================================================================================
+================================================================================
+Date: 2026-12-03
+Student: Malak
+Tool: Claude
+Related Requirement: HTL-23, HTL-24, GEN-09
+Prompt:
+Build the hotel reviews frontend: a "Write review" component for a Completed
+reservation (rating 1-5, text max 1000, edit, delete with confirm) and a
+reviews section for the hotel page (average, count, newest first, pagination,
+Report button, "Deleted user" label). The backend returns
+{avgRating, ratingCount, reviews: {items, total, page, limit}}.
+How the output was used:
+Used the generated WriteReview, HotelReviews, ReviewForm and star components,
+then plugged them into the reservation page and the hotel details page
+placeholders. Checked with tsc and eslint, and tested against the real backend.
+================================================================================
 ================================================
 Date: 2026-11-06
 Student: Malak Elsadek

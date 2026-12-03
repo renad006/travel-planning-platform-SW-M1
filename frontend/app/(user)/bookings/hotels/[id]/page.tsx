@@ -7,6 +7,7 @@ import { formatDate, formatPrice } from "@/features/hotels/format";
 import { getMine, guestsLabel, roomLabel, STATUS_LABEL, type Reservation } from "@/features/hotels/reservations";
 import { chip, redButton, surface } from "@/features/hotels/styles";
 import { RefundStatusBadge } from "@/features/payments/components/RefundStatusBadge";
+import { WriteReview } from "@/features/reviews/components/WriteReview";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Reservation details | Travel Platform" };
@@ -137,7 +138,7 @@ export default async function ReservationPage({ params }: { params: Promise<{ id
       )}
 
       {cancellable && <CancelReservation id={booking._id} />}
-      {/* Completed stays: Member 5's "Write review" component goes here (HTL-23). */}
+      {booking.status === "completed" && <WriteReview bookingId={booking._id} />}
     </main>
   );
 }
