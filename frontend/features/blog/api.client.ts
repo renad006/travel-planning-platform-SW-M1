@@ -28,3 +28,11 @@ export async function uploadPostImage(postId: string, file: File) {
   // The browser will set it to multipart/form-data automatically.
   return api.post(`/api/posts/${postId}/images`, formData);
 }
+
+export async function attachItineraryToPost(postId: string, itineraryId: string) {
+  return api.patch(`/api/posts/${postId}/itinerary`, { itineraryId });
+}
+
+export async function getMyItineraries() {
+  return api.get<any>('/api/itineraries?limit=50');
+}

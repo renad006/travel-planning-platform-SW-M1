@@ -1005,6 +1005,35 @@ booking's refundId) on the reservation page. Added paymentId and refundId to
 the Reservation type. Tested by cancelling a confirmed booking: 50% tier gave
 a $361.50 refund shown as Refunded.
 ================================================================================
+================================================================================
+Date: 2026-12-03
+Student: Malak Haytham
+Tool: Claude
+Related Requirement: HTL-23, HTL-24, GEN-09
+Prompt:
+Build the hotel reviews frontend: a "Write review" component for a Completed
+reservation (rating 1-5, text max 1000, edit, delete with confirm) and a
+reviews section for the hotel page (average, count, newest first, pagination,
+Report button, "Deleted user" label). The backend returns
+{avgRating, ratingCount, reviews: {items, total, page, limit}}.
+How the output was used:
+Used the generated WriteReview, HotelReviews, ReviewForm and star components,
+then plugged them into the reservation page and the hotel details page
+placeholders. Checked with tsc and eslint, and tested against the real backend.
+================================================================================
+=====
+Date: 2026-12-03
+Student: Malak Haytham
+Tool: Claude
+Related Requirement: PAY-01
+Prompt: Clicking "Continue to payment" twice (or reloading the checkout page) 
+gave "Duplicate value: this record already exists". How should createPayment 
+handle a booking that already has a pending payment?
+How the output was used: Changed createPayment in payments.service.ts to 
+reuse the open pending PaymentIntent for the booking (returning its client 
+secret), to throw 409 if the intent already succeeded, and to create a new 
+intent with a unique idempotency key only when no usable one exists. 
+Tested manually.
 ================================================
 Date: 2026-11-06
 Student: Malak Elsadek
@@ -1616,3 +1645,13 @@ Design a home page that follows our colour palette and does not look generic, us
 How the output was used:
 Replaced the default Next.js page with the new home page. Reviewed it in the browser and ran eslint and tsc.
 ================================================
+================================================================================
+Date: 2026-12-03
+Student: Noor
+Tool: deepseek
+Related Requirement: BLG-13
+Prompt:
+Help me build the bonus feature to attach an itinerary to a blog post. I need a dropdown in the Edit Post form that fetches the user's itineraries, handles the selection, and updates the post via the backend. I also want the dropdown to have a custom animated arrow that rotates when clicked.
+How the output was used:
+Updated `app/(user)/my/posts/[id]/edit/page.tsx`. Added a `getMyItineraries` call in the useEffect. Used `onMouseDown` state management to toggle a chevron SVG between right (`rotate-0`) and down (`rotate-90`), and added hover scaling effects to the wrapper.
+================================================================================
