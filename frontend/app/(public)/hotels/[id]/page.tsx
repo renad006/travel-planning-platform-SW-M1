@@ -8,6 +8,7 @@ import { cityName, countryName, photoUrl } from "@/features/hotels/format";
 import { getHotel } from "@/features/hotels/getHotel";
 import type { AvailableRoom } from "@/features/hotels/types";
 import { chip, emptyBox, redButton, sectionHeading, surface } from "@/features/hotels/styles";
+import { HotelReviews } from "@/features/reviews/components/HotelReviews";
 import { ApiError } from "@/lib/api";
 import { serverGet } from "@/lib/api.server";
 
@@ -161,12 +162,8 @@ export default async function HotelPage({ params, searchParams }: Props) {
               )}
             </section>
 
-            <section className="flex flex-col gap-3">
-              <h2 className={sectionHeading}>Reviews</h2>
-              {/* Placeholder: Member 5's reviews section goes here. */}
-              <p className={emptyBox}>
-                {rating}
-              </p>
+            <section id="reviews">
+              <HotelReviews hotelId={hotel._id} />
             </section>
           </div>
 
