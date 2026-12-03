@@ -5,7 +5,7 @@ import { useRouter, useParams } from "next/navigation";
 import Link from "next/link";
 import { ApiError } from "@/lib/api";
 import { ImageUploader } from "@/components/ui/image-uploader";
-import { getMyPostById, updatePost, uploadPostImage } from "@/features/blog/api.client";
+import { getMyPostById, updatePost, uploadPostImage, attachItineraryToPost, getMyItineraries } from "@/features/blog/api.client";
 
 export default function EditPostPage() {
   const router = useRouter();
@@ -18,16 +18,21 @@ export default function EditPostPage() {
   const [tags, setTags] = useState<string[]>([]);
   const [tagInput, setTagInput] = useState("");
   
-  // Image upload states
+  // Image upload
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [currentImageUrl, setCurrentImageUrl] = useState<string | undefined>(undefined);
+
+  // Itinerary dropdown
+  const [itineraries, setItineraries] = useState<any[]>([]);
+  const [selectedItineraryId, setSelectedItineraryId] = useState<string>("");
+  const [isItineraryOpen, setIsItineraryOpen] = useState(false);
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    async function fetchPost() {
+    async function fetchData() {
       try {
         const post = await getMyPostById(postId);
         setTitle(post.title);
@@ -35,17 +40,22 @@ export default function EditPostPage() {
         setStatus(post.status);
         setTags(post.tags || []);
         
-        // If the post already has an image, show it
         if (post.images && post.images.length > 0) {
           setCurrentImageUrl(post.images[0].url);
         }
+        if (post.itineraryId) {
+          setSelectedItineraryId(post.itineraryId);
+        }
+
+        const itinData = await getMyItineraries();
+        setItineraries(itinData.data || []);
       } catch (err) {
-        setError("Failed to load post. It may not exist or you don't have permission.");
+        setError("Failed to load post data.");
       } finally {
         setLoading(false);
       }
     }
-    fetchPost();
+    fetchData();
   }, [postId]);
 
   const handleAddTag = () => {
@@ -71,12 +81,14 @@ export default function EditPostPage() {
     setSaving(true);
 
     try {
-      // 1. Update the text
       await updatePost(postId, { title, body, tags, status });
       
-      // 2. Upload the new image if one was selected
       if (selectedFile) {
         await uploadPostImage(postId, selectedFile);
+      }
+
+      if (selectedItineraryId) {
+        await attachItineraryToPost(postId, selectedItineraryId);
       }
 
       router.push("/my/posts");
@@ -102,6 +114,7 @@ export default function EditPostPage() {
       {error && <div className="bg-brand-maroon/10 text-brand-maroon p-4 rounded-md mb-6">{error}</div>}
 
       <form onSubmit={handleSubmit} className="bg-background border border-brand-steel/30 rounded-lg p-6 shadow-sm">
+        
         {/* Title */}
         <div className="mb-6">
           <label className="block text-sm font-semibold text-brand-navy mb-2">Title *</label>
@@ -171,6 +184,39 @@ export default function EditPostPage() {
             maxSizeMB={5} 
             label="Change Cover Image"
           />
+        </div>
+
+        {/* Attach Itinerary */}
+        <div className="mb-6">
+          <label className="block text-sm font-semibold text-brand-navy mb-2">Attach Itinerary (Optional)</label>
+          <div className="relative group transition-all duration-200 hover:scale-[1.01] hover:-translate-y-1">
+            <select
+              value={selectedItineraryId}
+              onChange={(e) => {
+                setSelectedItineraryId(e.target.value);
+                setIsItineraryOpen(false);
+              }}
+              onMouseDown={() => setIsItineraryOpen(!isItineraryOpen)}
+              onBlur={() => setIsItineraryOpen(false)}
+              className="w-full appearance-none border-2 border-brand-steel/40 rounded-md p-3 pr-10 focus:ring-2 focus:ring-brand-navy focus:border-transparent outline-none transition-all text-brand-coffee bg-background cursor-pointer group-hover:border-brand-coffee group-hover:shadow-md"
+            >
+              <option value="">-- No Itinerary --</option>
+              {itineraries.map((itin) => (
+                <option key={itin._id} value={itin._id}>
+                  {itin.title} ({itin.countries?.join(', ')})
+                </option>
+              ))}
+            </select>
+            
+            <svg 
+              className={`pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 h-5 w-5 fill-brand-navy transition-transform duration-300 ${
+                isItineraryOpen ? "rotate-90" : "rotate-0"
+              }`} 
+              viewBox="0 0 24 24"
+            >
+              <path d="M9 18l6-6-6-6v12z" /> 
+            </svg>
+          </div>
         </div>
 
         {/* Status */}
