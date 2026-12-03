@@ -33,8 +33,47 @@ To test protected endpoints in Swagger, call `POST /api/auth/login` first. The J
 - Sync your branch with `develop` regularly.
 - At the milestone release: `develop` into `main`.
 
-## Auth, accounts and admin (Member 1)
+## Frontend (Milestone 2)
 
+**Stack:** Next.js 16 (App Router, Turbopack), TypeScript, Tailwind CSS v4, shadcn/ui. Runs on port 3001 and talks to the backend on port 3000.
+
+### Run it
+1. Start the backend first (see Setup above).
+2. `cd frontend`, then `npm install`
+3. Copy `frontend/.env.example` to `frontend/.env.local`. `BACKEND_URL` defaults to `http://localhost:3000`; `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` is the Stripe test publishable key, needed only for the payment pages.
+4. `npm run dev`, then open http://localhost:3001
+5. Checks before pushing: `npx eslint <your files>`, `npx tsc --noEmit`, `npm run build`
+
+### How it fits together
+- **Same-origin API:** `next.config.ts` rewrites `/api/*` and `/uploads/*` to the backend, so the httpOnly cookies stay on one origin and no CORS setup is needed in the browser.
+- **API client:** all calls go through `lib/api.ts` (client) or `lib/api.server.ts` (server components). Errors are thrown as `ApiError` with a `messages[]` array. A 401 triggers one silent refresh and a retry.
+- **Session:** `AuthProvider` loads the user from `/api/auth/me`; pages read it with `useAuth()` (`user`, `role`, `loading`, `refresh`, `logout`). Tokens live only in httpOnly cookies. Nothing is stored in localStorage or sessionStorage.
+- **Route protection:** `proxy.ts` redirects guests to `/login?returnTo=...` and sends a wrong role to its own home. This is a UX gate only; the backend enforces all authorization. Login-only pages live under `/my`, `/bookings`, `/checkout`, `/profile`, `/notifications`, `/change-password` or `/dashboard/<role>`.
+- **Mandatory password change:** users with a temporary password (admin-created moderators, admin password reset) are redirected to `/change-password` from every page until they change it.
+- **Design system:** the five-colour palette is defined as tokens in `app/globals.css` (`brand-navy`, `brand-steel`, `brand-tan`, `brand-coffee`, `brand-maroon`). Use the tokens, never hardcoded hex values. Shared components are in `components/ui` (pagination, empty, loading and error states, confirm dialog, form field, image uploader, toast, status badge, countdown).
+
+### Pages by Member 1
+| Route | What it does | Requirements |
+| :--- | :--- | :--- |
+| `/` | Home page | GEN-17 |
+| `/login`, `/register` | Sign in and sign up, redirect back to `returnTo` | ACC-01, ACC-04, ACC-10 |
+| `/change-password` | Change password and the mandatory change screen | ACC-08, ACC-13, ACC-07a |
+| `/profile` | Edit name, phone and preferred currency; deactivate account with confirmation | ACC-09, ACC-12 |
+| `/notifications` | Paginated list, All and Unread tabs, mark one or all as read; navbar bell shows the unread count | GEN-01, GEN-04, GEN-05 |
+| Navbar and footer | Role-aware menus, mobile menu, logout | ACC-06, GEN-16, GEN-17 |
+
+### Team rules
+Use `lib/api.ts` instead of `fetch`, use design tokens, use `ConfirmDialog` for every delete or cancel, and show loading, error and empty states. Lists return `{ items, total, page, limit }`, except flights (`{ data, page, limit, total, totalPages }`) and blog (`{ data, meta }`).
+
+### Deploying: cookies and domains
+
+- The browser only talks to the frontend domain. `next.config.ts` rewrites `/api/*` and `/uploads/*` to `BACKEND_URL`, so the auth cookies (`access_token`, `refresh_token`) are first-party cookies of the frontend domain. No CORS or cross-site cookie setup is needed.
+- Set `BACKEND_URL` to the deployed backend URL on the frontend host **before running `npm run build`** (Next resolves rewrites at build time).
+- Cookies are `httpOnly`, `Secure`, `SameSite=Lax`, so the deployed frontend must be served over HTTPS. Plain `http://localhost` is the only exception.
+- The backend must not set a `Domain` attribute on the cookies, so they stay host-only on the frontend domain. The refresh cookie keeps `Path=/api/auth`.
+- `proxy.ts` (route gate) only checks that the cookie exists. The backend still enforces all auth and roles.
+
+## Auth, accounts and admin (Member 1)
 - **Auth** (`/api/auth`): register (ACC-01), login (ACC-04), refresh and logout (ACC-06), change password (ACC-08), current user (`/me`, ACC-19). Access and refresh tokens live only in httpOnly cookies, never in the response body.
 - **Lockout** (ACC-05): 5 failed logins lock the account for 15 minutes.
 - **Profile** (`/api/users/me`): get (ACC-11), edit name, phone and preferred currency (ACC-09), deactivate own account (ACC-12).

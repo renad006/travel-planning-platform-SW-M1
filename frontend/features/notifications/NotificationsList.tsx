@@ -54,7 +54,10 @@ export default function NotificationsList() {
         if (!cancelled) {
           setResult({
             key,
-            error: err instanceof ApiError ? err.messages.join(" ") : "Could not load notifications.",
+            error:
+              err instanceof ApiError && err.statusCode < 500
+                ? err.messages.join(" ")
+                : "We couldn't load your notifications. Please check your connection and try again.",
           });
         }
       });

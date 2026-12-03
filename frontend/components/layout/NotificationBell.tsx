@@ -8,7 +8,7 @@ import type { Paginated } from "@/lib/types";
 import { NOTIFICATIONS_CHANGED } from "@/features/notifications/events";
 import type { AppNotification } from "@/features/notifications/types";
 
-const REFRESH_MS = 60_000;
+const REFRESH_MS = 30_000;
 
 function BellIcon() {
   return (
