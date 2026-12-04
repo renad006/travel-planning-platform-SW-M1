@@ -1,6 +1,14 @@
 // Client calls to the Flight Bookings backend. Always through lib/api.ts.
 import { api } from "@/lib/api";
-import type { BookingQuote, CancellationPreview, CreateFlightBookingBody, FlightBooking } from "./types";
+import type { CreatePaymentResponse } from "@/features/payments/types";
+import type {
+  BookingQuote,
+  CancellationPreview,
+  ChangeOptions,
+  CreateFlightBookingBody,
+  FlightBooking,
+  SegmentDirection,
+} from "./types";
 
 export const flightBookingsApi = {
   /** FLT-19, FLT-21: validates passengers + baggage and prices them. Reserves nothing. */
@@ -16,4 +24,24 @@ export const flightBookingsApi = {
   /** FLT-26 / PAY-03: cancels a Confirmed booking before departure and creates the refund. */
   cancel: (id: string, reason?: string) =>
     api.post<FlightBooking>(`/api/flight-bookings/${id}/cancel`, reason ? { reason } : {}),
+
+  /** Re-read one booking (used while waiting for the payment webhook). */
+  get: (id: string) => api.get<FlightBooking>(`/api/flight-bookings/${id}`),
+
+  /** FLT-27: flights this booking can move to, with the fare difference. Read-only. */
+  changeOptions: (id: string, segment: SegmentDirection, date?: string) =>
+    api.get<ChangeOptions>(`/api/flight-bookings/${id}/change-options`, {
+      params: { segment, ...(date ? { date } : {}) },
+    }),
+
+  /** FLT-27: same price or cheaper = done at once; dearer = returns pendingChange to pay. */
+  changeFlight: (id: string, segment: SegmentDirection, flightId: string) =>
+    api.patch<FlightBooking>(`/api/flight-bookings/${id}/change-flight`, { segment, flightId }),
+
+  /** FLT-27: give up a change that is waiting for payment (releases the held seats). */
+  cancelPendingChange: (id: string) => api.delete<FlightBooking>(`/api/flight-bookings/${id}/change-flight`),
+
+  /** FLT-27: Stripe PaymentIntent for the price difference (Member 5's payments module). */
+  payChange: (bookingId: string, changeId: string) =>
+    api.post<CreatePaymentResponse>("/api/payments/flight-change", { bookingId, changeId }),
 };
