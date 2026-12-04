@@ -11,7 +11,7 @@ import {
   Star,
   ArrowRight,
 } from "lucide-react";
-
+import Image from "next/image";
 import { useAuth } from "@/lib/auth";
 import { useToast } from "@/components/ui/toast";
 
@@ -71,11 +71,12 @@ function FavouriteCard({
     <article className="overflow-hidden rounded-2xl border border-border bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:scale-[1.01] hover:shadow-lg">
       <div className="flex flex-col sm:flex-row">
         {isHotel && hotel?.photo ? (
-          <div className="h-52 w-full shrink-0 overflow-hidden bg-brand-tan/20 sm:h-auto sm:w-56">
-            <img
+                  <div className="h-52 w-full shrink-0 overflow-hidden bg-brand-tan/20 sm:h-auto sm:w-56 relative">
+            <Image
               src={photoUrl(hotel.photo)}
               alt={hotel.name}
-              className="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
+              fill
+              className="object-cover transition-transform duration-300 hover:scale-105"
             />
           </div>
         ) : (
@@ -242,10 +243,14 @@ export default function FavouritesPage() {
     }
   }, [page, filter]);
 
-  useEffect(() => {
+    useEffect(() => {
     if (authLoading || !user || role !== "user") return;
+    
+    const timer = setTimeout(() => {
+      loadFavourites();
+    }, 0);
 
-    loadFavourites();
+    return () => clearTimeout(timer);
   }, [authLoading, user, role, loadFavourites, refreshKey]);
 
   function handleFilterChange(newFilter: FilterType) {

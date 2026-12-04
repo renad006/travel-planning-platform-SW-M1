@@ -66,11 +66,11 @@ export default async function TagPage({
               
               <div className="mb-3">
                 <Link 
-                  href={`/authors/${(post.authorId as any)?._id || post.authorId}`} 
+                 href={`/authors/${(post.authorId as { _id: string })._id || post.authorId}`}
                   className="inline-flex items-center gap-1.5 bg-brand-maroon/10 text-brand-maroon text-xs font-bold px-3 py-1.5 rounded-full hover:bg-brand-maroon hover:text-background transition-all duration-200"
                 >
                   <UserIcon />
-                  By {(post.authorId as any)?.name || 'Author'}
+                 By {(post.authorId as { name: string }).name || 'Author'}
                 </Link>
               </div>
 
