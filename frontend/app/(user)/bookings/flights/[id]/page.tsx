@@ -16,7 +16,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = { title: "Flight booking | Travel Platform", robots: { index: false } };
 
-/** FLT-25 details, FLT-23 confirmation (checkout sends the user here after payment), FLT-26 cancel, FLT-27 change. */
+/** FLT-25 details, FLT-23 confirmation (checkout sends the user here after payment), FLT-26 cancel, FLT-27 change, FLT-28 seats. */
 export default async function FlightBookingPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const booking = await getMyFlightBooking(id);
@@ -113,6 +113,19 @@ export default async function FlightBookingPage({ params }: { params: Promise<{ 
           </div>
           <Link href={`/bookings/flights/${booking.id}/change`} className={secondaryButton}>
             Change flight
+          </Link>
+        </section>
+      )}
+
+      {/* FLT-28 (bonus): seat selection */}
+      {isConfirmed && (
+        <section className={`${card} flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between`}>
+          <div>
+            <h2 className={heading}>Seats</h2>
+            <p className={muted}>Choose a free seat for each passenger, up to 24 hours before departure.</p>
+          </div>
+          <Link href={`/bookings/flights/${booking.id}/seats`} className={secondaryButton}>
+            Choose seats
           </Link>
         </section>
       )}
