@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
+import { FavouriteButton } from "@/features/favourites/components/FavouriteButton";
 import { Input } from "@/features/hotels/components/HotelSearchForm";
 import { PageTitle } from "@/features/hotels/components/PageTitle";
 import { BookingSummary, RoomList, RoomSelection } from "@/features/hotels/components/RoomPicker";
 import { cityName, countryName, photoUrl } from "@/features/hotels/format";
 import { getHotel } from "@/features/hotels/getHotel";
 import type { AvailableRoom } from "@/features/hotels/types";
-import { chip, emptyBox, redButton, sectionHeading, surface } from "@/features/hotels/styles";
+import { chip, redButton, sectionHeading, surface } from "@/features/hotels/styles";
 import { HotelReviews } from "@/features/reviews/components/HotelReviews";
 import { ApiError } from "@/lib/api";
 import { serverGet } from "@/lib/api.server";
@@ -88,6 +90,9 @@ export default async function HotelPage({ params, searchParams }: Props) {
           ) : null}
           <span className={chip}>{rating}</span>
         </p>
+        <div className="mt-3">
+          <FavouriteButton type="hotel" targetId={hotel._id} />
+        </div>
       </PageTitle>
       <section aria-label="Photos">
         {cover ? (
@@ -153,12 +158,13 @@ export default async function HotelPage({ params, searchParams }: Props) {
               ) : rooms.length > 0 ? (
                 <RoomList />
               ) : (
-                // Placeholder until the shared EmptyState (Member 1) is merged.
-                <p className={emptyBox}>
-                  {checkIn && checkOut
-                    ? "No rooms are free for these dates. Try other dates."
-                    : "Choose your dates to see free rooms and prices."}
-                </p>
+                <EmptyState
+                  title={
+                    checkIn && checkOut
+                      ? "No rooms are free for these dates. Try other dates."
+                      : "Choose your dates to see free rooms and prices."
+                  }
+                />
               )}
             </section>
 

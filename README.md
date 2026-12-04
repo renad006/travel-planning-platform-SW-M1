@@ -122,6 +122,11 @@ Use `lib/api.ts` instead of `fetch`, use design tokens, use `ConfirmDialog` for 
 - **Cancellation** (`GET .../refund-preview`, `POST .../cancel`): The user sees the refund, then cancels before check-in. The rooms are released and Payments creates the refund (HTL-21).
 - **Moderator view** (`GET /api/hotels/:id/reservations`): Reservations of the moderator's own hotel only (HTL-22).
 - **Bonus:** Link a booking to an itinerary day (ITN-27, `/api/itineraries/:id/days/:dayId/bookings`) and favourites (BON-02, `/api/favourites`).
+- **Frontend pages** (`frontend/features/hotels`):
+  - `/hotels` and `/hotels/[id]`: search with filters, hotel details, free rooms, reviews and the favourite button (HTL-02, HTL-11, HTL-12, HTL-15).
+  - `/hotels/book`, `/bookings/hotels` and `/bookings/hotels/[id]`: guests per room, 10-minute hold with countdown, confirmation, reservation lists, cancellation with refund preview (HTL-16 to HTL-18, HTL-20, HTL-21).
+  - `/dashboard/hotel`: the moderator's profile, times, photos and cancellation tiers; `rooms`, `status`, `reservations` and `reviews` tabs (HTL-01, HTL-03 to HTL-06, HTL-08 to HTL-10, HTL-22, GEN-08).
+  - Other features can reuse `<HotelSearchResults cityId checkIn checkOut />` (ITN-25).
 - **Test helpers:** `test-confirm` and `test-complete` under `/api/hotel-bookings/:id/` (admin only) skip Stripe.
 
 ## Payments & Refunds (Member 5)

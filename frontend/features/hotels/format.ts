@@ -24,10 +24,9 @@ export function countryName(code: string): string {
   }
 }
 
-// shortcut: next.config only forwards /api, so photos load from the backend address directly.
-// Switch to the bare path once a /uploads rewrite is added there.
+/** "/uploads/..." is forwarded to the backend by next.config, so the stored path is the URL. */
 export function photoUrl(path: string): string {
-  return `${process.env.BACKEND_URL ?? "http://localhost:3000"}${path}`;
+  return path;
 }
 
 /** "2026-12-01" -> a long date such as "Tuesday, 1 December 2026". Stays are calendar days, so format them in UTC. */

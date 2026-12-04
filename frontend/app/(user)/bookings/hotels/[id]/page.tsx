@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { CancelReservation } from "@/features/hotels/components/CancelReservation";
+import { HoldTimer } from "@/features/hotels/components/HoldTimer";
 import { PageTitle } from "@/features/hotels/components/PageTitle";
 import { formatDate, formatPrice } from "@/features/hotels/format";
 import { getMine, guestsLabel, roomLabel, STATUS_LABEL, type Reservation } from "@/features/hotels/reservations";
-import { chip, redButton, surface } from "@/features/hotels/styles";
+import { redButton, surface } from "@/features/hotels/styles";
 import { RefundStatusBadge } from "@/features/payments/components/RefundStatusBadge";
 import { WriteReview } from "@/features/reviews/components/WriteReview";
 import { cn } from "@/lib/utils";
@@ -37,7 +39,7 @@ export default async function ReservationPage({ params }: { params: Promise<{ id
       </Link>
       <PageTitle title={hotel?.name ?? "Hotel"} subtitle={hotel?.address ?? "Reservation details"}>
         <p className="mt-3 flex flex-wrap items-center gap-3">
-          <span className={chip}>{STATUS_LABEL[booking.status]}</span>
+          <StatusBadge status={STATUS_LABEL[booking.status]} />
           {booking.reference && <span className="text-sm font-semibold">Reference {booking.reference}</span>}
         </p>
       </PageTitle>
@@ -48,11 +50,9 @@ export default async function ReservationPage({ params }: { params: Promise<{ id
         </p>
       )}
       {holding && (
-        // Placeholder until the shared Countdown (Member 1) is merged.
         <div role="status" className={`flex flex-wrap items-center justify-between gap-3 p-5 ${surface}`}>
           <p>
-            Waiting for payment. Your rooms are held for about{" "}
-            {Math.ceil((new Date(booking.holdExpiresAt!).getTime() - now.getTime()) / 60_000)} more minutes.
+            Waiting for payment. Time left on your room hold: <HoldTimer expiresAt={booking.holdExpiresAt!} />
           </p>
           <Link
             href={`/checkout/hotel/${booking._id}`}

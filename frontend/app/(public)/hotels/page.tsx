@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
+import { EmptyState } from "@/components/ui/empty-state";
 import { HotelFilters, HotelSearchForm } from "@/features/hotels/components/HotelSearchForm";
 import { HotelSearchResults } from "@/features/hotels/components/HotelSearchResults";
 import { SearchHero } from "@/features/hotels/components/SearchHero";
 import { getPlaceOptions } from "@/features/hotels/places";
-import { emptyBox } from "@/features/hotels/styles";
 import { SEARCH_KEYS, type HotelSearchQuery } from "@/features/hotels/types";
 
 export const metadata: Metadata = {
@@ -41,9 +41,7 @@ export default async function HotelsPage({
         {query.checkIn && query.checkOut ? (
           <HotelSearchResults {...query} />
         ) : (
-          <p className={emptyBox}>
-            Enter your destination and dates to see available hotels.
-          </p>
+          <EmptyState title="Enter your destination and dates to see available hotels." />
         )}
       </div>
     </main>

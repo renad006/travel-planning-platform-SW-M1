@@ -6,4 +6,3 @@ export const redButton = `rounded-full bg-brand-maroon text-card hover:bg-brand-
 export const outlineButton = `rounded-full border border-brand-navy/20 bg-card text-brand-navy hover:border-brand-navy hover:bg-brand-navy hover:text-card ${ease}`;
 export const sectionHeading = "text-xl font-semibold tracking-tight";
 export const chip = "rounded-full bg-brand-tan/30 px-3 py-1 text-xs font-medium";
-export const emptyBox = "rounded-2xl bg-brand-tan/15 p-10 text-center text-sm text-brand-navy/70";

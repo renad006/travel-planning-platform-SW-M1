@@ -3,9 +3,10 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { api, ApiError } from "@/lib/api";
 import { formatPrice } from "../format";
-import { outlineButton, redButton, surface } from "../styles";
+import { outlineButton, surface } from "../styles";
 
 interface RefundPreview {
   percent: number;
@@ -45,29 +46,23 @@ export function CancelReservation({ id }: { id: string }) {
 
   return (
     <section aria-label="Cancel reservation" className={`flex flex-col gap-3 p-5 ${surface}`}>
-      {preview ? (
-        // Placeholder until the shared ConfirmDialog (Member 1) is merged.
-        <>
-          <h2 className="font-semibold">Cancel this reservation?</h2>
-          <p className="rounded-lg bg-brand-tan/25 p-3 text-sm">
-            You get back <strong>{formatPrice(preview.amount)}</strong> ({preview.percent}% of the total),{" "}
-            {preview.daysRemaining} {preview.daysRemaining === 1 ? "day" : "days"} before check-in.
-          </p>
-          <p className="text-sm text-brand-navy/70">All rooms are released. This cannot be undone.</p>
-          <div className="flex flex-wrap gap-2">
-            <Button size="lg" className={`h-10 px-5 ${redButton}`} onClick={confirm} disabled={busy}>
-              {busy ? "Cancelling…" : "Yes, cancel it"}
-            </Button>
-            <Button size="lg" className={`h-10 px-5 ${outlineButton}`} onClick={() => setPreview(null)} disabled={busy}>
-              Keep reservation
-            </Button>
-          </div>
-        </>
-      ) : (
-        <Button size="lg" className={`h-10 self-start px-5 ${outlineButton}`} onClick={ask} disabled={busy}>
-          {busy ? "Checking refund…" : "Cancel reservation"}
-        </Button>
-      )}
+      <Button size="lg" className={`h-10 self-start px-5 ${outlineButton}`} onClick={ask} disabled={busy}>
+        {busy && !preview ? "Checking refund…" : "Cancel reservation"}
+      </Button>
+      <ConfirmDialog
+        open={preview !== null}
+        title="Cancel this reservation?"
+        description={
+          preview
+            ? `You get back ${formatPrice(preview.amount)} (${preview.percent}% of the total), ${preview.daysRemaining} ${preview.daysRemaining === 1 ? "day" : "days"} before check-in. All rooms are released. This cannot be undone.`
+            : undefined
+        }
+        confirmLabel="Yes, cancel it"
+        cancelLabel="Keep reservation"
+        loading={busy}
+        onConfirm={confirm}
+        onCancel={() => setPreview(null)}
+      />
       {errors.length > 0 && (
         <ul role="alert" className="text-sm text-destructive">
           {errors.map((message) => (
