@@ -86,6 +86,20 @@ export class AdminController {
     return this.adminService.listHotels(query);
   }
 
+  @Get('airlines')
+  @ApiOperation({
+    summary: 'ACC-15 (extra endpoint): list all airlines for the admin',
+    description:
+      'Admin only. Paginated list of every airline, including deactivated ones (_id, name, iataCode, isActive, logoUrl, createdAt). Not in the original endpoint table: needed so an admin can find a deactivated airline and reactivate it. sortBy accepts name, iataCode, createdAt or isActive.',
+  })
+  @ApiOkResponse({ description: 'Paginated airlines { items, total, page, limit }' })
+  @ApiBadRequestResponse({ description: 'Invalid pagination or sort value' })
+  @ApiUnauthorizedResponse({ description: 'Not logged in' })
+  @ApiForbiddenResponse({ description: 'Admin role required' })
+  listAirlines(@Query() query: PaginationQueryDto) {
+    return this.adminService.listAirlines(query);
+  }
+
   @Get('audit-logs')
   @ApiOperation({
     summary: 'GEN-07: list audit logs',
