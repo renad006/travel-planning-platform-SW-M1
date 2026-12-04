@@ -1076,6 +1076,19 @@ GET /api/admin/airlines in AdminController, reusing the injected Airline model
 and PaginationQueryDto. Marked as an extra endpoint in Swagger. Tested deactivate, 
 list and reactivate in Swagger.
 =====================================================================
+======================================================================
+Date: 2026-12-04
+Student: Malak Haytham
+Tool: Claude
+Related Requirement: ACC-15
+Prompt: Build the admin Providers page: tabs for hotels and airlines, status badges, 
+and deactivate or reactivate with a confirm dialog, against 
+PATCH /api/admin/providers/:type/:id/deactivate|reactivate and the admin hotel and 
+airline lists.
+How the output was used: Created ProvidersManager component, updated the admin-providers 
+types and api client, and added /dashboard/admin/providers. Tested manually: deactivate 
+and reactivate a hotel and an airline, deactivated airline hidden from the moderator form.
+==================================================================================================
 Date: 2026-11-06
 Student: Malak Elsadek
 Tool: Claude
