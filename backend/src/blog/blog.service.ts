@@ -349,6 +349,7 @@ export class BlogService {
 
     const comments = await this.commentModel
       .find({ postId: post._id, isHidden: false })
+      .populate('authorId', 'name') 
       .sort({ createdAt: 1 })
       .exec();
 

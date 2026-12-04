@@ -29,10 +29,17 @@ export default async function PostDetailPage({
 
   return (
     <div className="container mx-auto p-4 max-w-3xl mt-8">
-               <Link href="/blog" className="group text-brand-steel hover:text-brand-navy font-semibold mb-6 inline-flex items-center gap-2 transition-colors">
-        <span className="transition-transform duration-200 group-hover:-translate-x-1">←</span>
-        Back to Blog
-      </Link>
+               <div className="flex gap-6 mb-6">
+  <Link href="/blog" className="group text-brand-steel hover:text-brand-navy font-semibold inline-flex items-center gap-2 transition-colors">
+    <span className="transition-transform duration-200 group-hover:-translate-x-1">←</span>
+    Back to Blog
+  </Link>
+  
+  <Link href="/my/posts" className="group text-brand-steel hover:text-brand-navy font-semibold inline-flex items-center gap-2 transition-colors">
+    <span className="transition-transform duration-200 group-hover:-translate-x-1">←</span>
+    My Posts
+  </Link>
+</div>
 
       <article className="border border-brand-steel/30 rounded-xl p-8 bg-background shadow-sm">
         <h1 className="text-4xl font-bold text-brand-navy mb-4">{post.title}</h1>
