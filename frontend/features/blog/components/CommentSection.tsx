@@ -54,7 +54,7 @@ export default function CommentSection({
     try {
       await api.delete(`/api/comments/${id}`);
       setComments(comments.filter((c) => c._id !== id));
-    } catch (err) {
+    } catch  {
       alert("Failed to delete comment");
     }
   }
@@ -67,7 +67,7 @@ export default function CommentSection({
       });
       setComments(comments.map((c) => (c._id === id ? updated : c)));
       setEditingId(null);
-    } catch (err) {
+    } catch  {
       alert("Failed to edit comment");
     }
   }

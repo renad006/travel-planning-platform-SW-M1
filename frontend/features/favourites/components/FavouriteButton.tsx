@@ -27,9 +27,9 @@ export function FavouriteButton({
   useEffect(() => {
     if (authLoading) return;
 
-    if (!user || role !== "user") {
-      setChecking(false);
-      return;
+       if (!user || role !== "user") {
+      const timer = setTimeout(() => setChecking(false), 0);
+      return () => clearTimeout(timer);
     }
 
     let active = true;

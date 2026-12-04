@@ -38,10 +38,10 @@ export default function LikeButton({
   useEffect(() => {
     async function checkStatus() {
       try {
-        const data = await api.get<any>(`/api/posts/${postId}`);
+        const data = await api.get<{ likedByMe: boolean; likeCount: number }>(`/api/posts/${postId}`);
         setIsLiked(data.likedByMe || false);
         setLikes(data.likeCount);
-      } catch (err) {
+      } catch  {
         // Ignore errors if not logged in
       }
     }

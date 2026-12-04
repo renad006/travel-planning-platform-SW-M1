@@ -23,7 +23,7 @@ export default function EditPostPage() {
   const [currentImageUrl, setCurrentImageUrl] = useState<string | undefined>(undefined);
 
   // Itinerary dropdown
-  const [itineraries, setItineraries] = useState<any[]>([]);
+ const [itineraries, setItineraries] = useState<{ _id: string; title: string; countries: string[] }[]>([]);
   const [selectedItineraryId, setSelectedItineraryId] = useState<string>("");
   const [isItineraryOpen, setIsItineraryOpen] = useState(false);
 
@@ -49,7 +49,7 @@ export default function EditPostPage() {
 
         const itinData = await getMyItineraries();
         setItineraries(itinData.data || []);
-      } catch (err) {
+      } catch {
         setError("Failed to load post data.");
       } finally {
         setLoading(false);
