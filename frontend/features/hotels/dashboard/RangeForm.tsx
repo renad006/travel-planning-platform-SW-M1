@@ -39,25 +39,28 @@ export function RangeForm({
 
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-1.5">
-      <div className="grid items-end gap-3 sm:grid-cols-[1fr_1fr_auto]">
+      {/* wraps by the space it is given: the button drops to its own line in a narrow card */}
+      <div className="flex flex-wrap items-end gap-3">
         {(["start", "end"] as const).map((key) => (
-          <FormField key={key} label={key === "start" ? "From" : "Until (checkout day)"} htmlFor={`${id}-${key}`}>
-            <input
-              id={`${id}-${key}`}
-              type="date"
-              min={min}
-              value={dates[key]}
-              onChange={(e) => setDates({ ...dates, [key]: e.target.value })}
-              className={field}
-            />
-          </FormField>
+          <div key={key} className="min-w-36 flex-1">
+            <FormField label={key === "start" ? "From" : "Until (checkout day)"} htmlFor={`${id}-${key}`}>
+              <input
+                id={`${id}-${key}`}
+                type="date"
+                min={min}
+                value={dates[key]}
+                onChange={(e) => setDates({ ...dates, [key]: e.target.value })}
+                className={field}
+              />
+            </FormField>
+          </div>
         ))}
-        <Button type="submit" size="lg" className={`h-11 px-5 ${quiet ? outlineButton : redButton}`} disabled={busy}>
+        <Button type="submit" size="lg" className={`ml-auto h-11 px-5 ${quiet ? outlineButton : redButton}`} disabled={busy}>
           {label}
         </Button>
       </div>
       {problem && (
-        <p role="alert" className="text-xs font-medium text-destructive">
+        <p role="alert" className="text-sm font-medium text-destructive">
           {problem}
         </p>
       )}

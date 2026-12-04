@@ -4,7 +4,7 @@ import { ErrorState } from "@/components/ui/error-state";
 import { DashboardShell } from "@/features/hotels/dashboard/DashboardShell";
 import { loadMyHotel } from "@/features/hotels/dashboard/load-my-hotel";
 import { PagedNav } from "@/features/hotels/dashboard/PagedNav";
-import { sectionHeading, surface } from "@/features/hotels/styles";
+import { surface } from "@/features/hotels/styles";
 import { StarDisplay } from "@/features/reviews/components/Stars";
 import { authorOf, type HotelReviewsResponse } from "@/features/reviews/types";
 import { serverGet } from "@/lib/api.server";
@@ -28,12 +28,16 @@ export default async function HotelDashboardReviewsPage({
   );
 
   return (
-    <DashboardShell hotelName={mine.hotel.name}>
-      <section className="flex flex-col gap-4">
-        <h2 className={sectionHeading}>
-          Guest reviews
-          {avgRating !== null && `: ${avgRating.toFixed(1)} / 5 from ${ratingCount}`}
-        </h2>
+    <DashboardShell hotel={mine.hotel} title="Reviews" description="What guests said after their stay.">
+      <section aria-label="Guest reviews" className="flex flex-col gap-4">
+        {avgRating !== null && (
+          <p className={`flex items-center gap-4 p-6 ${surface}`}>
+            <span className="text-5xl leading-none font-semibold text-brand-maroon tabular-nums">{avgRating.toFixed(1)}</span>
+            <span className="text-lg font-medium">
+              out of 5, from {ratingCount} {ratingCount === 1 ? "rating" : "ratings"}
+            </span>
+          </p>
+        )}
         {reviews.items.length === 0 ? (
           <EmptyState title={reviews.total === 0 ? "No reviews yet" : "Nothing on this page"} />
         ) : (
@@ -46,7 +50,7 @@ export default async function HotelDashboardReviewsPage({
                     <span className="text-sm font-semibold">{authorOf(review)}</span>
                   </div>
                   {review.createdAt && (
-                    <span className="text-xs text-brand-navy/70">
+                    <span className="text-sm text-brand-navy/80">
                       {new Date(review.createdAt).toLocaleDateString("en-GB", { dateStyle: "medium" })}
                     </span>
                   )}

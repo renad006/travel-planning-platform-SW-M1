@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
+import { FavouriteButton } from "@/features/favourites/components/FavouriteButton";
+import { BackLink } from "@/features/hotels/components/BackLink";
 import { Input } from "@/features/hotels/components/HotelSearchForm";
 import { PageTitle } from "@/features/hotels/components/PageTitle";
 import { BookingSummary, RoomList, RoomSelection } from "@/features/hotels/components/RoomPicker";
 import { cityName, countryName, photoUrl } from "@/features/hotels/format";
 import { getHotel } from "@/features/hotels/getHotel";
 import type { AvailableRoom } from "@/features/hotels/types";
-import { chip, emptyBox, redButton, sectionHeading, surface } from "@/features/hotels/styles";
+import { chip, redButton, sectionHeading, surface } from "@/features/hotels/styles";
 import { HotelReviews } from "@/features/reviews/components/HotelReviews";
 import { ApiError } from "@/lib/api";
 import { serverGet } from "@/lib/api.server";
@@ -69,56 +71,64 @@ export default async function HotelPage({ params, searchParams }: Props) {
       : `${hotel.avgRating.toFixed(1)} / 5 · ${hotel.ratingCount} ${hotel.ratingCount === 1 ? "review" : "reviews"}`;
 
   return (
-    <main className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-12 sm:px-6">
-      <Link
-        href="/hotels"
-        className="inline-flex h-10 items-center self-start rounded-full bg-brand-tan px-4 text-sm font-semibold text-brand-navy transition hover:bg-brand-tan/80 focus-visible:ring-3 focus-visible:ring-ring"
-      >
-        ← Back to search
-      </Link>
+    <main className="mx-auto flex w-full max-w-7xl flex-col gap-5 px-4 py-6 sm:px-6">
+      <BackLink href="/hotels">Back to search</BackLink>
       <PageTitle
         title={hotel.name}
         subtitle={`${hotel.address}, ${cityName(hotel.cityId)}, ${countryName(hotel.countryCode)}`}
       >
-        <p className="mt-3 flex flex-wrap items-center gap-3">
+        <div className="mt-3 flex flex-wrap items-center gap-3">
           {hotel.starClass ? (
             <span className="tracking-widest text-brand-maroon" aria-label={`${hotel.starClass} star hotel`}>
               {"★".repeat(hotel.starClass)}
             </span>
           ) : null}
           <span className={chip}>{rating}</span>
-        </p>
+          <FavouriteButton type="hotel" targetId={hotel._id} />
+        </div>
       </PageTitle>
-      <section aria-label="Photos">
-        {cover ? (
-          // square cover on one half, up to four square photos on the other
-          <div className="grid gap-2 sm:grid-cols-2">
-            <Photo path={cover} alt={`${hotel.name}, photo 1`} />
-            <div className="grid grid-cols-2 content-start gap-2">
-              {others.map((photo, index) => (
-                <Photo key={photo} path={photo} alt={`${hotel.name}, photo ${index + 2}`} />
-              ))}
-              {/* a hotel has at most five photos: plain tiles keep the empty slots square */}
-              {Array.from({ length: Math.max(0, 4 - others.length) }, (_, index) => (
-                <div key={index} aria-hidden className="aspect-square rounded-xl bg-brand-tan/25" />
-              ))}
-            </div>
-          </div>
-        ) : (
-          <p className="flex h-48 items-center justify-center rounded-xl bg-brand-tan/25 text-sm">
-            No photos yet
-          </p>
-        )}
-      </section>
+      {/* jump links stay under the navbar while the guest reads */}
+      <nav aria-label="On this page" className="sticky top-16 z-10 -mt-2 flex gap-6 border-b border-brand-tan bg-background text-sm font-semibold">
+        {[
+          ["rooms", "Rooms"],
+          ["policies", "Times and cancellation"],
+          ["reviews", "Reviews"],
+        ].map(([id, label]) => (
+          <a key={id} href={`#${id}`} className="border-b-2 border-transparent py-3 whitespace-nowrap transition hover:border-brand-maroon hover:text-brand-maroon">
+            {label}
+          </a>
+        ))}
+      </nav>
 
       {/* key: a new search starts with nothing selected */}
       <RoomSelection key={`${checkIn}-${checkOut}`} rooms={rooms}>
-        <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
           <div className="flex flex-col gap-8">
+            <section aria-label="Photos">
+              {cover ? (
+                // square cover on one half, up to four square photos on the other
+                <div className="grid gap-2 sm:grid-cols-2">
+                  <Photo path={cover} alt={`${hotel.name}, photo 1`} />
+                  <div className="grid grid-cols-2 content-start gap-2">
+                    {others.map((photo, index) => (
+                      <Photo key={photo} path={photo} alt={`${hotel.name}, photo ${index + 2}`} />
+                    ))}
+                    {/* a hotel has at most five photos: plain tiles keep the empty slots square */}
+                    {Array.from({ length: Math.max(0, 4 - others.length) }, (_, index) => (
+                      <div key={index} aria-hidden className="aspect-square rounded-xl bg-brand-tan/25" />
+                    ))}
+                  </div>
+                </div>
+              ) : (
+                <p className="flex h-48 items-center justify-center rounded-xl bg-brand-tan/25 text-sm">
+                  No photos yet
+                </p>
+              )}
+            </section>
             {(hotel.description || hotel.amenities.length > 0) && (
               <section className="flex flex-col gap-3">
                 <h2 className={sectionHeading}>About this hotel</h2>
-                {hotel.description && <p className="max-w-prose leading-relaxed text-brand-navy/70">{hotel.description}</p>}
+                {hotel.description && <p className="max-w-prose leading-relaxed text-brand-navy/80">{hotel.description}</p>}
                 <ul aria-label="Amenities" className="flex flex-wrap gap-2">
                   {hotel.amenities.map((amenity) => (
                     <li key={amenity} className={chip}>
@@ -129,7 +139,7 @@ export default async function HotelPage({ params, searchParams }: Props) {
               </section>
             )}
 
-            <section id="rooms" className="flex flex-col gap-4">
+            <section id="rooms" className="flex scroll-mt-32 flex-col gap-4">
               <h2 className={sectionHeading}>Available rooms</h2>
               <form
                 key={`${checkIn}-${checkOut}`}
@@ -153,21 +163,22 @@ export default async function HotelPage({ params, searchParams }: Props) {
               ) : rooms.length > 0 ? (
                 <RoomList />
               ) : (
-                // Placeholder until the shared EmptyState (Member 1) is merged.
-                <p className={emptyBox}>
-                  {checkIn && checkOut
-                    ? "No rooms are free for these dates. Try other dates."
-                    : "Choose your dates to see free rooms and prices."}
-                </p>
+                <EmptyState
+                  title={
+                    checkIn && checkOut
+                      ? "No rooms are free for these dates. Try other dates."
+                      : "Choose your dates to see free rooms and prices."
+                  }
+                />
               )}
             </section>
 
-            <section id="reviews">
+            <section id="reviews" className="scroll-mt-32">
               <HotelReviews hotelId={hotel._id} />
             </section>
           </div>
 
-          <aside className="flex flex-col gap-4 lg:sticky lg:top-4">
+          <aside id="policies" className="flex scroll-mt-32 flex-col gap-4 lg:sticky lg:top-32">
             <div className={`flex flex-col gap-5 p-5 ${surface}`}>
               <section>
                 <h2 className="text-sm font-semibold">Check-in and check-out</h2>
@@ -177,7 +188,7 @@ export default async function HotelPage({ params, searchParams }: Props) {
                     ["Check-out", hotel.checkOutTime],
                   ].map(([label, time]) => (
                     <div key={label} className="rounded-lg bg-brand-tan/25 p-3">
-                      <dt className="text-xs text-brand-navy/70">{label}</dt>
+                      <dt className="text-sm text-brand-navy/80">{label}</dt>
                       <dd className="text-lg font-semibold tabular-nums">{time ?? "Not set"}</dd>
                     </div>
                   ))}
@@ -186,7 +197,7 @@ export default async function HotelPage({ params, searchParams }: Props) {
               <section className="border-t pt-4">
                 <h2 className="text-sm font-semibold">Cancellation policy</h2>
                 {tiers.length === 0 ? (
-                  <p className="mt-3 text-sm text-brand-navy/70">No refund on cancellation.</p>
+                  <p className="mt-3 text-sm text-brand-navy/80">No refund on cancellation.</p>
                 ) : (
                   <ul className="mt-2 divide-y text-sm">
                     {tiers.map((tier) => (
@@ -199,7 +210,7 @@ export default async function HotelPage({ params, searchParams }: Props) {
                         </span>
                       </li>
                     ))}
-                    <li className="pt-2 text-xs text-brand-navy/70">Later cancellations are not refunded.</li>
+                    <li className="pt-2 text-sm text-brand-navy/80">Later cancellations are not refunded.</li>
                   </ul>
                 )}
               </section>

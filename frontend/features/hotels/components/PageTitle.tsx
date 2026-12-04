@@ -9,7 +9,7 @@ export function PageTitle({ title, subtitle, children }: { title: string; subtit
       </span>
       <div>
         <h1 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">{title}</h1>
-        <p className="mt-2 text-brand-navy/70">{subtitle}</p>
+        <p className="mt-2 text-brand-navy/80">{subtitle}</p>
         {children}
       </div>
     </header>

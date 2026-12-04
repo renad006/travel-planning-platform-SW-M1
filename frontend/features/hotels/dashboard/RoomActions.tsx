@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { api } from "@/lib/api";
 import { formatDate } from "@/lib/format";
-import { outlineButton } from "../styles";
+import { formActions, outlineButton } from "../styles";
 import type { Room } from "../types";
 import { RangeForm } from "./RangeForm";
 import { SaveErrors, useSave } from "./use-save";
@@ -71,7 +71,8 @@ export function RoomActions({ hotelId, room, today }: { hotelId: string; room: R
           />
         </>
       )}
-      <div className="flex flex-wrap gap-3 border-t pt-4">
+      {/* a deactivated room has nothing above these, so no divider */}
+      <div className={room.isActive ? formActions : "flex justify-end"}>
         {room.isActive && (
           <Button size="lg" className={`h-11 px-5 ${outlineButton}`} onClick={() => setPending({ kind: "deactivate" })}>
             Deactivate room

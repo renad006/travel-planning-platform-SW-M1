@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { buttonVariants } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import { ApiError } from "@/lib/api";
 import { serverGet } from "@/lib/api.server";
 import type { Paginated } from "@/lib/types";
-import { emptyBox } from "../styles";
+import { PagedNav } from "../dashboard/PagedNav";
 import type { HotelSearchItem, HotelSearchQuery } from "../types";
 import { HotelCard } from "./HotelCard";
 
@@ -34,24 +34,28 @@ export async function HotelSearchResults(query: HotelSearchQuery) {
     );
   }
 
-  const pages = Math.max(1, Math.ceil(result.total / result.limit));
   const stay = toParams({
     checkIn: request.checkIn,
     checkOut: request.checkOut,
     guests: request.guests,
     rooms: request.rooms,
   });
-  const pageHref = (page: number) => `/hotels?${toParams({ ...request, page: String(page) })}`;
+  const searchPath = `/hotels?${toParams({ ...request, page: undefined })}`;
 
   return (
     <section aria-label="Search results" className="flex flex-col gap-4">
       {result.items.length === 0 ? (
-        // Placeholder until the shared EmptyState (Member 1) is merged.
-        <p className={emptyBox}>
-          {result.total === 0
-            ? "No hotels match this search. Try other dates, fewer guests or a wider price range."
-            : "There is nothing on this page."}
-        </p>
+        <EmptyState
+          title={result.total === 0 ? "No hotels match this search" : "There is nothing on this page"}
+          description={result.total === 0 ? "Try other dates, fewer guests or a wider price range." : undefined}
+          action={
+            result.total > 0 ? (
+              <Link href={searchPath} className="text-sm font-semibold underline">
+                Back to the first page
+              </Link>
+            ) : undefined
+          }
+        />
       ) : (
         <>
           <p className="text-sm font-medium">
@@ -62,24 +66,7 @@ export async function HotelSearchResults(query: HotelSearchQuery) {
           ))}
         </>
       )}
-      {/* Placeholder until the shared Pagination (Member 1) is merged. */}
-      {(pages > 1 || result.page > 1) && (
-        <nav aria-label="Pages" className="flex items-center justify-center gap-4 text-sm">
-          {result.page > 1 && (
-            <Link href={pageHref(Math.min(result.page - 1, pages))} className={buttonVariants({ variant: "outline" })}>
-              Previous
-            </Link>
-          )}
-          <span>
-            Page {result.page} of {pages}
-          </span>
-          {result.page < pages && (
-            <Link href={pageHref(result.page + 1)} className={buttonVariants({ variant: "outline" })}>
-              Next
-            </Link>
-          )}
-        </nav>
-      )}
+      <PagedNav page={result.page} limit={result.limit} total={result.total} path={searchPath} />
     </section>
   );
 }

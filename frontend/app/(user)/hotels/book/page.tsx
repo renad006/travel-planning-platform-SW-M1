@@ -43,7 +43,7 @@ export default async function BookPage({
   }
 
   return (
-    <main className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-12 sm:px-6">
+    <main className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-8 sm:px-6">
       <PageTitle title={hotel.name} subtitle="Check your stay and tell us who is coming." />
       {errors.length > 0 ? (
         <div role="alert" className={`flex flex-col items-start gap-3 p-6 ${surface}`}>

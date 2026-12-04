@@ -1702,3 +1702,123 @@ Help me implement the BON-02 favourites feature. I need a dedicated favourites p
 
 How the output was used:  
 Created `app/(user)/favourites/page.tsx` and the files under `features/favourites/`. Implemented the favourites API functions, types, filtering, pagination, removal confirmation, and reusable FavouriteButton component. Used the existing authentication context and shared UI components.
+================================================
+Date: 2026-11-27
+Student: Malak Elsadek
+Tool: Claude
+Related Requirement: HTL-04, HTL-05
+Prompt:
+Check what my hotel frontend needs from the backend and add the missing routes to list a hotel's rooms and a room's bookable date ranges.
+How the output was used:
+Added two paginated list endpoints restricted to the hotel's moderator and ran the tests.
+================================================
+
+================================================
+Date: 2026-11-27
+Student: Malak Elsadek
+Tool: Claude
+Related Requirement: HTL-11, HTL-12
+Prompt:
+Build the public hotel search page with filters and sorting, following the team's frontend rules.
+How the output was used:
+Added /hotels as a server-rendered page with a search form, sidebar filters, results and paging. Checked it in the browser.
+================================================
+
+================================================
+Date: 2026-11-27
+Student: Malak Elsadek
+Tool: Claude
+Related Requirement: HTL-02, HTL-15
+Prompt:
+Build the hotel details page with photos, check-in and check-out times, the cancellation policy and the rooms free for the chosen dates.
+How the output was used:
+Added /hotels/[id] with a square photo gallery and a room picker. Adjusted the layout after reviewing it.
+================================================
+
+================================================
+Date: 2026-11-27
+Student: Malak Elsadek
+Tool: Claude
+Related Requirement: HTL-02, HTL-11, HTL-15 (design)
+Prompt:
+Make the hotel pages look professional and use the team colour palette, with a simple search header.
+How the output was used:
+Tried several designs, then kept a photo search header, white cards and three palette colours.
+================================================
+
+================================================
+Date: 2026-11-27
+Student: Malak Elsadek
+Tool: Claude
+Related Requirement: HTL-16, HTL-18
+Prompt:
+Build the booking page where the guest sets adults and children per room and the rooms are held before payment.
+How the output was used:
+Added /hotels/book with validation and backend error messages, leading to the payment checkout.
+================================================
+
+================================================
+Date: 2026-11-27
+Student: Malak Elsadek
+Tool: Claude
+Related Requirement: HTL-17, HTL-20, HTL-21
+Prompt:
+Build my reservations, the confirmation and details page, and cancellation that shows the refund first.
+How the output was used:
+Added /bookings/hotels and /bookings/hotels/[id] with tabs, paging and a refund preview. Tested in the browser.
+================================================
+
+================================================
+Date: 2026-12-02
+Student: Malak Elsadek
+Tool: Claude
+Related Requirement: HTL-01, HTL-09, HTL-10, GEN-08
+Prompt:
+Build the hotel moderator dashboard page for the profile, check-in and check-out times, photos and cancellation tiers.
+How the output was used:
+Added /dashboard/hotel using the shared components. Tested saving, validation and photo upload and removal.
+================================================
+
+================================================
+Date: 2026-12-02
+Student: Malak Elsadek
+Tool: Claude
+Related Requirement: HTL-03, HTL-04, HTL-05, HTL-06
+Prompt:
+Build the moderator pages for rooms: add, edit, bookable dates, blocking, deactivate and delete with confirmation.
+How the output was used:
+Added /dashboard/hotel/rooms and the room page. Tested that changes over reservations are rejected.
+================================================
+
+================================================
+Date: 2026-12-04
+Student: Malak Elsadek
+Tool: Claude
+Related Requirement: HTL-08, HTL-22, HTL-18, HTL-20, BON-02
+Prompt:
+Pull the team's changes and finish my part: room status and reservations pages for the moderator, use the shared components, and add the favourite button to the hotel page.
+How the output was used:
+Added the status and reservations tabs, swapped placeholders for the shared components and added Noor's FavouriteButton. Checked with tsc, eslint, the build and the browser.
+================================================
+
+================================================
+Date: 2026-12-04
+Student: Malak Elsadek
+Tool: Claude
+Related Requirement: HTL-26 (slot), HTL-24
+Prompt:
+Check my part against the team division and build the missing reviews tab on the hotel dashboard with a place for the reply component.
+How the output was used:
+Added /dashboard/hotel/reviews listing the hotel's reviews with paging and a marked slot for Member 5's reply component.
+================================================
+
+================================================
+Date: 2026-12-04
+Student: Malak Elsadek
+Tool: Claude
+Related Requirement: HTL-01, HTL-02, HTL-08, HTL-11, HTL-16, HTL-20, HTL-22 (design)
+Prompt:
+Redesign only my hotel pages so they look professional: flat with the same colours, compact buttons, clear arrows, wide desktop layouts that also work on mobile, and fix the layout problems I point out.
+How the output was used:
+Redesigned the dashboard and guest hotel pages with columns, aligned reservation rows, a new font on hotel routes and plain back links. Reviewed in the browser and fixed what I marked on screenshots.
+================================================

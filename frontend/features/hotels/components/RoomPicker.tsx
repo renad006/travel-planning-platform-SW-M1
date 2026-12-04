@@ -40,14 +40,14 @@ export function RoomList() {
             <span className="font-semibold">
               {room.type} · Room {room.name}
             </span>
-            <span className="text-sm text-brand-navy/70">
+            <span className="text-sm text-brand-navy/80">
               {room.beds} {room.beds === 1 ? "bed" : "beds"} · up to {room.maxOccupancy}{" "}
               {room.maxOccupancy === 1 ? "guest" : "guests"}
             </span>
           </span>
           <span className="flex flex-col items-end">
             <span className="text-lg font-semibold text-brand-maroon">{formatPrice(room.totalPrice)}</span>
-            <span className="text-right text-xs text-muted-foreground">
+            <span className="text-right text-sm text-brand-navy/80">
               {formatPrice(room.pricePerNight)} × {room.nights} {room.nights === 1 ? "night" : "nights"}
             </span>
           </span>

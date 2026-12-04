@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { DateBlock, shortDate } from "@/features/hotels/components/DateBlock";
 import { DashboardShell } from "@/features/hotels/dashboard/DashboardShell";
 import { loadMyHotel } from "@/features/hotels/dashboard/load-my-hotel";
 import { PagedNav } from "@/features/hotels/dashboard/PagedNav";
-import { formatDate, formatPrice } from "@/features/hotels/format";
+import { formatPrice } from "@/features/hotels/format";
 import { getMine, guestsLabel, roomLabel, STATUS_LABEL, type HotelReservation } from "@/features/hotels/reservations";
-import { sectionHeading, surface } from "@/features/hotels/styles";
+import { badge, surface } from "@/features/hotels/styles";
 import type { Paginated } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Reservations | Hotel dashboard", robots: { index: false } };
@@ -29,42 +30,48 @@ export default async function HotelReservationsPage({
   );
 
   return (
-    <DashboardShell hotelName={mine.hotel.name}>
-      <section className="flex flex-col gap-4">
-        <h2 className={sectionHeading}>Reservations ({list.total})</h2>
-        {list.items.length === 0 ? (
-          <EmptyState title={list.total === 0 ? "No reservations yet" : "Nothing on this page"} />
-        ) : (
-          <ul className="flex flex-col gap-3">
-            {list.items.map((booking) => (
-              <li key={booking._id} className={`flex flex-col gap-2 p-5 ${surface}`}>
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div>
-                    <p className="font-semibold">{booking.userId?.name ?? "Deleted user"}</p>
-                    <p className="text-sm break-all text-brand-navy/70">{booking.userId?.email}</p>
-                  </div>
-                  <StatusBadge status={STATUS_LABEL[booking.status]} />
+    <DashboardShell
+      hotel={mine.hotel}
+      title="Reservations"
+      description={`${list.total} ${list.total === 1 ? "reservation" : "reservations"} at your hotel, latest check-in first.`}
+    >
+      {list.items.length === 0 ? (
+        <EmptyState title={list.total === 0 ? "No reservations yet" : "Nothing on this page"} />
+      ) : (
+        <ul className={`divide-y overflow-hidden ${surface}`}>
+          {list.items.map((booking) => (
+            <li key={booking._id} className="grid grid-cols-[4rem_minmax(0,1fr)] items-center gap-4 px-5 py-4">
+              <DateBlock day={booking.checkIn} />
+              <div className="grid min-w-0 gap-2 text-sm md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_10rem_6.5rem] md:items-center md:gap-4">
+                <div className="min-w-0">
+                  <p className="text-base font-semibold">{booking.userId?.name ?? "Deleted user"}</p>
+                  <p className="truncate text-brand-navy/80">{booking.userId?.email}</p>
                 </div>
-                <p className="text-sm">
-                  {formatDate(booking.checkIn)} to {formatDate(booking.checkOut)}
-                </p>
-                <ul className="text-sm text-brand-navy/70">
-                  {booking.rooms.map((room, index) => (
-                    <li key={index}>
-                      {roomLabel(room)}: {guestsLabel(room)}
-                    </li>
-                  ))}
-                </ul>
-                <p className="flex flex-wrap justify-between gap-3 border-t pt-2 text-sm">
-                  <span>Reference {booking.reference ?? "not issued"}</span>
-                  <span className="font-semibold text-brand-maroon">{formatPrice(booking.totalPrice)}</span>
-                </p>
-              </li>
-            ))}
-          </ul>
-        )}
-        <PagedNav page={list.page} limit={list.limit} total={list.total} path={PATH} />
-      </section>
+                <div>
+                  <p className="font-medium">
+                    {shortDate(booking.checkIn)} to {shortDate(booking.checkOut)}
+                  </p>
+                  <ul className="text-brand-navy/80">
+                    {booking.rooms.map((room, index) => (
+                      <li key={index}>
+                        {roomLabel(room)}: {guestsLabel(room)}
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="text-brand-navy/80">{booking.reference ?? "No reference"}</p>
+                </div>
+                <div className="flex flex-wrap items-center gap-3 md:contents">
+                  <StatusBadge status={STATUS_LABEL[booking.status]} className={`${badge} md:justify-self-start`} />
+                  <p className="text-lg font-semibold text-brand-maroon tabular-nums md:text-right">
+                    {formatPrice(booking.totalPrice)}
+                  </p>
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+      <PagedNav page={list.page} limit={list.limit} total={list.total} path={PATH} />
     </DashboardShell>
   );
 }
