@@ -118,6 +118,10 @@ export interface FlightBooking {
     refundId: string | null;
   } | null;
   createdAt: string | null;
+  /** FLT-27: a change to a dearer flight waiting for payment (null if none). */
+  pendingChange?: PendingChange | null;
+  /** FLT-27: changes already applied, oldest first. */
+  changes?: ChangeRecord[];
 }
 
 /** GET /api/flight-bookings/:id/cancellation-preview (FLT-26). Changes nothing. */
@@ -128,4 +132,70 @@ export interface CancellationPreview {
   refundAmount: number;
   daysRemaining: number;
   currency: string;
+}
+
+// ---------------------------------------------------------------- FLT-27 change flight (bonus)
+
+export type SegmentDirection = "outbound" | "return";
+
+/** A change to a dearer flight, waiting for the price difference to be paid. */
+export interface PendingChange {
+  changeId: string;
+  direction: SegmentDirection;
+  fromFlightNumber: string;
+  toFlightNumber: string;
+  amountDue: number;
+  currency: string;
+  holdExpiresAt: string;
+  secondsUntilExpiry: number;
+}
+
+/** A change that was applied. */
+export interface ChangeRecord {
+  at: string;
+  direction: SegmentDirection;
+  fromFlightNumber: string;
+  toFlightNumber: string;
+  fareDirection: "pay" | "refund" | "none";
+  refundAmount: number;
+  amountPaid: number;
+}
+
+export interface FareDifference {
+  amount: number;
+  direction: "pay" | "refund" | "none";
+}
+
+export interface ChangeOption {
+  flightId: string;
+  flightNumber: string;
+  originAirport: string;
+  destinationAirport: string;
+  departureTime: string;
+  arrivalTime: string;
+  departureLocalDate: string;
+  cabinClass: CabinClass;
+  farePerSeat: number | null;
+  seatsLeft: number;
+  newFareSubtotal: number;
+  fareDifference: FareDifference;
+  canChange: boolean;
+  reason?: string;
+}
+
+/** GET /api/flight-bookings/:id/change-options */
+export interface ChangeOptions {
+  bookingId: string;
+  segment: SegmentDirection;
+  currency: string;
+  current: {
+    flightNumber: string;
+    originAirport: string;
+    destinationAirport: string;
+    departureTime: string;
+    arrivalTime: string;
+    cabinClass: CabinClass;
+    fareSubtotal: number;
+  };
+  options: ChangeOption[];
 }
