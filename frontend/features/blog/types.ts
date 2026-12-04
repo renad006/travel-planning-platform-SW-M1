@@ -24,7 +24,7 @@ export type PaginatedPosts = Paginated<Post>;
 export interface Comment {
   _id: string;
   postId: string;
-  authorId: string;
+  authorId: string | { _id: string; name: string };
   text: string;
   isHidden: boolean;
   createdAt: string;
