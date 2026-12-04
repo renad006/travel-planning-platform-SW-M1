@@ -1835,3 +1835,16 @@ Redesign only my hotel pages so they look professional: flat with the same colou
 How the output was used:
 Redesigned the dashboard and guest hotel pages with columns, aligned reservation rows, a new font on hotel routes and plain back links. Reviewed in the browser and fixed what I marked on screenshots.
 ================================================
+
+================================================
+Date: 2026-12-04
+Student: Suha
+Tool: Claude
+Related Requirement: FLT-19, FLT-21, FLT-22
+Prompt:
+Build the flight booking wizard at /flights/book/[flightId]: passenger forms (name, DOB, passport) with extra baggage within the airline limit,
+a server-priced summary, then hold the seats and redirect to Member 5's checkout. Use lib/api.ts, the shared components and the palette tokens.
+How the output was used:
+Created features/flight-bookings (types, api, passenger validation, PassengerForm, BookingSummary, BookingWizard) and the booking page with
+loading and error states. Checked the backend DTOs, tested the flow in the browser, then ran eslint and tsc.
+================================================
