@@ -1,0 +1,90 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { formatDate } from "@/lib/format";
+import { BookingStatusBadge } from "@/features/flight-bookings/components/BookingStatusBadge";
+import { BookingSummary } from "@/features/flight-bookings/components/BookingSummary";
+import { HoldNotice } from "@/features/flight-bookings/components/HoldNotice";
+import { routeLabel } from "@/features/flight-bookings/format";
+import { getMyFlightBooking } from "@/features/flight-bookings/server";
+import { card, primaryButton, secondaryButton } from "@/features/flight-bookings/styles";
+
+// Dynamic SSR: status changes (payment webhook, hold expiry, cancellation).
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = { title: "Flight booking | Travel Platform", robots: { index: false } };
+
+/** FLT-25 details + FLT-23 confirmation (checkout sends the user here after payment). */
+export default async function FlightBookingPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const booking = await getMyFlightBooking(id);
+  const isConfirmed = booking.status === "confirmed";
+
+  return (
+    <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-10 sm:px-6">
+      <Link href="/bookings/flights" className="text-sm font-medium text-primary underline-offset-4 hover:underline">
+        ← My flight bookings
+      </Link>
+
+      <header className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight text-foreground">{routeLabel(booking.segments)}</h1>
+          <p className="mt-1 text-muted-foreground">
+            {booking.reference ? `Booking reference ${booking.reference}` : "Reference issued after payment"}
+            {booking.createdAt ? ` · Booked ${formatDate(booking.createdAt)}` : ""}
+          </p>
+        </div>
+        <BookingStatusBadge status={booking.status} />
+      </header>
+
+      {/* FLT-23: confirmation with reference and e-ticket */}
+      {isConfirmed && (
+        <section className="flex flex-col gap-4 rounded-2xl bg-brand-navy p-6 text-white sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="text-sm font-semibold uppercase tracking-wide text-brand-tan">Booking confirmed</p>
+            <p className="mt-1 font-mono text-2xl font-bold tracking-wider">{booking.reference}</p>
+            {booking.eTicketNumber && <p className="mt-1 text-sm text-white/80">E-ticket {booking.eTicketNumber}</p>}
+          </div>
+          {/* A PDF download is a plain same-origin link (not JSON), so it cannot go through lib/api.ts.
+              The httpOnly cookie is sent automatically through the /api rewrite. */}
+          <a
+            href={`/api/flight-bookings/${booking.id}/e-ticket`}
+            download={`e-ticket-${booking.reference}.pdf`}
+            className="inline-flex items-center justify-center rounded-full bg-brand-tan px-6 py-2.5 text-sm font-semibold text-brand-navy transition hover:opacity-90"
+          >
+            Download e-ticket (PDF)
+          </a>
+        </section>
+      )}
+
+      {booking.status === "pending_payment" && booking.holdExpiresAt && (
+        <HoldNotice bookingId={booking.id} holdExpiresAt={booking.holdExpiresAt} />
+      )}
+
+      {booking.status === "expired" && (
+        <section className={`${card} flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between`}>
+          <p className="text-sm text-foreground">
+            The payment was not completed within the hold time, so the seats were released. You were not charged.
+          </p>
+          <Link href="/flights" className={primaryButton}>
+            Search flights
+          </Link>
+        </section>
+      )}
+
+      <BookingSummary
+        segments={booking.segments}
+        passengers={booking.passengers}
+        pricing={booking.pricing}
+        policies={booking.policies}
+      />
+
+      {booking.paymentId && (
+        <div className="flex justify-end">
+          <Link href={`/payments/${booking.paymentId}`} className={secondaryButton}>
+            View payment
+          </Link>
+        </div>
+      )}
+    </main>
+  );
+}
