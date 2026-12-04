@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { flightsApi } from "../api";
 import type { Airport } from "../types";
 
@@ -18,15 +18,16 @@ export function AirportPicker({ label, value, onChange, error, placeholder = "Ci
   const inputId = useId();
   const listId = useId();
   const [text, setText] = useState(value);
-  const [options, setOptions] = useState<Airport[]>([]);
+  /** true while the user is typing a new search (false when the value came from props or a choice). */
+  const [typing, setTyping] = useState(false);
   const [open, setOpen] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [loadError, setLoadError] = useState<string | null>(null);
-  const userTyped = useRef(false);
+  /** Last search result, tagged with the query it belongs to (so stale results are never shown). */
+  const [result, setResult] = useState<{ q: string; data: Airport[]; error: string | null } | null>(null);
 
   // Prefilled code (e.g. from the URL): show "CAI – Cairo International Airport".
+  // setText runs only after the request finishes (never directly in the effect).
   useEffect(() => {
-    if (!value || userTyped.current) return;
+    if (!value || typing) return;
     let active = true;
     flightsApi
       .searchAirports(value)
@@ -38,34 +39,35 @@ export function AirportPicker({ label, value, onChange, error, placeholder = "Ci
     return () => {
       active = false;
     };
-  }, [value]);
+  }, [value, typing]);
 
-  // Debounced search while typing.
+  // Derived during render instead of being stored by an effect (React lint: no setState in effects).
+  const query = text.trim();
+  const searching = typing && query.length >= 2;
+
+  // Debounced search while typing: state is only set after the request finishes.
   useEffect(() => {
-    if (!userTyped.current) return;
-    const q = text.trim();
-    if (q.length < 2) {
-      setOptions([]);
-      return;
-    }
+    if (!searching) return;
     let active = true;
     const timer = setTimeout(() => {
-      setLoading(true);
-      setLoadError(null);
       flightsApi
-        .searchAirports(q)
-        .then((res) => active && setOptions(res.data))
-        .catch(() => active && setLoadError("Could not load airports"))
-        .finally(() => active && setLoading(false));
+        .searchAirports(query)
+        .then((res) => active && setResult({ q: query, data: res.data, error: null }))
+        .catch(() => active && setResult({ q: query, data: [], error: "Could not load airports" }));
     }, 250);
     return () => {
       active = false;
       clearTimeout(timer);
     };
-  }, [text]);
+  }, [searching, query]);
+
+  const current = searching && result?.q === query ? result : null;
+  const loading = searching && !current;
+  const options = current?.data ?? [];
+  const loadError = current?.error ?? null;
 
   function choose(a: Airport) {
-    userTyped.current = false;
+    setTyping(false);
     setText(`${a.iataCode} – ${a.name}`);
     setOpen(false);
     onChange(a.iataCode);
@@ -87,7 +89,7 @@ export function AirportPicker({ label, value, onChange, error, placeholder = "Ci
         placeholder={placeholder}
         value={text}
         onChange={(e) => {
-          userTyped.current = true;
+          setTyping(true);
           setText(e.target.value);
           setOpen(true);
           if (value) onChange(""); // typing again clears the previous choice
