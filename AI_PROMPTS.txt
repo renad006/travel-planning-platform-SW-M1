@@ -1861,3 +1861,14 @@ How the output was used:
 Created the /bookings/flights list and /bookings/flights/[id] detail pages (dynamic SSR) with a server helper that redirects to login on 401.
 Added a client wrapper because the shared Pagination cannot get a function from a server page. Tested every status in the browser.
 ================================================
+
+================================================
+Date: 2026-12-04
+Student: Suha
+Tool: Claude
+Related Requirement: FLT-26, PAY-03
+Prompt:
+Add cancelling a confirmed flight booking: show the refund preview from the backend in a ConfirmDialog, cancel, then show the refund status with Member 5's RefundStatusBadge.
+How the output was used:
+Added CancelBooking and CancellationDetails components and the two API calls. Tested preview, confirm and the cancelled view in the browser, then ran eslint and tsc.
+================================================
