@@ -31,10 +31,22 @@ export async function getPostById(id: string) {
 }
 
 export async function getAuthorProfile(id: string, page: number = 1) {
-  return serverGet<unknown>(`/api/authors/${id}`, {
-    params: { page },
-    auth: false,
-  });
+  return serverGet<{
+    author: {
+      _id: string;
+      name: string;
+      joinDate: string;
+      [key: string]: unknown;
+    };
+    posts: {
+      data: Post[];
+      meta?: {
+        total?: number;
+        page?: number;
+        limit?: number;
+      };
+    };
+  }>(`/api/authors/${id}`, { params: { page }, auth: false });
 }
 
 export async function getPostsByTag(tag: string, page: number = 1) {

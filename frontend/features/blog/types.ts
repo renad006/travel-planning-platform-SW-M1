@@ -2,11 +2,11 @@ import { Paginated } from '@/lib/types';
 
 export interface Post {
   _id: string;
-  authorId: string | { _id: string, name: string }
+  authorId: string | { _id: string; name: string };
   title: string;
   body: string;
   tags: string[];
-  images: { id: string; url: string; filename: string }[];
+  images: { id: string; url: string; filename: string }[]; // <--- Make sure this is here
   status: 'Draft' | 'Published';
   isHidden: boolean;
   likeCount: number;
@@ -15,8 +15,9 @@ export interface Post {
   publishedAt?: string;
   createdAt: string;
   updatedAt: string;
-  likedByMe?: boolean; // <--- ADD THIS
-  comments?: Comment[]; // (We'll add this too since getPostById returns it)
+  itineraryId?: string;
+  likedByMe?: boolean;
+  comments?: Comment[];
 }
 
 export type PaginatedPosts = Paginated<Post>;

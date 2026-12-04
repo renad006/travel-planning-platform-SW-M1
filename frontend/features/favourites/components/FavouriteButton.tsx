@@ -2,7 +2,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
+//import Link from "next/link";
 import { useAuth } from "@/lib/auth";
 import { useToast } from "@/components/ui/toast";
 import { addFavourite, getFavourites, removeFavourite } from "../api";
