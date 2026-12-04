@@ -1063,6 +1063,19 @@ pages /dashboard/admin/moderators and /dashboard/admin/providers/new.
 Tested manually: temporary password shown once, duplicate email error, country 
 and city dropdowns. Sidebar links are added in a separate commit.
 ====================================================================
+====================================================================
+Date: 2026-12-04
+Student: Malak Haytham
+Tool: Claude
+Related Requirement: ACC-15
+Prompt: The admin page needs to reactivate airlines, but GET /api/airlines only 
+lists active airlines. Add an admin-only list of all airlines, following the 
+existing GET /api/admin/hotels pattern.
+How the output was used: Added listAirlines in AdminService and 
+GET /api/admin/airlines in AdminController, reusing the injected Airline model 
+and PaginationQueryDto. Marked as an extra endpoint in Swagger. Tested deactivate, 
+list and reactivate in Swagger.
+=====================================================================
 Date: 2026-11-06
 Student: Malak Elsadek
 Tool: Claude
