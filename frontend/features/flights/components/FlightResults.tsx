@@ -28,52 +28,66 @@ const linkButton =
 /** FLT-11 / FLT-12: one-way or round-trip results, 10 per page (GEN-05), with Book / Select actions. */
 export function FlightResults({ params, initialData = null, initialErrors = null, syncUrl = false }: Props) {
   const router = useRouter();
-  const [data, setData] = useState<SearchResponse | null>(initialData);
-  const [errors, setErrors] = useState<string[] | null>(initialErrors);
-  const [loading, setLoading] = useState(!initialData && !initialErrors);
-  const [page, setPage] = useState(params.page ?? 1);
-  const [outPick, setOutPick] = useState<Choice | null>(null);
-  const [retPick, setRetPick] = useState<Choice | null>(null);
-
   const isRoundTrip = !!params.returnDate;
   const pq = passengerQuery(params);
   const paramsKey = useMemo(() => toQueryString({ ...params, page: undefined }), [params]);
 
-  // Server re-rendered the page with new results (search page mode).
-  useEffect(() => {
-    if (!syncUrl) return;
-    setData(initialData);
-    setErrors(initialErrors);
-    setLoading(false);
-    setOutPick(null);
-    setRetPick(null);
-  }, [syncUrl, initialData, initialErrors]);
+  // Embedded mode: the current page belongs to one search; a new search starts again at page 1.
+  const [pageState, setPageState] = useState({ key: paramsKey, page: params.page ?? 1 });
+  const clientPage = pageState.key === paramsKey ? pageState.page : 1;
 
-  // Embedded mode: fetch on the client.
+  // Which result set is on screen. Everything below is DERIVED from this key instead of being
+  // reset by an effect (React lint: no setState directly inside useEffect).
+  const resultKey = `${paramsKey}|${syncUrl ? (params.page ?? 1) : clientPage}`;
+
+  // Embedded mode only: last client-side result, tagged with the request it answers.
+  const [client, setClient] = useState<{ key: string; data: SearchResponse | null; errors: string[] | null } | null>(
+    null,
+  );
+
+  // Round-trip choices, tagged with the result set they were made on (cleared automatically on a new search/page).
+  const [picks, setPicks] = useState<{ key: string; out: Choice | null; ret: Choice | null }>({
+    key: "",
+    out: null,
+    ret: null,
+  });
+  const outPick = picks.key === resultKey ? picks.out : null;
+  const retPick = picks.key === resultKey ? picks.ret : null;
+  const setOutPick = (c: Choice) => setPicks({ key: resultKey, out: c, ret: retPick });
+  const setRetPick = (c: Choice) => setPicks({ key: resultKey, out: outPick, ret: c });
+
+  // Embedded mode: fetch on the client. State is only set after the request finishes.
   useEffect(() => {
     if (syncUrl) return;
     let active = true;
-    setLoading(true);
-    setErrors(null);
     flightsApi
-      .search({ ...params, page })
-      .then((res) => {
-        if (!active) return;
-        setData(res);
-        setOutPick(null);
-        setRetPick(null);
-      })
-      .catch((e) => active && setErrors(e instanceof ApiError ? e.messages : ["Could not load flights. Please try again."]))
-      .finally(() => active && setLoading(false));
+      .search({ ...params, page: clientPage })
+      .then((res) => active && setClient({ key: resultKey, data: res, errors: null }))
+      .catch(
+        (e) =>
+          active &&
+          setClient({
+            key: resultKey,
+            data: null,
+            errors: e instanceof ApiError ? e.messages : ["Could not load flights. Please try again."],
+          }),
+      );
     return () => {
       active = false;
     };
+    // params is covered by resultKey (its query string), so it is left out on purpose
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [syncUrl, paramsKey, page]);
+  }, [syncUrl, resultKey]);
+
+  // Search page: the server already sent this page's results. Embedded: use the matching client result.
+  const fresh = !syncUrl && client?.key === resultKey ? client : null;
+  const data = syncUrl ? initialData : (fresh?.data ?? null);
+  const errors = syncUrl ? initialErrors : (fresh?.errors ?? null);
+  const loading = syncUrl ? !initialData && !initialErrors : !fresh;
 
   function goToPage(next: number) {
     if (syncUrl) router.push(`/flights?${toQueryString({ ...params, page: next })}`);
-    else setPage(next);
+    else setPageState({ key: paramsKey, page: next });
   }
 
   // TODO: replace with Member 1's <LoadingState/>, <ErrorState/>, <EmptyState/>, <Pagination/> once merged.

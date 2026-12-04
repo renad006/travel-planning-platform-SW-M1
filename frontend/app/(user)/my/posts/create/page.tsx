@@ -148,14 +148,16 @@ export default function CreatePostPage() {
           </div>
         </div>
 
-        {/* Image Upload */}
-        <div className="mb-6">
-          <label className="block text-sm font-semibold text-brand-navy mb-2">Cover Image (Optional)</label>
-          <ImageUploader 
-            onFileSelected={setSelectedFile} 
-            maxSizeMB={5} 
-            label="Choose Cover Image"
-          />
+              {/* Image Upload */}
+        <div className="mb-6 flex flex-col items-center">
+          <label className="block w-full text-left text-sm font-semibold text-brand-navy mb-2">Cover Image (Optional)</label>
+          <div className="w-full max-w-sm">
+            <ImageUploader 
+              onFileSelected={setSelectedFile} 
+              maxSizeMB={5} 
+              label="Choose Cover Image"
+            />
+          </div>
         </div>
 
         {/* Status */}

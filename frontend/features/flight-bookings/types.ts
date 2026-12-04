@@ -199,3 +199,42 @@ export interface ChangeOptions {
   };
   options: ChangeOption[];
 }
+
+// ---------------------------------------------------------------- FLT-28 seat selection (bonus)
+
+export type SeatStatus = "available" | "taken" | "yours";
+
+/** GET /api/flight-bookings/:id/seat?segment= */
+export interface SeatMap {
+  bookingId: string;
+  segment: SegmentDirection;
+  flightNumber: string;
+  cabinClass: CabinClass;
+  departureTime: string;
+  /** After this moment seats can no longer be chosen or changed. */
+  seatChangesClosedAt: string;
+  locked: boolean;
+  maxPicksPerPassenger: number;
+  columns: string[];
+  aisleAfter: string[];
+  rows: { row: number; seats: { seat: string; status: SeatStatus }[] }[];
+  passengers: {
+    index: number;
+    fullName: string;
+    type: PassengerType;
+    needsSeat: boolean;
+    seat: string | null;
+    seatSource: "chosen" | "auto" | null;
+    picksLeft: number;
+  }[];
+}
+
+/** PATCH /api/flight-bookings/:id/seat */
+export interface SeatChoice {
+  bookingId: string;
+  segment: SegmentDirection;
+  passengerIndex: number;
+  passengerName: string;
+  seat: string;
+  picksLeft: number;
+}

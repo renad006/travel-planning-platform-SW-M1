@@ -92,8 +92,10 @@ export default function CommentSection({
             <div key={comment._id} className="bg-background border border-brand-steel/20 rounded-lg p-4 shadow-sm">
               <div className="flex justify-between items-start mb-2">
                 <div className="text-sm text-brand-steel">
-                  <span className="font-semibold text-brand-navy">
-                    {comment.authorId === user?._id ? "You" : "User"}
+                                   <span className="font-semibold text-brand-navy">
+                    {comment.authorId === user?._id 
+                      ? "You" 
+                      : (comment.authorId as any)?.name || "User"}
                   </span>
                   <span className="mx-2">•</span>
                   <span>{new Date(comment.createdAt).toLocaleDateString()}</span>
