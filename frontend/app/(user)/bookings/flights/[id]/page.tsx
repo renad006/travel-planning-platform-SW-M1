@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { formatDate } from "@/lib/format";
 import { BookingStatusBadge } from "@/features/flight-bookings/components/BookingStatusBadge";
+import { CancelBooking } from "@/features/flight-bookings/components/CancelBooking";
+import { CancellationDetails } from "@/features/flight-bookings/components/CancellationDetails";
 import { BookingSummary } from "@/features/flight-bookings/components/BookingSummary";
 import { HoldNotice } from "@/features/flight-bookings/components/HoldNotice";
 import { routeLabel } from "@/features/flight-bookings/format";
@@ -13,7 +15,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = { title: "Flight booking | Travel Platform", robots: { index: false } };
 
-/** FLT-25 details + FLT-23 confirmation (checkout sends the user here after payment). */
+/** FLT-25 details, FLT-23 confirmation (checkout sends the user here after payment), FLT-26 cancel. */
 export default async function FlightBookingPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const booking = await getMyFlightBooking(id);
@@ -71,12 +73,17 @@ export default async function FlightBookingPage({ params }: { params: Promise<{ 
         </section>
       )}
 
+      {booking.status === "cancelled" && <CancellationDetails booking={booking} />}
+
       <BookingSummary
         segments={booking.segments}
         passengers={booking.passengers}
         pricing={booking.pricing}
         policies={booking.policies}
       />
+
+      {/* FLT-26: the backend blocks cancelling after departure; the preview shows that message */}
+      {isConfirmed && <CancelBooking bookingId={booking.id} />}
 
       {booking.paymentId && (
         <div className="flex justify-end">

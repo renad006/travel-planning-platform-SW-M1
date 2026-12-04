@@ -119,3 +119,13 @@ export interface FlightBooking {
   } | null;
   createdAt: string | null;
 }
+
+/** GET /api/flight-bookings/:id/cancellation-preview (FLT-26). Changes nothing. */
+export interface CancellationPreview {
+  reference: string | null;
+  paidAmount: number;
+  refundPercent: number;
+  refundAmount: number;
+  daysRemaining: number;
+  currency: string;
+}
