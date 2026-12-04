@@ -95,7 +95,7 @@ export default function CommentSection({
                                    <span className="font-semibold text-brand-navy">
                     {comment.authorId === user?._id 
                       ? "You" 
-                      : (comment.authorId as any)?.name || "User"}
+                   : (typeof comment.authorId === "object" ? comment.authorId?.name : undefined) || "User"}
                   </span>
                   <span className="mx-2">•</span>
                   <span>{new Date(comment.createdAt).toLocaleDateString()}</span>

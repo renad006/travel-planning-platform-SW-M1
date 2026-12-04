@@ -335,39 +335,49 @@ export class BlogService {
   }
 
   // Fix: Added the missing GET single post method
-    async getPostById(postId: string, userId?: string) {
-    const post = await this.postModel.findById(postId).populate('authorId', 'name'); // <--- ADD THIS
-    if (!post) throw new NotFoundException('Post not found');
-    const authorIdStr = post.authorId.toString();
+async getPostById(postId: string, userId?: string) {
+  // Fetch the post without populating authorId first
+  const post = await this.postModel.findById(postId);
 
-    if (post.status === PostStatus.DRAFT && authorIdStr !== userId) {
-      throw new NotFoundException('Post not found');
-    }
-    if (post.isHidden && authorIdStr !== userId) {
-       throw new NotFoundException('Post not found');
-    }
-
-    const comments = await this.commentModel
-      .find({ postId: post._id, isHidden: false })
-      .populate('authorId', 'name') 
-      .sort({ createdAt: 1 })
-      .exec();
-
-    let likedByMe = false;
-    if (userId) {
-      const like = await this.likeModel.findOne({ 
-        postId: post._id, 
-        userId: new Types.ObjectId(userId) 
-      });
-      if (like) likedByMe = true;
-    }
-
-    return {
-      ...post.toJSON(),
-      comments,
-      likedByMe,
-    };
+  if (!post) {
+    throw new NotFoundException('Post not found');
   }
+
+  // Check ownership before populating authorId
+  const authorIdStr = post.authorId.toString();
+
+  if (post.status === PostStatus.DRAFT && authorIdStr !== userId) {
+    throw new NotFoundException('Post not found');
+  }
+
+  if (post.isHidden && authorIdStr !== userId) {
+    throw new NotFoundException('Post not found');
+  }
+
+  // Populate only after the ownership checks
+  await post.populate('authorId', 'name');
+
+  const comments = await this.commentModel
+    .find({ postId: post._id, isHidden: false })
+    .populate('authorId', 'name')
+    .sort({ createdAt: 1 })
+    .exec();
+
+  let likedByMe = false;
+
+  if (userId) {
+    const like = await this.likeModel.findOne({
+      postId: post._id,
+      userId: new Types.ObjectId(userId),
+    });
+
+    if (like) {
+      likedByMe = true;
+    }
+  }
+
+  return { ...post.toJSON(), comments, likedByMe };
+}
 
     async attachItinerary(postId: string, authorId: string, dto: AttachItineraryDto) {
     const post = await this.postModel.findById(postId);

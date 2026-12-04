@@ -31,7 +31,7 @@ export default function EditPostPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
+    useEffect(() => {
     async function fetchData() {
       try {
         const post = await getMyPostById(postId);
@@ -40,8 +40,16 @@ export default function EditPostPage() {
         setStatus(post.status);
         setTags(post.tags || []);
         
+        // --- DEBUG LOG HERE ---
+        console.log("POST DATA FROM API:", post);
+        console.log("IMAGES ARRAY:", post.images);
+        // ----------------------
+
         if (post.images && post.images.length > 0) {
-          setCurrentImageUrl(post.images[0].url);
+          // Handle both string and object formats just in case
+          const firstImage = post.images[0];
+          const url = typeof firstImage === 'string' ? firstImage : firstImage.url;
+          setCurrentImageUrl(url);
         }
 
         const postWithItinerary = post as typeof post & { itineraryId?: string };
@@ -181,11 +189,12 @@ export default function EditPostPage() {
         <div className="mb-6 flex flex-col items-center">
           <label className="block w-full text-left text-sm font-semibold text-brand-navy mb-2">Cover Image (Optional)</label>
           <div className="w-full max-w-sm">
-            <ImageUploader 
-              onFileSelected={setSelectedFile} 
-              maxSizeMB={5} 
-              label="Choose Cover Image"
-            />
+          <ImageUploader
+  onFileSelected={setSelectedFile}
+  currentUrl={currentImageUrl}
+  maxSizeMB={5}
+  label="Choose image"
+/>
           </div>
         </div>
 

@@ -15,6 +15,7 @@ export default function MyPostsPage() {
   const [error, setError] = useState<string | null>(null);
   
   const [postToDelete, setPostToDelete] = useState<string | null>(null);
+  const [draftToView, setDraftToView] = useState<Post | null>(null);
   const [showToast, setShowToast] = useState(false);
 
   const HeartIcon = () => (
@@ -101,7 +102,13 @@ export default function MyPostsPage() {
               {posts.map((post) => (
                 <tr 
                   key={post._id} 
-                  onClick={() => router.push(`/blog/${post._id}`)}
+                  onClick={() => {
+  if (post.status === "Draft") {
+    setDraftToView(post);
+  } else {
+    router.push(`/blog/${post._id}`);
+  }
+}}
                   className="group cursor-pointer border-b border-brand-steel/20 hover:bg-brand-tan/10 transition-all duration-200 hover:scale-[1.01]"
                 >
                   {/* Title Column with Tooltip */}
@@ -111,7 +118,7 @@ export default function MyPostsPage() {
                     </div>
                     {/* Tooltip */}
                     <span className="absolute -top-2 left-4 bg-brand-navy text-background text-[10px] font-bold px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none z-10 hidden md:block shadow-md">
-                      Click to view post
+                      {post.status === "Draft" ? "This post is not published yet" : "Click to view post"}
                     </span>
                   </td>
                   
@@ -160,6 +167,74 @@ export default function MyPostsPage() {
           </table>
         </div>
       )}
+
+
+{/* Draft Notice Modal */}
+{draftToView && (
+  <div className="fixed inset-0 bg-brand-navy/40 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+    <div className="bg-background border-2 border-brand-tan rounded-xl p-8 max-w-md w-full shadow-2xl">
+
+      <div className="flex items-center gap-4 mb-4">
+        <div className="w-12 h-12 rounded-full bg-brand-tan/30 flex items-center justify-center">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="text-brand-navy"
+          >
+            <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
+            <path d="M14 2v6h6" />
+            <path d="M8 13h8" />
+            <path d="M8 17h5" />
+          </svg>
+        </div>
+
+        <h3 className="text-2xl font-bold text-brand-navy">
+          This post is still a draft
+        </h3>
+      </div>
+
+      <p className="text-brand-coffee text-base mb-3">
+        <span className="font-semibold">{draftToView.title}</span>
+        {" "}hasn&apos;t been published yet.
+      </p>
+
+      <p className="text-brand-steel text-sm mb-8">
+      Draft posts aren&apos;t publicly available, so you can&apos;t view or interact
+with them until you publish them.
+      </p>
+
+      <div className="flex flex-wrap justify-end gap-3">
+        <button
+          type="button"
+          onClick={() => setDraftToView(null)}
+          className="px-5 py-2 rounded-lg border-2 border-brand-navy text-brand-navy font-bold hover:bg-brand-navy hover:text-background transition-colors"
+        >
+          Stay on My Posts
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            const id = draftToView._id;
+            setDraftToView(null);
+            router.push(`/my/posts/${id}/edit`);
+          }}
+          className="px-5 py-2 rounded-lg bg-brand-navy text-background font-bold hover:opacity-90 transition-all"
+        >
+          Edit Draft
+        </button>
+      </div>
+
+    </div>
+  </div>
+)}
 
       {/* Delete Modal */}
       {postToDelete && (
