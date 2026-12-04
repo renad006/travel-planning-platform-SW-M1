@@ -1,0 +1,70 @@
+import type { Metadata } from "next";
+import { EmptyState } from "@/components/ui/empty-state";
+import { ErrorState } from "@/components/ui/error-state";
+import { DashboardShell } from "@/features/hotels/dashboard/DashboardShell";
+import { loadMyHotel } from "@/features/hotels/dashboard/load-my-hotel";
+import { PagedNav } from "@/features/hotels/dashboard/PagedNav";
+import { sectionHeading, surface } from "@/features/hotels/styles";
+import { StarDisplay } from "@/features/reviews/components/Stars";
+import { authorOf, type HotelReviewsResponse } from "@/features/reviews/types";
+import { serverGet } from "@/lib/api.server";
+
+export const metadata: Metadata = { title: "Reviews | Hotel dashboard", robots: { index: false } };
+
+const PATH = "/dashboard/hotel/reviews";
+
+// Dynamic SSR: guest reviews of the moderator's hotel, where the hotel replies (HTL-26).
+export default async function HotelDashboardReviewsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}) {
+  const page = Math.max(1, Math.floor(Number((await searchParams).page)) || 1);
+  const mine = await loadMyHotel(PATH);
+  if ("problem" in mine) return <ErrorState message={mine.problem} />;
+  const { avgRating, ratingCount, reviews } = await serverGet<HotelReviewsResponse>(
+    `/api/hotels/${mine.hotel._id}/reviews?page=${page}`,
+    { auth: false },
+  );
+
+  return (
+    <DashboardShell hotelName={mine.hotel.name}>
+      <section className="flex flex-col gap-4">
+        <h2 className={sectionHeading}>
+          Guest reviews
+          {avgRating !== null && `: ${avgRating.toFixed(1)} / 5 from ${ratingCount}`}
+        </h2>
+        {reviews.items.length === 0 ? (
+          <EmptyState title={reviews.total === 0 ? "No reviews yet" : "Nothing on this page"} />
+        ) : (
+          <ul className="flex flex-col gap-3">
+            {reviews.items.map((review) => (
+              <li key={review._id} className={`flex flex-col gap-2 p-5 ${surface}`}>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <StarDisplay value={review.rating} size={16} />
+                    <span className="text-sm font-semibold">{authorOf(review)}</span>
+                  </div>
+                  {review.createdAt && (
+                    <span className="text-xs text-brand-navy/70">
+                      {new Date(review.createdAt).toLocaleDateString("en-GB", { dateStyle: "medium" })}
+                    </span>
+                  )}
+                </div>
+                {review.text && <p className="text-sm whitespace-pre-wrap">{review.text}</p>}
+                {review.reply?.text && (
+                  <div className="rounded-lg bg-brand-tan/25 p-3 text-sm">
+                    <p className="font-semibold">Your reply</p>
+                    <p className="mt-1 whitespace-pre-wrap">{review.reply.text}</p>
+                  </div>
+                )}
+                {/* HTL-26 slot: Member 5's reply component goes here, given review._id and review.reply. */}
+              </li>
+            ))}
+          </ul>
+        )}
+        <PagedNav page={reviews.page} limit={reviews.limit} total={reviews.total} path={PATH} />
+      </section>
+    </DashboardShell>
+  );
+}
