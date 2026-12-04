@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
 import { api } from "@/lib/api";
-import { outlineButton, redButton } from "../styles";
+import { formActions, outlineButton, redButton } from "../styles";
 import type { Hotel } from "../types";
 import { field } from "./fields";
 import { tierErrors, type TierRow } from "./tiers";
@@ -40,7 +40,7 @@ export function TiersForm({ hotelId, tiers }: { hotelId: string; tiers: Hotel["c
 
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-4">
-      {rows.length === 0 && <p className="text-sm text-brand-navy/70">No tiers: cancellations are not refunded.</p>}
+      {rows.length === 0 && <p className="text-sm text-brand-navy/80">No tiers: cancellations are not refunded.</p>}
       {rows.map((row, index) => (
         <div key={row.key} className="flex flex-col gap-1.5">
           <div className="grid grid-cols-[1fr_1fr_auto] items-end gap-3">
@@ -73,17 +73,14 @@ export function TiersForm({ hotelId, tiers }: { hotelId: string; tiers: Hotel["c
             </Button>
           </div>
           {submitted && problems[index] && (
-            <p role="alert" className="text-xs font-medium text-destructive">
+            <p role="alert" className="text-sm font-medium text-destructive">
               {problems[index]}
             </p>
           )}
         </div>
       ))}
       <SaveErrors errors={errors} />
-      <div className="flex flex-wrap gap-3">
-        <Button type="submit" size="lg" className={`h-11 px-7 ${redButton}`} disabled={busy}>
-          {busy ? "Saving…" : "Save policy"}
-        </Button>
+      <div className={formActions}>
         <Button
           type="button"
           size="lg"
@@ -93,6 +90,9 @@ export function TiersForm({ hotelId, tiers }: { hotelId: string; tiers: Hotel["c
           }
         >
           Add tier
+        </Button>
+        <Button type="submit" size="lg" className={`h-11 px-7 ${redButton}`} disabled={busy}>
+          {busy ? "Saving…" : "Save policy"}
         </Button>
       </div>
     </form>

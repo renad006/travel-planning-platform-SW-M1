@@ -81,7 +81,7 @@ export function BookingForm({
       <section className="flex flex-col gap-4">
         <div>
           <h2 className={sectionHeading}>Who is staying?</h2>
-          <p className="mt-1 text-sm text-brand-navy/70">At least one adult is needed on the reservation.</p>
+          <p className="mt-1 text-sm text-brand-navy/80">At least one adult is needed on the reservation.</p>
         </div>
 
         {rooms.map((room, index) => {
@@ -97,7 +97,7 @@ export function BookingForm({
                   <p className="font-semibold">
                     {room.type} · Room {room.name}
                   </p>
-                  <p className="text-sm text-brand-navy/70">
+                  <p className="text-sm text-brand-navy/80">
                     {room.beds} {room.beds === 1 ? "bed" : "beds"} · up to {room.maxOccupancy}{" "}
                     {room.maxOccupancy === 1 ? "guest" : "guests"}
                   </p>
@@ -153,11 +153,11 @@ export function BookingForm({
         <h2 className="border-b pb-3 text-sm font-semibold">Your stay</h2>
         <dl className="flex flex-col gap-2 text-sm">
           <div>
-            <dt className="text-brand-navy/70">Check-in{hotel.checkInTime && ` from ${hotel.checkInTime}`}</dt>
+            <dt className="text-brand-navy/80">Check-in{hotel.checkInTime && ` from ${hotel.checkInTime}`}</dt>
             <dd className="font-semibold">{formatDate(checkIn)}</dd>
           </div>
           <div>
-            <dt className="text-brand-navy/70">Check-out{hotel.checkOutTime && ` by ${hotel.checkOutTime}`}</dt>
+            <dt className="text-brand-navy/80">Check-out{hotel.checkOutTime && ` by ${hotel.checkOutTime}`}</dt>
             <dd className="font-semibold">{formatDate(checkOut)}</dd>
           </div>
         </dl>
@@ -186,7 +186,7 @@ export function BookingForm({
         <Button type="submit" size="lg" className={`h-11 w-full ${redButton}`} disabled={sending}>
           {sending ? "Holding your rooms…" : "Proceed to payment"}
         </Button>
-        <p className="text-center text-xs text-brand-navy/70">Your rooms are held for 10 minutes while you pay.</p>
+        <p className="text-center text-sm text-brand-navy/80">Your rooms are held for 10 minutes while you pay.</p>
         <Link href={backToRooms} className="text-center text-sm font-semibold text-brand-maroon hover:underline">
           Change rooms
         </Link>

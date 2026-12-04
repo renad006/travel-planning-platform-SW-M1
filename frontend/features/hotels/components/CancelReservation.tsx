@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { api, ApiError } from "@/lib/api";
 import { formatPrice } from "../format";
-import { outlineButton, surface } from "../styles";
+import { outlineButton } from "../styles";
 
 interface RefundPreview {
   percent: number;
@@ -45,8 +45,8 @@ export function CancelReservation({ id }: { id: string }) {
     });
 
   return (
-    <section aria-label="Cancel reservation" className={`flex flex-col gap-3 p-5 ${surface}`}>
-      <Button size="lg" className={`h-10 self-start px-5 ${outlineButton}`} onClick={ask} disabled={busy}>
+    <section aria-label="Cancel reservation" className="flex flex-col gap-3">
+      <Button size="lg" className={`h-10 self-end px-5 ${outlineButton}`} onClick={ask} disabled={busy}>
         {busy && !preview ? "Checking refund…" : "Cancel reservation"}
       </Button>
       <ConfirmDialog

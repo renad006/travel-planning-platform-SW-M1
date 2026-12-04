@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
 import { api } from "@/lib/api";
-import { redButton } from "../styles";
+import { formActions, redButton } from "../styles";
 import type { Room } from "../types";
 import { field } from "./fields";
 import { roomErrors, type RoomValues } from "./room-input";
@@ -66,11 +66,13 @@ export function RoomForm({ hotelId, room }: { hotelId: string; room?: Room }) {
       {input("beds", "Beds", "numeric")}
       {input("maxOccupancy", "Maximum guests", "numeric")}
       {input("pricePerNight", "Price per night (USD)", "decimal")}
-      <div className="flex flex-col items-start gap-3 sm:col-span-3">
+      <div className="flex flex-col gap-3 sm:col-span-3">
         <SaveErrors errors={errors} />
-        <Button type="submit" size="lg" className={`h-11 px-7 ${redButton}`} disabled={busy}>
-          {busy ? "Saving…" : room ? "Save room" : "Add room"}
-        </Button>
+        <div className={formActions}>
+          <Button type="submit" size="lg" className={`h-11 px-7 ${redButton}`} disabled={busy}>
+            {busy ? "Saving…" : room ? "Save room" : "Add room"}
+          </Button>
+        </div>
       </div>
     </form>
   );

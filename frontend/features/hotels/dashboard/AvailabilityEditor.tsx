@@ -23,7 +23,7 @@ export function AvailabilityEditor({
   return (
     <div className="flex flex-col gap-4">
       {ranges.length === 0 && (
-        <p className="text-sm text-brand-navy/70">No bookable dates yet, so guests cannot book this room.</p>
+        <p className="text-sm text-brand-navy/80">No bookable dates yet, so guests cannot book this room.</p>
       )}
       {ranges.map((range) => (
         <RangeForm

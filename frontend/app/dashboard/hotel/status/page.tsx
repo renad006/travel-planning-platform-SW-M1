@@ -7,7 +7,7 @@ import { Input } from "@/features/hotels/components/HotelSearchForm";
 import { DashboardShell } from "@/features/hotels/dashboard/DashboardShell";
 import { loadMyHotel } from "@/features/hotels/dashboard/load-my-hotel";
 import { formatDate } from "@/features/hotels/format";
-import { redButton, sectionHeading, surface } from "@/features/hotels/styles";
+import { badge, redButton, sectionHeading, surface } from "@/features/hotels/styles";
 import type { RoomStatus } from "@/features/hotels/types";
 import { ApiError } from "@/lib/api";
 import { serverGet } from "@/lib/api.server";
@@ -15,7 +15,12 @@ import { serverGet } from "@/lib/api.server";
 export const metadata: Metadata = { title: "Room status | Hotel dashboard", robots: { index: false } };
 
 const PATH = "/dashboard/hotel/status";
-const BADGE = { Available: "bg-brand-steel text-card", Booked: "bg-brand-navy text-card", Blocked: "bg-brand-maroon text-card" };
+const TONE = {
+  Available: { badge: "bg-brand-steel text-card", number: "text-brand-steel" },
+  Booked: { badge: "bg-brand-navy text-card", number: "text-brand-navy" },
+  Blocked: { badge: "bg-brand-maroon text-card", number: "text-brand-maroon" },
+};
+const STATUSES = ["Available", "Booked", "Blocked"] as const;
 
 const dayFromNow = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
 
@@ -42,7 +47,7 @@ export default async function RoomStatusPage({
   }
 
   return (
-    <DashboardShell hotelName={mine.hotel.name}>
+    <DashboardShell hotel={mine.hotel} title="Room status" description="See which rooms are free, booked or blocked for any dates.">
       <form key={`${from}-${to}`} action={PATH} className={`grid grid-cols-2 items-end gap-3 p-5 sm:grid-cols-[1fr_1fr_auto] ${surface}`}>
         <Input text="From" type="date" name="from" required defaultValue={from} />
         <Input text="Until" type="date" name="to" required defaultValue={to} />
@@ -64,19 +69,34 @@ export default async function RoomStatusPage({
           {rooms.length === 0 ? (
             <EmptyState title="No rooms yet" description="Add a room on the Rooms tab." />
           ) : (
-            <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {rooms.map((room) => (
-                <li key={room.roomId} className={`flex flex-col items-start gap-2 p-5 ${surface}`}>
-                  <p className="font-semibold">Room {room.name}</p>
-                  <StatusBadge status={room.status} className={BADGE[room.status]} />
-                  {room.status === "Booked" && (
-                    <p className="text-sm text-brand-navy/70">Reference {room.reference ?? "not issued yet"}</p>
-                  )}
-                </li>
-              ))}
-            </ul>
+            <>
+              <dl className={`grid grid-cols-3 divide-x divide-brand-tan/60 ${surface}`}>
+                {STATUSES.map((status) => (
+                  // phones stack the label under the number; wider screens put it beside
+                  <div key={status} className="flex flex-col-reverse items-center justify-center gap-1 px-2 py-5 sm:flex-row-reverse sm:gap-3">
+                    <dt className="text-sm font-medium sm:text-lg">{status}</dt>
+                    <dd className={`text-5xl leading-none font-semibold tabular-nums ${TONE[status].number}`}>
+                      {rooms.filter((r) => r.status === status).length}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+              <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                {rooms.map((room) => (
+                  <li key={room.roomId} className={`flex flex-col gap-2 p-5 ${surface}`}>
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <p className="text-xl font-semibold tracking-tight">Room {room.name}</p>
+                      <StatusBadge status={room.status} className={`${badge} ${TONE[room.status].badge}`} />
+                    </div>
+                    {room.status === "Booked" && (
+                      <p className="text-sm break-all text-brand-navy/80">Reference {room.reference ?? "not issued yet"}</p>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </>
           )}
-          <p className="text-sm text-brand-navy/70">
+          <p className="text-sm text-brand-navy/80">
             Blocked also covers deactivated rooms and dates outside a room&apos;s bookable ranges.
           </p>
         </section>

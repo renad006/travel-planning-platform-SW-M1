@@ -4,8 +4,9 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
 import { api } from "@/lib/api";
+import { SelectBox } from "../components/SelectBox";
 import { countryName } from "../format";
-import { redButton } from "../styles";
+import { formActions, redButton } from "../styles";
 import type { City, Hotel } from "../types";
 import { field } from "./fields";
 import { SaveErrors, useSave } from "./use-save";
@@ -56,23 +57,23 @@ export function HotelProfileForm({ hotel, cities }: { hotel: Hotel; cities: City
         <input id="address" name="address" maxLength={200} defaultValue={hotel.address} className={field} />
       </FormField>
       <FormField label="City" htmlFor="cityId" required>
-        <select id="cityId" name="cityId" defaultValue={hotel.cityId} className={field}>
+        <SelectBox id="cityId" name="cityId" defaultValue={hotel.cityId} className={field}>
           {cities.map((city) => (
             <option key={city.cityId} value={city.cityId}>
               {city.name}, {countryName(city.countryCode)}
             </option>
           ))}
-        </select>
+        </SelectBox>
       </FormField>
       <FormField label="Star class" htmlFor="starClass">
-        <select id="starClass" name="starClass" defaultValue={hotel.starClass ?? ""} className={field}>
+        <SelectBox id="starClass" name="starClass" defaultValue={hotel.starClass ?? ""} className={field}>
           {!hotel.starClass && <option value="">Not set</option>}
           {[1, 2, 3, 4, 5].map((n) => (
             <option key={n} value={n}>
               {n} {n === 1 ? "star" : "stars"}
             </option>
           ))}
-        </select>
+        </SelectBox>
       </FormField>
       <FormField label="Check-in time" htmlFor="checkInTime">
         <input id="checkInTime" name="checkInTime" type="time" defaultValue={hotel.checkInTime} className={field} />
@@ -97,11 +98,13 @@ export function HotelProfileForm({ hotel, cities }: { hotel: Hotel; cities: City
           />
         </FormField>
       </div>
-      <div className="flex flex-col items-start gap-3 sm:col-span-2">
+      <div className="flex flex-col gap-3 sm:col-span-2">
         <SaveErrors errors={errors} />
-        <Button type="submit" size="lg" className={`h-11 px-7 ${redButton}`} disabled={busy}>
-          {busy ? "Saving…" : "Save profile"}
-        </Button>
+        <div className={formActions}>
+          <Button type="submit" size="lg" className={`h-11 px-7 ${redButton}`} disabled={busy}>
+            {busy ? "Saving…" : "Save profile"}
+          </Button>
+        </div>
       </div>
     </form>
   );

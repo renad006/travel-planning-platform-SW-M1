@@ -1796,3 +1796,14 @@ Check my part against the team division and build the missing reviews tab on the
 How the output was used:
 Added /dashboard/hotel/reviews listing the hotel's reviews with paging and a marked slot for Member 5's reply component.
 ================================================
+
+================================================
+Date: 2026-12-04
+Student: Malak Elsadek
+Tool: Claude
+Related Requirement: HTL-01, HTL-02, HTL-08, HTL-11, HTL-16, HTL-20, HTL-22 (design)
+Prompt:
+Redesign only my hotel pages so they look professional: flat with the same colours, compact buttons, clear arrows, wide desktop layouts that also work on mobile, and fix the layout problems I point out.
+How the output was used:
+Redesigned the dashboard and guest hotel pages with columns, aligned reservation rows, a new font on hotel routes and plain back links. Reviewed in the browser and fixed what I marked on screenshots.
+================================================

@@ -1,11 +1,12 @@
 "use client";
 
+import { X } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { ImageUploader } from "@/components/ui/image-uploader";
 import { api } from "@/lib/api";
-import { outlineButton, redButton } from "../styles";
+import { formActions, redButton } from "../styles";
 import { SaveErrors, useSave } from "./use-save";
 
 const MAX_PHOTOS = 5;
@@ -35,45 +36,50 @@ export function PhotoManager({ hotelId, photos }: { hotelId: string; photos: str
 
   return (
     <div className="flex flex-col gap-4">
-      {photos.length === 0 ? (
-        <p className="text-sm text-brand-navy/70">No photos yet.</p>
-      ) : (
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-          {photos.map((photo, index) => (
-            <li key={photo} className="flex flex-col gap-2">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={photo} alt={`Hotel photo ${index + 1}`} className="aspect-square w-full rounded-xl object-cover" />
-              <Button
-                size="lg"
-                className={outlineButton}
-                aria-label={`Remove photo ${index + 1}`}
-                onClick={() => setRemoving(photo)}
-                disabled={busy}
-              >
-                Remove
-              </Button>
-            </li>
-          ))}
-        </ul>
-      )}
-      {photos.length < MAX_PHOTOS ? (
-        <div className="flex flex-col items-start gap-3">
-          <ImageUploader
-            key={uploads}
-            onFileSelected={setFile}
-            accept="image/png,image/jpeg"
-            maxSizeMB={5}
-            label="Choose photo"
-            disabled={busy}
-          />
-          {file && (
-            <Button size="lg" className={`h-11 px-7 ${redButton}`} onClick={upload} disabled={busy}>
-              {busy ? "Uploading…" : "Upload photo"}
-            </Button>
-          )}
+      {/* one row of five equal tiles: the photos, then the tile that adds the next one */}
+      <ul className="grid grid-cols-2 items-start gap-3 sm:grid-cols-3 lg:grid-cols-5">
+        {photos.map((photo, index) => (
+          <li key={photo} className="relative">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={photo} alt={`Hotel photo ${index + 1}`} className="aspect-square w-full rounded-2xl object-cover" />
+            {index === 0 && (
+              <span className="absolute bottom-2 left-2 rounded-full bg-brand-navy px-3 py-1 text-sm font-semibold text-card">Cover</span>
+            )}
+            <button
+              type="button"
+              className="absolute top-2 right-2 flex size-8 items-center justify-center rounded-full bg-brand-maroon text-card transition hover:bg-brand-navy focus-visible:ring-3 focus-visible:ring-ring disabled:opacity-50"
+              aria-label={`Remove photo ${index + 1}`}
+              onClick={() => setRemoving(photo)}
+              disabled={busy}
+            >
+              <X aria-hidden strokeWidth={3} className="size-4" />
+            </button>
+          </li>
+        ))}
+        {photos.length < MAX_PHOTOS && (
+          <li>
+            {/* the shared uploader, its preview box stretched to the size of a photo tile */}
+            <ImageUploader
+              key={uploads}
+              onFileSelected={setFile}
+              accept="image/png,image/jpeg"
+              maxSizeMB={5}
+              label="Choose photo"
+              disabled={busy}
+              className="flex flex-col items-center [&>div:first-child]:aspect-square [&>div:first-child]:h-auto [&>div:first-child]:w-full"
+            />
+          </li>
+        )}
+      </ul>
+      {file && (
+        <div className={formActions}>
+          <Button size="lg" className={`h-11 px-7 ${redButton}`} onClick={upload} disabled={busy}>
+            {busy ? "Uploading…" : "Upload photo"}
+          </Button>
         </div>
-      ) : (
-        <p className="text-sm text-brand-navy/70">You have {MAX_PHOTOS} photos, the maximum. Remove one to add another.</p>
+      )}
+      {photos.length >= MAX_PHOTOS && (
+        <p className="text-sm text-brand-navy/80">You have {MAX_PHOTOS} photos, the maximum. Remove one to add another.</p>
       )}
       <SaveErrors errors={errors} />
       <ConfirmDialog

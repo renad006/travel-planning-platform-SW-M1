@@ -3,9 +3,10 @@ import { Button } from "@/components/ui/button";
 import type { Option } from "../places";
 import { outlineButton, redButton, surface } from "../styles";
 import type { HotelSearchQuery } from "../types";
+import { SelectBox } from "./SelectBox";
 
 // Placeholder field styling until the shared FormField (Member 1) is merged.
-const label = "flex flex-col gap-1.5 text-xs font-medium text-brand-navy/70";
+const label = "flex flex-col gap-1.5 text-sm font-medium text-brand-navy/80";
 const field =
   "h-11 w-full rounded-xl border border-input bg-background px-3 text-sm font-normal text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/40";
 
@@ -22,13 +23,13 @@ export function Select({ text, options, ...props }: { text: string; options: Opt
   return (
     <label className={label}>
       {text}
-      <select {...props} className={field}>
+      <SelectBox {...props} className={field}>
         {options.map((o) => (
           <option key={o.value} value={o.value}>
             {o.label}
           </option>
         ))}
-      </select>
+      </SelectBox>
     </label>
   );
 }
@@ -78,7 +79,7 @@ export function HotelSearchForm({
       <Input text="Rooms" type="number" name="rooms" required min={1} defaultValue={query.rooms ?? "1"} />
       <Button type="submit" size="lg" className={`col-span-2 h-11 lg:col-span-1 lg:ml-3 lg:size-12 ${redButton}`}>
         <span className="lg:sr-only">Search</span>
-        <ArrowRight aria-hidden className="hidden size-5 lg:block" />
+        <ArrowRight aria-hidden strokeWidth={3} className="hidden size-6 lg:block" />
       </Button>
     </form>
   );
