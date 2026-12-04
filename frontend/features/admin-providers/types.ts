@@ -16,11 +16,20 @@ export interface AirlineOption {
   iataCode: string;
   isActive: boolean;
   logoUrl?: string;
+  createdAt?: string;
 }
 
 // GET /api/admin/hotels
 export interface HotelsPage {
   items: HotelOption[];
+  total: number;
+  page: number;
+  limit: number;
+}
+
+// GET /api/admin/airlines (all airlines, including inactive)
+export interface AdminAirlinesPage {
+  items: AirlineOption[];
   total: number;
   page: number;
   limit: number;
