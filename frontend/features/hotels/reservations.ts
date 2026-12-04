@@ -30,6 +30,9 @@ export interface Reservation {
   refundId?: string;
 }
 
+/** The same reservation as the hotel's moderator gets it (HTL-22). */
+export type HotelReservation = Omit<Reservation, "hotelId"> & { userId: { name: string; email: string } | null };
+
 export type ReservationGroups = Record<"upcoming" | "past" | "cancelled", Reservation[]>;
 
 /** Reads the signed-in user's own data during server rendering. */
@@ -56,7 +59,6 @@ export function guestsLabel({ adults, childrenAges }: Reservation["rooms"][numbe
 export const roomLabel = ({ roomId }: Reservation["rooms"][number]) =>
   roomId ? `${roomId.type} · Room ${roomId.name}` : "Room no longer listed";
 
-// Placeholder wording until the shared StatusBadge (Member 1) is merged.
 export const STATUS_LABEL: Record<ReservationStatus, string> = {
   pending_payment: "Pending payment",
   confirmed: "Confirmed",
