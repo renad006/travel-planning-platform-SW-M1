@@ -7,6 +7,8 @@ import type {
   ChangeOptions,
   CreateFlightBookingBody,
   FlightBooking,
+  SeatChoice,
+  SeatMap,
   SegmentDirection,
 } from "./types";
 
@@ -44,4 +46,12 @@ export const flightBookingsApi = {
   /** FLT-27: Stripe PaymentIntent for the price difference (Member 5's payments module). */
   payChange: (bookingId: string, changeId: string) =>
     api.post<CreatePaymentResponse>("/api/payments/flight-change", { bookingId, changeId }),
+
+  /** FLT-28: seat map of one flight of a Confirmed booking. */
+  seatMap: (id: string, segment: SegmentDirection) =>
+    api.get<SeatMap>(`/api/flight-bookings/${id}/seat`, { params: { segment } }),
+
+  /** FLT-28: choose or change one passenger's seat (3 picks per passenger, closes 24 h before departure). */
+  selectSeat: (id: string, segment: SegmentDirection, passengerIndex: number, seat: string) =>
+    api.patch<SeatChoice>(`/api/flight-bookings/${id}/seat`, { segment, passengerIndex, seat }),
 };
