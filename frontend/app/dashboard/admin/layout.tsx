@@ -1,5 +1,6 @@
 import Link from "next/link";
 import {
+  BarChart3,
   Building2,
   Ticket,
   UserCog,
@@ -40,6 +41,7 @@ const NAV_ITEMS: { href: string; label: string; Icon: () => React.ReactElement }
   { href: "/dashboard/admin/moderators", label: "Moderators", Icon: lucide(UserCog) },
   { href: "/dashboard/admin/providers", label: "Providers", Icon: lucide(Building2) },
   { href: "/dashboard/admin/bookings", label: "Bookings", Icon: lucide(Ticket) },
+  { href: "/dashboard/admin/analytics", label: "Analytics", Icon: lucide(BarChart3) },
   { href: "/dashboard/admin/reports", label: "Reports", Icon: FlagIcon },
   { href: "/dashboard/admin/audit-logs", label: "Audit Logs", Icon: LogIcon },
 ];
