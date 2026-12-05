@@ -56,139 +56,234 @@ export default async function BlogPage({
   return (
 <div className="relative isolate min-h-screen">
   {/* Refined travel-themed background */}
-  <svg
-    aria-hidden="true"
-    className="pointer-events-none absolute inset-0 hidden h-full w-full md:block"
-    viewBox="0 0 1440 1100"
-    preserveAspectRatio="none"
-    fill="none"
-  >
-    <defs>
-      {/* Subtle route styling */}
-      <linearGradient id="routeLeft" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stopColor="#d5b893" stopOpacity="0.8" />
-        <stop offset="100%" stopColor="#617891" stopOpacity="0.45" />
-      </linearGradient>
+ 
 
-      <linearGradient id="routeRight" x1="1" y1="0" x2="0" y2="1">
-        <stop offset="0%" stopColor="#617891" stopOpacity="0.7" />
-        <stop offset="100%" stopColor="#632024" stopOpacity="0.4" />
-      </linearGradient>
-    </defs>
+<svg
+  aria-hidden="true"
+  className="pointer-events-none absolute inset-0 hidden h-full w-full md:block"
+  fill="none"
+>
+  <defs>
+    <pattern
+      id="blogFlightPattern"
+      patternUnits="userSpaceOnUse"
+      width="100%"
+      height="1100"
+    >
+      <svg
+        x="0"
+        y="0"
+        width="100%"
+        height="1100"
+        viewBox="0 0 1440 1100"
+        preserveAspectRatio="none"
+        fill="none"
+      >
+  <defs>
+    <linearGradient id="flightRouteA" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stopColor="#d5b893" stopOpacity="0.75" />
+      <stop offset="100%" stopColor="#617891" stopOpacity="0.5" />
+    </linearGradient>
 
-    {/* Left-side flight routes */}
-    <g strokeLinecap="round" strokeLinejoin="round">
+    <linearGradient id="flightRouteB" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0%" stopColor="#617891" stopOpacity="0.7" />
+      <stop offset="100%" stopColor="#6f4d38" stopOpacity="0.45" />
+    </linearGradient>
+
+    {/* Detailed top-down passenger airplane silhouette */}
+    <g id="detailed-plane">
+      {/* Main fuselage */}
       <path
-        d="M -20 190 C 90 115, 190 145, 175 270 S 65 405, 120 520"
-        stroke="url(#routeLeft)"
-        strokeWidth="2"
-        strokeDasharray="3 9"
+        d="M0 -32
+           C3 -29 4 -23 4.5 -16
+           L5.5 -5
+           L27 8
+           L27 12
+           L5 5
+           L4 20
+           L11 27
+           L11 30
+           L0 27
+           L-11 30
+           L-11 27
+           L-4 20
+           L-5 5
+           L-27 12
+           L-27 8
+           L-5.5 -5
+           L-4.5 -16
+           C-4 -23 -3 -29 0 -32 Z"
+        fill="currentColor"
       />
 
+      {/* Cockpit */}
       <path
-        d="M -15 760 C 85 690, 205 725, 185 835 S 85 960, 135 1080"
-        stroke="#617891"
-        strokeWidth="1.8"
-        strokeDasharray="3 9"
-        opacity="0.55"
-      />
-
-      <path
-        d="M 10 470 C 80 420, 145 440, 195 505"
-        stroke="#6f4d38"
-        strokeWidth="1.6"
-        strokeDasharray="2 8"
-        opacity="0.45"
-      />
-    </g>
-
-    {/* Right-side flight routes */}
-    <g strokeLinecap="round" strokeLinejoin="round">
-      <path
-        d="M 1460 145 C 1340 105, 1245 175, 1275 285 S 1405 390, 1360 495"
-        stroke="url(#routeRight)"
-        strokeWidth="2"
-        strokeDasharray="3 9"
-      />
-
-      <path
-        d="M 1460 700 C 1350 625, 1235 690, 1265 810 S 1390 945, 1320 1080"
-        stroke="#d5b893"
-        strokeWidth="2"
-        strokeDasharray="3 9"
-        opacity="0.7"
-      />
-
-      <path
-        d="M 1430 525 C 1360 480, 1295 500, 1250 555"
-        stroke="#617891"
-        strokeWidth="1.6"
-        strokeDasharray="2 8"
-        opacity="0.5"
-      />
-    </g>
-
-    {/* Route markers */}
-    <g>
-      <circle cx="175" cy="270" r="5" fill="#faf6f0" stroke="#d5b893" strokeWidth="2" />
-      <circle cx="120" cy="520" r="4" fill="#617891" />
-      <circle cx="185" cy="835" r="5" fill="#faf6f0" stroke="#617891" strokeWidth="2" />
-
-      <circle cx="1275" cy="285" r="5" fill="#faf6f0" stroke="#632024" strokeWidth="2" />
-      <circle cx="1360" cy="495" r="4" fill="#6f4d38" />
-      <circle cx="1265" cy="810" r="5" fill="#faf6f0" stroke="#d5b893" strokeWidth="2" />
-    </g>
-
-    {/* Detailed aircraft silhouettes */}
-    <g transform="translate(115 325) rotate(38) scale(1.15)">
-      <path
-        d="M0 -25 L3 -21 L5 -5 L23 7 L23 11 L5 6 L4 20 L10 25 L10 28 L0 25 L-10 28 L-10 25 L-4 20 L-5 6 L-23 11 L-23 7 L-5 -5 L-3 -21 Z"
-        fill="#25344f"
-        opacity="0.85"
-      />
-    </g>
-
-    <g transform="translate(1325 350) rotate(-38) scale(1.1)">
-      <path
-        d="M0 -25 L3 -21 L5 -5 L23 7 L23 11 L5 6 L4 20 L10 25 L10 28 L0 25 L-10 28 L-10 25 L-4 20 L-5 6 L-23 11 L-23 7 L-5 -5 L-3 -21 Z"
-        fill="#632024"
-        opacity="0.8"
-      />
-    </g>
-
-    <g transform="translate(145 900) rotate(25) scale(0.9)">
-      <path
-        d="M0 -25 L3 -21 L5 -5 L23 7 L23 11 L5 6 L4 20 L10 25 L10 28 L0 25 L-10 28 L-10 25 L-4 20 L-5 6 L-23 11 L-23 7 L-5 -5 L-3 -21 Z"
-        fill="#6f4d38"
+        d="M0 -25 C2 -21 2.5 -16 2.5 -12 L-2.5 -12 C-2.5 -16 -2 -21 0 -25 Z"
+        fill="#faf6f0"
         opacity="0.75"
       />
-    </g>
 
-    <g transform="translate(1300 865) rotate(-25) scale(1)">
+      {/* Wing separation details */}
       <path
-        d="M0 -25 L3 -21 L5 -5 L23 7 L23 11 L5 6 L4 20 L10 25 L10 28 L0 25 L-10 28 L-10 25 L-4 20 L-5 6 L-23 11 L-23 7 L-5 -5 L-3 -21 Z"
-        fill="#617891"
-        opacity="0.85"
+        d="M-5 -4 L-23 8 M5 -4 L23 8"
+        stroke="#faf6f0"
+        strokeWidth="0.8"
+        opacity="0.6"
+      />
+
+      {/* Tail detail */}
+      <path
+        d="M-3 20 L3 20"
+        stroke="#faf6f0"
+        strokeWidth="0.8"
+        opacity="0.65"
       />
     </g>
+  </defs>
 
-    {/* Small secondary aircraft */}
-    <g transform="translate(220 570) rotate(65) scale(0.55)">
-      <path
-        d="M0 -25 L3 -21 L5 -5 L23 7 L23 11 L5 6 L4 20 L10 25 L10 28 L0 25 L-10 28 L-10 25 L-4 20 L-5 6 L-23 11 L-23 7 L-5 -5 L-3 -21 Z"
-        fill="#d5b893"
-        opacity="0.9"
-      />
-    </g>
+  {/* Static flight routes */}
+  <g strokeLinecap="round" strokeLinejoin="round" strokeDasharray="3 9">
+    <path
+      id="flight-route-1"
+      d="M -30 180 C 80 100, 190 130, 180 260 S 75 390, 130 530"
+      stroke="url(#flightRouteA)"
+      strokeWidth="2"
+    />
 
-    <g transform="translate(1225 575) rotate(-65) scale(0.55)">
-      <path
-        d="M0 -25 L3 -21 L5 -5 L23 7 L23 11 L5 6 L4 20 L10 25 L10 28 L0 25 L-10 28 L-10 25 L-4 20 L-5 6 L-23 11 L-23 7 L-5 -5 L-3 -21 Z"
-        fill="#6f4d38"
-        opacity="0.8"
-      />
-    </g>
-  </svg>
+    <path
+      id="flight-route-2"
+      d="M 1470 130 C 1340 80, 1240 165, 1280 280 S 1400 390, 1350 510"
+      stroke="url(#flightRouteB)"
+      strokeWidth="2"
+    />
+
+    <path
+      id="flight-route-3"
+      d="M -30 730 C 80 660, 200 700, 190 830 S 80 970, 140 1120"
+      stroke="url(#flightRouteB)"
+      strokeWidth="1.8"
+    />
+
+    <path
+      id="flight-route-4"
+      d="M 1470 680 C 1360 620, 1230 690, 1270 810 S 1390 960, 1320 1120"
+      stroke="url(#flightRouteA)"
+      strokeWidth="2"
+    />
+
+    <path
+      id="flight-route-5"
+      d="M 20 470 C 100 420, 170 450, 230 510"
+      stroke="#d5b893"
+      strokeOpacity="0.55"
+      strokeWidth="1.7"
+    />
+  </g>
+
+  {/* Destination markers */}
+  <g>
+    <circle cx="180" cy="260" r="4.5" fill="#faf6f0" stroke="#d5b893" strokeWidth="2" />
+    <circle cx="130" cy="530" r="3.5" fill="#617891" />
+    <circle cx="1280" cy="280" r="4.5" fill="#faf6f0" stroke="#617891" strokeWidth="2" />
+    <circle cx="1350" cy="510" r="3.5" fill="#6f4d38" />
+    <circle cx="190" cy="830" r="4.5" fill="#faf6f0" stroke="#617891" strokeWidth="2" />
+    <circle cx="1270" cy="810" r="4.5" fill="#faf6f0" stroke="#d5b893" strokeWidth="2" />
+  </g>
+
+ 
+{/* Plane 1 */}
+<g color="#25344f" opacity="0.95">
+  <g transform="scale(0.8)">
+    <use href="#detailed-plane" transform="rotate(90)" />
+    <animateMotion
+      dur="34s"
+      repeatCount="indefinite"
+      rotate="auto"
+      calcMode="paced"
+    >
+      <mpath href="#flight-route-1" />
+    </animateMotion>
+  </g>
+</g>
+
+{/* Plane 2 */}
+<g color="#6f4d38" opacity="0.9">
+  <g transform="scale(0.7)">
+    <use href="#detailed-plane" transform="rotate(90)" />
+    <animateMotion
+      dur="42s"
+      begin="-17s"
+      repeatCount="indefinite"
+      rotate="auto"
+      calcMode="paced"
+    >
+      <mpath href="#flight-route-2" />
+    </animateMotion>
+  </g>
+</g>
+
+{/* Plane 3 */}
+<g color="#617891" opacity="0.95">
+  <g transform="scale(0.75)">
+    <use href="#detailed-plane" transform="rotate(90)" />
+    <animateMotion
+      dur="39s"
+      begin="-11s"
+      repeatCount="indefinite"
+      rotate="auto"
+      calcMode="paced"
+    >
+      <mpath href="#flight-route-3" />
+    </animateMotion>
+  </g>
+</g>
+
+{/* Plane 4 */}
+<g color="#25344f" opacity="0.85">
+  <g transform="scale(0.8)">
+    <use href="#detailed-plane" transform="rotate(90)" />
+    <animateMotion
+      dur="46s"
+      begin="-29s"
+      repeatCount="indefinite"
+      rotate="auto"
+      calcMode="paced"
+    >
+      <mpath href="#flight-route-4" />
+    </animateMotion>
+  </g>
+</g>
+
+{/* Plane 5 */}
+<g color="#632024" opacity="0.85">
+  <g transform="scale(0.65)">
+    <use href="#detailed-plane" transform="rotate(90)" />
+    <animateMotion
+      dur="30s"
+      begin="-9s"
+      repeatCount="indefinite"
+      rotate="auto"
+      calcMode="paced"
+    >
+      <mpath href="#flight-route-5" />
+    </animateMotion>
+  </g>
+</g>
+
+      </svg>
+    </pattern>
+  </defs>
+
+  {/* Repeat the animated flight design down the entire blog page */}
+  <rect
+    x="0"
+    y="0"
+    width="100%"
+    height="100%"
+    fill="url(#blogFlightPattern)"
+  />
+</svg>
+
 
   {/* Actual blog content */}
   <div className="relative z-10 container mx-auto p-4 max-w-5xl">
