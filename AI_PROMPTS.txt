@@ -1167,8 +1167,19 @@ form stays the default so Member 6's ITN-26 usage is unchanged), a sidebar Fligh
 AirportPicker, the updated flights page, and an ItineraryDoodles component (SVG suitcase, compass, pin, 
 camera and planes with a slow float animation that stops for reduced-motion) used by the itineraries page. 
 I ran tsc and eslint (both clean) and checked the pages in the browser.
+===================================================================================================================
+Date: 2026-12-05
+Student: Malak Haytham
+Tool: Claude
+Related Requirement: HTL-24 (review author name)
+Prompt: The hotel reviews list showed "Guest" for every author instead of the reviewer's name. Here is 
+reviews.service.ts and review.schema.ts. How do I return the author's name, and "Deleted user" when the 
+account is gone, without exposing other user fields?
+How the output was used: Claude found that listForHotel returned userId as a plain id, so the frontend 
+authorOf() fell back to "Guest". I applied its one-line fix, .populate('userId', 'name'), 
+in backend/src/reviews/reviews.service.ts. Tested locally: the public hotel page and the dashboard Reviews 
+tab now show the real name, and the frontend needed no change.
 ========================================================================================================
-
 Date: 2026-11-06
 Student: Malak Elsadek
 Tool: Claude
