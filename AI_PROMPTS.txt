@@ -1089,6 +1089,17 @@ How the output was used: Created ProvidersManager component, updated the admin-p
 types and api client, and added /dashboard/admin/providers. Tested manually: deactivate 
 and reactivate a hotel and an airline, deactivated airline hidden from the moderator form.
 ==================================================================================================
+===================================================================================================
+Date: 2026-12-05
+Student: Malak Haytham
+Tool: Claude
+Related Requirement: ACC-17
+Prompt: Build the admin all-bookings page: read-only table of flight and hotel bookings 
+with filters for type, status and created date range, against GET /api/admin/bookings.
+How the output was used: Created BookingsManager component, admin-bookings types and api 
+client, and /dashboard/admin/bookings. Tested manually: pagination, type, status and date 
+filters, clear filters.
+===========================================================================================
 Date: 2026-11-06
 Student: Malak Elsadek
 Tool: Claude
