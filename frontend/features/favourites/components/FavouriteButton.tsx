@@ -7,6 +7,7 @@ import { useAuth } from "@/lib/auth";
 import { useToast } from "@/components/ui/toast";
 import { addFavourite, getFavourites, removeFavourite } from "../api";
 import type { FavouriteType } from "../types";
+import { Bookmark } from "lucide-react";
 
 interface FavouriteButtonProps {
   type: FavouriteType;
@@ -125,10 +126,12 @@ export function FavouriteButton({
       aria-pressed={Boolean(favouriteId)}
       className="inline-flex items-center gap-2 rounded-lg border border-brand-tan bg-white px-4 py-2.5 font-medium text-brand-navy transition hover:bg-muted disabled:cursor-not-allowed disabled:opacity-60"
     >
-      <span className="text-lg" aria-hidden="true">
-        {favouriteId ? "♥" : "♡"}
-      </span>
-
+    <Bookmark
+  size={18}
+  strokeWidth={2}
+  fill={favouriteId ? "currentColor" : "none"}
+  aria-hidden="true"
+/>
       {checking
         ? "Checking..."
         : loading
