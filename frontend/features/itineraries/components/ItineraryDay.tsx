@@ -1,13 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link"; // <--- Fixed this import
+import Link from "next/link";
 import { ItineraryDay as DayType, deleteActivity, deleteActivityImage, ItineraryDetails } from "../api";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { ActivityForm } from "./ActivityForm";
 import { BudgetForm } from "./BudgetForm";
 import { TransportForm } from "./TransportForm";
-import { ChevronUp, ChevronDown, Trash2, MapPin, Plus, Wallet, Bus } from "lucide-react"; // <--- Removed 'Link' from here
+import { ChevronUp, ChevronDown, Trash2, MapPin, Plus, Wallet, Bus } from "lucide-react";
 
 export function ItineraryDay({
   day,
@@ -64,7 +64,7 @@ export function ItineraryDay({
         <div className="absolute -left-3 top-6 bottom-6 w-1 bg-brand-maroon rounded-full" title={`Part of a ${day.groupDayCount}-day stay in ${day.city}`} />
       )}
 
-      <div className="flex items-start justify-between border-b border-border/50 pb-4 mb-4">
+      <div className="flex flex-col sm:flex-row items-start justify-between border-b border-border/50 pb-4 mb-4 gap-4">
         <div>
           <h3 className="font-bold text-lg flex items-center gap-2">
             <span className="bg-brand-maroon text-white text-xs px-2 py-1 rounded-full">Day {day.dayNumber}</span>
@@ -75,7 +75,6 @@ export function ItineraryDay({
             {new Date(day.date).toLocaleDateString("en-GB", { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
           </p>
           
-          {/* Integration Buttons (ITN-25, ITN-26) */}
           <div className="flex flex-wrap gap-2 mt-3">
             <Link
               href={`/itineraries/${itineraryId}/hotels?dayId=${day._id}`}
@@ -94,7 +93,7 @@ export function ItineraryDay({
           </div>
         </div>
         
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1 self-end sm:self-start">
           <button onClick={onMoveUp} disabled={index === 0} className="p-1.5 rounded hover:bg-muted disabled:opacity-30" title="Move Up">
             <ChevronUp className="h-4 w-4" />
           </button>
