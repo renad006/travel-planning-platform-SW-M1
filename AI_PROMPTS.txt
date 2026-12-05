@@ -1935,3 +1935,12 @@ How the output was used:
 Created the /bookings/flights/[id]/seats page and the SeatSelector component, added the API calls and types, and linked it from the booking
 page. Tested in the browser at desktop and phone width against a mock API, then ran eslint and tsc.
 ================================================
+Date: 2026-12-05
+Student: Nourhan
+Tool: Claude
+Related Requirement: ITN-01, ITN-03
+Prompt:
+Build the frontend Itinerary List (Dynamic SSR), Create form, and Delete confirmation dialog. Reused Member 1's serverGet, Pagination, EmptyState, and ConfirmDialog components.
+How the output was used:
+Created features/itineraries/api.ts and ItineraryCard. Built app/(user)/itineraries/page.tsx and new/page.tsx. Tested in the browser: list renders mock/real data, create form pushes to backend and refreshes list, delete removes item.
+================================================
