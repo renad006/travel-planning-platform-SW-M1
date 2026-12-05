@@ -57,7 +57,7 @@ export default function LikeButton({
     const previousLikes = likes;
 
     setIsLiked(!isLiked);
-    setLikes(isLiked ? likes - 1 : likes + 1);
+   setLikes(isLiked ? Math.max(0, likes - 1) : likes + 1);
 
     try {
       if (isLiked) {
