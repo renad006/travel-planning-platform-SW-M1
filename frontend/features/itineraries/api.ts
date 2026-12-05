@@ -161,3 +161,15 @@ export async function getBudgetSummary(itineraryId: string, currency?: string) {
   const params = currency ? { currency } : undefined;
   return api.get<BudgetSummary>(`/api/itineraries/${itineraryId}/budget-summary`, { params });
 }
+
+export async function searchItineraryFlights(itineraryId: string, origin: string) {
+  return api.get<unknown>(`/api/itineraries/${itineraryId}/flights`, {
+    params: { origin, adults: 1 },
+  });
+}
+
+export async function searchItineraryHotels(itineraryId: string, dayId: string, guests: number) {
+  return api.get<unknown>(`/api/itineraries/${itineraryId}/hotels`, {
+    params: { dayId, guests, rooms: 1 },
+  });
+}

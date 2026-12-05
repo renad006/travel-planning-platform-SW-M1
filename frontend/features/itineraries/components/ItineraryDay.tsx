@@ -1,12 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link"; // <--- Fixed this import
 import { ItineraryDay as DayType, deleteActivity, deleteActivityImage, ItineraryDetails } from "../api";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { ActivityForm } from "./ActivityForm";
 import { BudgetForm } from "./BudgetForm";
 import { TransportForm } from "./TransportForm";
-import { ChevronUp, ChevronDown, Trash2, MapPin, Plus, Wallet, Bus } from "lucide-react";
+import { ChevronUp, ChevronDown, Trash2, MapPin, Plus, Wallet, Bus } from "lucide-react"; // <--- Removed 'Link' from here
 
 export function ItineraryDay({
   day,
@@ -73,6 +74,24 @@ export function ItineraryDay({
           <p className="text-sm text-muted-foreground mt-1">
             {new Date(day.date).toLocaleDateString("en-GB", { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
           </p>
+          
+          {/* Integration Buttons (ITN-25, ITN-26) */}
+          <div className="flex flex-wrap gap-2 mt-3">
+            <Link
+              href={`/itineraries/${itineraryId}/hotels?dayId=${day._id}`}
+              className="inline-block rounded-full bg-brand-tan/20 px-3 py-1 text-xs font-semibold text-brand-maroon hover:bg-brand-tan/40 transition border border-brand-tan/50"
+            >
+              🏨 Find Hotels
+            </Link>
+            {index === 0 && (
+              <Link
+                href={`/itineraries/${itineraryId}/flights`}
+                className="inline-block rounded-full bg-brand-tan/20 px-3 py-1 text-xs font-semibold text-brand-maroon hover:bg-brand-tan/40 transition border border-brand-tan/50"
+              >
+                ✈️ Find Flights to {day.city}
+              </Link>
+            )}
+          </div>
         </div>
         
         <div className="flex items-center gap-1">
