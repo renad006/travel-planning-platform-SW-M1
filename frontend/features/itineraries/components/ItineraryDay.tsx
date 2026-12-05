@@ -4,7 +4,9 @@ import { useState } from "react";
 import { ItineraryDay as DayType, deleteActivity, deleteActivityImage, ItineraryDetails } from "../api";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { ActivityForm } from "./ActivityForm";
-import { ChevronUp, ChevronDown, Trash2, MapPin, Plus } from "lucide-react";
+import { BudgetForm } from "./BudgetForm";
+import { TransportForm } from "./TransportForm";
+import { ChevronUp, ChevronDown, Trash2, MapPin, Plus, Wallet, Bus } from "lucide-react";
 
 export function ItineraryDay({
   day,
@@ -29,6 +31,9 @@ export function ItineraryDay({
   const [showDeleteDay, setShowDeleteDay] = useState(false);
   const [deleteActId, setDeleteActId] = useState<string | null>(null);
   const [deleteImgUrl, setDeleteImgUrl] = useState<{actId: string, url: string} | null>(null);
+  
+  const [showBudgetForm, setShowBudgetForm] = useState(false);
+  const [showTransportForm, setShowTransportForm] = useState(false);
 
   const handleDeleteActivity = async () => {
     if (!deleteActId) return;
@@ -134,30 +139,55 @@ export function ItineraryDay({
         </button>
       )}
 
-      <ConfirmDialog 
-        open={showDeleteDay} 
-        title="Delete Day" 
-        description="Are you sure? This will delete all activities and budgets for this day." 
-        confirmLabel="Delete" 
-        onConfirm={() => { setShowDeleteDay(false); onDelete(day._id); }} 
-        onCancel={() => setShowDeleteDay(false)} 
-      />
-      <ConfirmDialog 
-        open={!!deleteActId} 
-        title="Delete Activity" 
-        description="Remove this activity?" 
-        confirmLabel="Delete" 
-        onConfirm={handleDeleteActivity} 
-        onCancel={() => setDeleteActId(null)} 
-      />
-      <ConfirmDialog 
-        open={!!deleteImgUrl} 
-        title="Remove Image" 
-        description="Remove this image from the activity?" 
-        confirmLabel="Remove" 
-        onConfirm={handleDeleteImage} 
-        onCancel={() => setDeleteImgUrl(null)} 
-      />
+      <div className="mt-6 border-t border-border/50 pt-4 space-y-4">
+        <div>
+          <div className="flex items-center justify-between">
+            <h4 className="text-sm font-semibold flex items-center gap-2"><Wallet className="h-4 w-4" /> Daily Budget</h4>
+            <button onClick={() => setShowBudgetForm(!showBudgetForm)} className="text-xs text-brand-maroon hover:underline font-semibold">
+              {showBudgetForm ? "Cancel" : "+ Add Entry"}
+            </button>
+          </div>
+          {day.budgetEntries && day.budgetEntries.length > 0 && (
+            <ul className="mt-2 space-y-1">
+              {day.budgetEntries.map(b => (
+                <li key={b._id} className="text-sm flex justify-between bg-muted/20 px-2 py-1 rounded">
+                  <span className="capitalize">{b.category.replace(/-/g, ' ')}</span>
+                  <span>{b.amount} {b.currency}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+          {showBudgetForm && (
+            <BudgetForm itineraryId={itineraryId} dayId={day._id} onSuccess={(u) => { onUpdate(u); setShowBudgetForm(false); }} onCancel={() => setShowBudgetForm(false)} />
+          )}
+        </div>
+
+        <div>
+          <div className="flex items-center justify-between">
+            <h4 className="text-sm font-semibold flex items-center gap-2"><Bus className="h-4 w-4" /> Transport Costs</h4>
+            <button onClick={() => setShowTransportForm(!showTransportForm)} className="text-xs text-brand-maroon hover:underline font-semibold">
+              {showTransportForm ? "Cancel" : "+ Add Transport"}
+            </button>
+          </div>
+          {day.transportCosts && day.transportCosts.length > 0 && (
+            <ul className="mt-2 space-y-1">
+              {day.transportCosts.map(t => (
+                <li key={t._id} className="text-sm flex justify-between bg-muted/20 px-2 py-1 rounded">
+                  <span>{t.mode}: {t.fromCity} &rarr; {t.toCity}</span>
+                  <span>{t.amount} {t.currency}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+          {showTransportForm && (
+            <TransportForm itineraryId={itineraryId} dayId={day._id} onSuccess={(u) => { onUpdate(u); setShowTransportForm(false); }} onCancel={() => setShowTransportForm(false)} />
+          )}
+        </div>
+      </div>
+
+      <ConfirmDialog open={showDeleteDay} title="Delete Day" description="Are you sure? This will delete all activities and budgets for this day." confirmLabel="Delete" onConfirm={() => { setShowDeleteDay(false); onDelete(day._id); }} onCancel={() => setShowDeleteDay(false)} />
+      <ConfirmDialog open={!!deleteActId} title="Delete Activity" description="Remove this activity?" confirmLabel="Delete" onConfirm={handleDeleteActivity} onCancel={() => setDeleteActId(null)} />
+      <ConfirmDialog open={!!deleteImgUrl} title="Remove Image" description="Remove this image from the activity?" confirmLabel="Remove" onConfirm={handleDeleteImage} onCancel={() => setDeleteImgUrl(null)} />
     </div>
   );
 }
