@@ -97,6 +97,7 @@ export class ReviewsService {
         .sort({ createdAt: -1 })
         .skip(getSkip(query))
         .limit(query.limit)
+        .populate('userId', 'name') // HTL-24: author name only, never other user fields
         .exec(),
       this.reviewModel.countDocuments(filter).exec(),
     ]);
