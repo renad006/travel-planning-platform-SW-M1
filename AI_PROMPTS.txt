@@ -2030,3 +2030,15 @@ Add the PDF export button to the itinerary editor (using the backend route creat
 How the output was used:
 Added the "Export PDF" anchor tag linked to /api/itineraries/:id/pdf. Updated ItineraryEditor and ItineraryDay to use flex-col on mobile and flex-row on desktop. Tested PDF download and verified the layout in Chrome DevTools (iPhone SE).
 ================================================
+Date: 2026-12-05  
+Student: Noor  
+Tool: ChatGPT  
+Related Requirement: BLG-08, BLG-12 (UI Enhancement)
+
+Prompt:  
+Help me add a professional, travel-themed animated SVG background to the Blog, Author Profile, and Tag Filter pages. Include detailed airplanes, curved dotted flight paths, destination markers, smooth infinite animations, and a vertically repeating background that adapts to page length while keeping content readable.
+
+How the output was used:  
+Added five animated airplanes, curved flight paths, and destination markers to all three pages. Implemented infinite animations and a vertically repeating background, keeping the content layered above it.
+
+================================================================================
