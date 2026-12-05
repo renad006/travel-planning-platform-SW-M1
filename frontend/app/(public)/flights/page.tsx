@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import { EmptyState } from "@/components/ui/empty-state";
 import { ApiError } from "@/lib/api";
 import { serverGet } from "@/lib/api.server";
 import { FlightFilters } from "@/features/flights/components/FlightFilters";
 import { FlightResults } from "@/features/flights/components/FlightResults";
 import { FlightSearchForm } from "@/features/flights/components/FlightSearchForm";
+import { FlightsHero } from "@/features/flights/components/FlightsHero";
 import { parseSearchParams, toApiParams, toQueryString } from "@/features/flights/search-params";
 import type { SearchResponse } from "@/features/flights/types";
 
@@ -34,19 +36,29 @@ export default async function FlightsSearchPage({ searchParams }: PageProps) {
   }
 
   return (
-    <main className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-8">
-      <h1 className="text-2xl font-bold text-foreground">Search flights</h1>
-
-      {/* key: resets the form when the URL changes (back/forward) */}
-      <FlightSearchForm key={params ? toQueryString(params) : "empty"} defaultValues={params ?? undefined} />
+    <main className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-6 sm:px-6">
+      <div>
+        <FlightsHero
+          title="Find your flight"
+          subtitle="Search one-way or round-trip flights by route, date, passengers and cabin."
+        />
+        {/* overlaps the lower edge of the header; key resets the form when the URL changes (back/forward) */}
+        <div className="relative -mt-10 px-3 lg:px-8">
+          <FlightSearchForm
+            key={params ? toQueryString(params) : "empty"}
+            defaultValues={params ?? undefined}
+            variant="bar"
+          />
+        </div>
+      </div>
 
       {params ? (
-        <>
+        <div className="grid items-start gap-6 lg:grid-cols-[15rem_minmax(0,1fr)]">
           <FlightFilters key={`filters-${toQueryString(params)}`} params={params} />
           <FlightResults params={params} initialData={data} initialErrors={errors} syncUrl />
-        </>
+        </div>
       ) : (
-        <p className="text-muted-foreground">Choose your route, date and passengers to see available flights.</p>
+        <EmptyState title="Choose your route, date and passengers to see available flights." />
       )}
     </main>
   );

@@ -11,10 +11,22 @@ type Props = {
   onChange: (iataCode: string) => void;
   error?: string;
   placeholder?: string;
+  /** Search-bar look on laptops (borderless field inside the pill). */
+  bar?: boolean;
+  /** Do not print the error under the field (the form shows it elsewhere). */
+  hideError?: boolean;
 };
 
 /** FLT-02: pick an airport from the read-only list (search by code or name). */
-export function AirportPicker({ label, value, onChange, error, placeholder = "City, airport or code" }: Props) {
+export function AirportPicker({
+  label,
+  value,
+  onChange,
+  error,
+  placeholder = "City, airport or code",
+  bar = false,
+  hideError = false,
+}: Props) {
   const inputId = useId();
   const listId = useId();
   const [text, setText] = useState(value);
@@ -24,7 +36,7 @@ export function AirportPicker({ label, value, onChange, error, placeholder = "Ci
   /** Last search result, tagged with the query it belongs to (so stale results are never shown). */
   const [result, setResult] = useState<{ q: string; data: Airport[]; error: string | null } | null>(null);
 
-  // Prefilled code (e.g. from the URL): show "CAI – Cairo International Airport".
+  // Prefilled code (e.g. from the URL): show "CAI - Cairo International Airport".
   // setText runs only after the request finishes (never directly in the effect).
   useEffect(() => {
     if (!value || typing) return;
@@ -33,7 +45,7 @@ export function AirportPicker({ label, value, onChange, error, placeholder = "Ci
       .searchAirports(value)
       .then((res) => {
         const match = res.data.find((a) => a.iataCode === value);
-        if (active && match) setText(`${match.iataCode} – ${match.name}`);
+        if (active && match) setText(`${match.iataCode} - ${match.name}`);
       })
       .catch(() => undefined);
     return () => {
@@ -68,14 +80,20 @@ export function AirportPicker({ label, value, onChange, error, placeholder = "Ci
 
   function choose(a: Airport) {
     setTyping(false);
-    setText(`${a.iataCode} – ${a.name}`);
+    setText(`${a.iataCode} - ${a.name}`);
     setOpen(false);
     onChange(a.iataCode);
   }
 
+  const inputBase =
+    "rounded-md border border-input bg-background px-3 text-sm text-foreground outline-none focus:ring-2 focus:ring-ring";
+
   return (
-    <div className="relative flex flex-col gap-1">
-      <label htmlFor={inputId} className="text-sm font-medium text-foreground">
+    <div className="relative flex flex-col gap-1 lg:data-[bar=true]:gap-0" data-bar={bar}>
+      <label
+        htmlFor={inputId}
+        className={bar ? "text-sm font-semibold text-foreground lg:text-brand-navy" : "text-sm font-medium text-foreground"}
+      >
         {label}
       </label>
       <input
@@ -85,7 +103,7 @@ export function AirportPicker({ label, value, onChange, error, placeholder = "Ci
         aria-controls={listId}
         aria-invalid={!!error}
         autoComplete="off"
-        className="h-10 rounded-md border border-input bg-background px-3 text-sm text-foreground outline-none focus:ring-2 focus:ring-ring"
+        className={bar ? `h-10 ${inputBase} lg:h-7 lg:border-0 lg:bg-transparent lg:px-0` : `h-10 ${inputBase}`}
         placeholder={placeholder}
         value={text}
         onChange={(e) => {
@@ -101,9 +119,11 @@ export function AirportPicker({ label, value, onChange, error, placeholder = "Ci
         <ul
           id={listId}
           role="listbox"
-          className="absolute top-full z-20 mt-1 max-h-64 w-full overflow-auto rounded-md border border-border bg-popover text-popover-foreground shadow-md"
+          className={`absolute top-full z-30 mt-1 max-h-64 w-full overflow-auto rounded-md border border-border bg-popover text-popover-foreground shadow-md ${
+            bar ? "lg:w-80" : ""
+          }`}
         >
-          {loading && <li className="px-3 py-2 text-sm text-muted-foreground">Searching…</li>}
+          {loading && <li className="px-3 py-2 text-sm text-muted-foreground">Searching...</li>}
           {loadError && <li className="px-3 py-2 text-sm font-medium text-destructive">{loadError}</li>}
           {!loading &&
             options.map((a) => (
@@ -114,14 +134,18 @@ export function AirportPicker({ label, value, onChange, error, placeholder = "Ci
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => choose(a)}
                 >
-                  <span className="font-semibold">{a.iataCode}</span> – {a.name}
+                  <span className="font-semibold">{a.iataCode}</span> - {a.name}
                   <span className="ml-1 text-muted-foreground">({a.countryCode})</span>
                 </button>
               </li>
             ))}
         </ul>
       )}
-      {error && <p role="alert" className="text-sm font-medium text-destructive">⚠ {error}</p>}
+      {error && !hideError && (
+        <p role="alert" className="text-sm font-medium text-destructive">
+          {error}
+        </p>
+      )}
     </div>
   );
 }
