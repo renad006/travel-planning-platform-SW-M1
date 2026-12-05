@@ -1,4 +1,11 @@
 import Link from "next/link";
+import {
+  Building2,
+  Ticket,
+  UserCog,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
 
 // Custom inline SVG icons
 const DashboardIcon = () => (
@@ -19,6 +26,24 @@ const LogIcon = () => (
   </svg>
 );
 
+const iconClass = "text-brand-tan group-hover:text-brand-navy transition-colors";
+
+function lucide(Icon: LucideIcon) {
+  return function NavIcon() {
+    return <Icon size={20} className={iconClass} />;
+  };
+}
+
+const NAV_ITEMS: { href: string; label: string; Icon: () => React.ReactElement }[] = [
+  { href: "/dashboard/admin", label: "Overview", Icon: DashboardIcon },
+  { href: "/dashboard/admin/accounts", label: "Accounts", Icon: lucide(Users) },
+  { href: "/dashboard/admin/moderators", label: "Moderators", Icon: lucide(UserCog) },
+  { href: "/dashboard/admin/providers", label: "Providers", Icon: lucide(Building2) },
+  { href: "/dashboard/admin/bookings", label: "Bookings", Icon: lucide(Ticket) },
+  { href: "/dashboard/admin/reports", label: "Reports", Icon: FlagIcon },
+  { href: "/dashboard/admin/audit-logs", label: "Audit Logs", Icon: LogIcon },
+];
+
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-screen bg-background">
@@ -28,27 +53,16 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <h2 className="text-2xl font-bold text-brand-tan">Admin Panel</h2>
         </div>
         <nav className="flex-1 flex flex-col gap-2 px-4">
-          <Link 
-            href="/dashboard/admin" 
-            className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-brand-tan hover:text-brand-navy transition-all font-semibold group text-background"
-          >
-            <DashboardIcon />
-            Overview
-          </Link>
-          <Link 
-            href="/dashboard/admin/reports" 
-            className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-brand-tan hover:text-brand-navy transition-all font-semibold group text-background"
-          >
-            <FlagIcon />
-            Reports
-          </Link>
-          <Link 
-            href="/dashboard/admin/audit-logs" 
-            className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-brand-tan hover:text-brand-navy transition-all font-semibold group text-background"
-          >
-            <LogIcon />
-            Audit Logs
-          </Link>
+          {NAV_ITEMS.map(({ href, label, Icon }) => (
+            <Link
+              key={href}
+              href={href}
+              className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-brand-tan hover:text-brand-navy transition-all font-semibold group text-background"
+            >
+              <Icon />
+              {label}
+            </Link>
+          ))}
         </nav>
       </aside>
 

@@ -1100,6 +1100,18 @@ How the output was used: Created BookingsManager component, admin-bookings types
 client, and /dashboard/admin/bookings. Tested manually: pagination, type, status and date 
 filters, clear filters.
 ===========================================================================================
+===========================================================================================
+Date: 2026-12-05
+Student: Malak Haytham
+Tool: Claude
+Related Requirement: ACC-14, ACC-15, ACC-13, ACC-17
+Prompt: Add sidebar links and overview cards for Accounts, Moderators, Providers and 
+Bookings to the admin dashboard, in the same tan and maroon card styles as the existing 
+Reports and Audit Logs.
+How the output was used: Updated the admin layout sidebar to a nav items list and added 
+four overview cards. Existing Reports and Audit Logs entries kept as they were. Checked 
+that a normal user is redirected away from /dashboard/admin.
+===============================================================================================
 Date: 2026-11-06
 Student: Malak Elsadek
 Tool: Claude
