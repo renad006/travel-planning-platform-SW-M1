@@ -2021,3 +2021,12 @@ Build the public itinerary search page, ISR read-only detail page, and the Clone
 How the output was used:
 Created /explore and /explore/[id] pages. Used serverGet with auth:false for public caching. Added the CloneButton component which handles guest redirects and calls the clone endpoint. Tested in browser: public trips appear in search, read-only details render correctly, and cloning creates a private copy for the logged-in user.
 ================================================
+Date: 2026-12-05
+Student: Nourhan
+Tool: Claude
+Related Requirement: ITN-28, GEN-16
+Prompt:
+Add the PDF export button to the itinerary editor (using the backend route created by Member 3) and apply mobile responsive Tailwind tweaks to the editor forms and day headers.
+How the output was used:
+Added the "Export PDF" anchor tag linked to /api/itineraries/:id/pdf. Updated ItineraryEditor and ItineraryDay to use flex-col on mobile and flex-row on desktop. Tested PDF download and verified the layout in Chrome DevTools (iPhone SE).
+================================================
