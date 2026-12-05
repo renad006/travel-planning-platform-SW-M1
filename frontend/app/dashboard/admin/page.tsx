@@ -1,5 +1,6 @@
 import Link from "next/link";
 import {
+  BarChart3,
   Building2,
   Flag,
   ScrollText,
@@ -53,6 +54,15 @@ export default function AdminOverviewPage() {
           </div>
           <h2 className="text-2xl font-bold text-brand-navy mb-2">All Bookings</h2>
           <p className="text-brand-coffee">Read-only list of every flight and hotel booking, filtered by type, status and date.</p>
+        </Link>
+
+        {/* Analytics - maroon */}
+        <Link href="/dashboard/admin/analytics" className={maroonCard}>
+          <div className="w-12 h-12 bg-background rounded-full flex items-center justify-center mb-4">
+            <BarChart3 size={24} className="text-brand-maroon" />
+          </div>
+          <h2 className="text-2xl font-bold text-background mb-2">Analytics</h2>
+          <p className="text-brand-tan">Bookings and revenue per provider for a selected period.</p>
         </Link>
 
         {/* Moderation Reports - tan */}

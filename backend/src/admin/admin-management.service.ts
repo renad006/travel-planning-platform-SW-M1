@@ -355,7 +355,20 @@ export class AdminManagementService {
 
     const [revenueRows, refundRows] = await Promise.all([
       this.paymentModel.aggregate([
-        { $match: { status: PaymentStatus.SUCCEEDED, ...dateFilter } },
+        {
+          // A refunded payment was still paid first, so it counts as revenue;
+          // the refund itself is subtracted below.
+          $match: {
+            status: {
+              $in: [
+                PaymentStatus.SUCCEEDED,
+                PaymentStatus.PARTIALLY_REFUNDED,
+                PaymentStatus.REFUNDED,
+              ],
+            },
+            ...dateFilter,
+          },
+        },
         {
           $group: {
             _id: { providerId: '$providerId', bookingType: '$bookingType' },

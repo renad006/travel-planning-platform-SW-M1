@@ -1139,6 +1139,20 @@ moderator or an admin, and added ReviewReplyBox at the HTL-26 slot in the hotel 
 Type check and lint are clean; the manual test of the reply flow is pending until a Completed 
 reservation exists.
 ======================================================================================================
+======================================================================================================
+Date: 2026-12-05
+Student: Malak Haytham
+Tool: Claude
+Related Requirement: BON-01
+Prompt: Build the admin analytics page (bonus): bookings and revenue per provider for a selected 
+period, as summary cards, a bar chart and a table, against GET /api/admin/analytics. Fix the analytics 
+totals, which went negative for refunded payments.
+How the output was used: Created the admin-analytics types, api client, AnalyticsManager 
+(date range, provider type filter, CSS bar chart, table) and /dashboard/admin/analytics, and added Analytics
+ to the admin sidebar and overview. In admin-management.service.ts, getAnalytics now counts partially 
+ refunded and refunded payments as revenue so net revenue is no longer negative. Verified that the 
+ totals add up.
+========================================================================================================
 
 Date: 2026-11-06
 Student: Malak Elsadek
