@@ -76,6 +76,15 @@ export type ItineraryDetails = Itinerary & {
   days: ItineraryDay[];
 };
 
+// --- Public Itinerary Types ---
+export type PublicItinerary = Itinerary & {
+  authorName?: string;
+};
+
+export type PublicItineraryDetails = ItineraryDetails & {
+  authorName?: string;
+};
+
 // --- Itinerary Functions ---
 export async function getMyItineraries(page = 1, limit = 10) {
   return api.get<PaginatedResponse<Itinerary>>("/api/itineraries", {
@@ -172,4 +181,17 @@ export async function searchItineraryHotels(itineraryId: string, dayId: string, 
   return api.get<unknown>(`/api/itineraries/${itineraryId}/hotels`, {
     params: { dayId, guests, rooms: 1 },
   });
+}
+
+// --- Public Itinerary Functions ---
+export async function getPublicItineraries(params: { keyword?: string; minDays?: number; maxDays?: number; page?: number }) {
+  return api.get<PaginatedResponse<PublicItinerary>>("/api/shared-itineraries", { params });
+}
+
+export async function getPublicItinerary(id: string) {
+  return api.get<PublicItineraryDetails>(`/api/shared-itineraries/${id}`);
+}
+
+export async function cloneItinerary(id: string) {
+  return api.post<Itinerary>(`/api/shared-itineraries/${id}/clone`);
 }

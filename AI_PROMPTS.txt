@@ -2012,3 +2012,12 @@ Build the frontend integration pages for searching flights and hotels directly f
 How the output was used:
 Created /itineraries/[id]/flights and /itineraries/[id]/hotels pages. Added link buttons inside the ItineraryDay component. Reused Member 2's <AirportPicker />. Tested in browser: clicking "Find Hotels" correctly routes and displays either the results or the empty state.
 ================================================
+Date: 2026-12-05
+Student: Nourhan
+Tool: Claude
+Related Requirement: ITN-21
+Prompt:
+Build the public itinerary search page, ISR read-only detail page, and the Clone functionality. Fixed a Next.js App Router collision by moving public routes to /explore. Fixed React key warnings by falling back to array indexes if the backend strips _id fields.
+How the output was used:
+Created /explore and /explore/[id] pages. Used serverGet with auth:false for public caching. Added the CloneButton component which handles guest redirects and calls the clone endpoint. Tested in browser: public trips appear in search, read-only details render correctly, and cloning creates a private copy for the logged-in user.
+================================================
