@@ -1989,3 +1989,12 @@ Build the Budget, Transport, and Visibility features for the itinerary editor. I
 How the output was used:
 Created BudgetForm, TransportForm, and BudgetSummaryPanel components. Wired them into ItineraryDay and ItineraryEditor. Added the visibility toggle to call Member 3's specific /visibility endpoint. Tested in browser: adding budgets and transports correctly re-fetches the itinerary and updates the summary panel. Visibility toggles properly.
 ================================================
+Date: 2026-12-05
+Student: Nourhan
+Tool: Claude
+Related Requirement: ITN-25, ITN-26
+Prompt:
+Build the frontend integration pages for searching flights and hotels directly from the itinerary. Handle backend reference data limitations (e.g., unsupported cities like Berlin) gracefully with EmptyState components and UI error messages.
+How the output was used:
+Created /itineraries/[id]/flights and /itineraries/[id]/hotels pages. Added link buttons inside the ItineraryDay component. Reused Member 2's <AirportPicker />. Tested in browser: clicking "Find Hotels" correctly routes and displays either the results or the empty state.
+================================================
