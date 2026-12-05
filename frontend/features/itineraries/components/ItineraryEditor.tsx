@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { ItineraryDetails, addDay, deleteDay, reorderDay, updateVisibility } from "../api";
 import { ItineraryDay } from "./ItineraryDay";
 import { BudgetSummaryPanel } from "./BudgetSummaryPanel";
-import { Plus } from "lucide-react";
+import { Plus, Download } from "lucide-react";
 
 export function ItineraryEditor({ initialData }: { initialData: ItineraryDetails }) {
   const [data, setData] = useState(initialData);
@@ -58,18 +58,36 @@ export function ItineraryEditor({ initialData }: { initialData: ItineraryDetails
 
   return (
     <div className="space-y-6 max-w-4xl mx-auto">
-      <div className="flex justify-between items-center bg-card p-4 rounded-xl border border-border">
+      
+      {/* Header Actions */}
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center bg-card p-4 rounded-xl border border-border gap-4">
         <div>
           <p className="text-sm font-semibold">Visibility</p>
           <p className="text-xs text-muted-foreground">Make this itinerary public to share it.</p>
         </div>
-        <button onClick={toggleVisibility} className={`px-4 py-2 rounded-full text-sm font-semibold border transition ${data.visibility === 'public' ? 'bg-brand-maroon text-white border-brand-maroon' : 'border-brand-tan hover:bg-brand-tan/20'}`}>
-          {data.visibility === 'public' ? 'Public' : 'Private'}
-        </button>
+        
+        <div className="flex flex-wrap items-center gap-3">
+          <a 
+            href={`/api/itineraries/${data.id}/pdf`} 
+            target="_blank" 
+            rel="noopener noreferrer"
+            className="flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold bg-brand-navy text-white hover:opacity-90 transition"
+          >
+            <Download className="h-4 w-4" /> Export PDF
+          </a>
+          
+          <button 
+            onClick={toggleVisibility} 
+            className={`px-4 py-2 rounded-full text-sm font-semibold border transition ${data.visibility === 'public' ? 'bg-brand-maroon text-white border-brand-maroon' : 'border-brand-tan hover:bg-brand-tan/20'}`}
+          >
+            {data.visibility === 'public' ? 'Public' : 'Private'}
+          </button>
+        </div>
       </div>
 
       <BudgetSummaryPanel itineraryId={data.id} key={refreshKey} />
 
+      {/* Days List */}
       <div className="space-y-6">
         {data.days.map((day, i) => (
           <ItineraryDay
@@ -86,9 +104,16 @@ export function ItineraryEditor({ initialData }: { initialData: ItineraryDetails
         ))}
       </div>
 
+      {/* Add Day Form */}
       {data.days.length < 60 && (
-        <form onSubmit={handleAddDay} className="flex gap-2 items-center rounded-xl border border-dashed border-brand-tan bg-brand-tan/5 p-4">
-          <input type="text" placeholder="Add a new city..." value={newCity} onChange={(e) => setNewCity(e.target.value)} className={inputClass} />
+        <form onSubmit={handleAddDay} className="flex flex-col sm:flex-row gap-2 items-start sm:items-center rounded-xl border border-dashed border-brand-tan bg-brand-tan/5 p-4">
+          <input
+            type="text"
+            placeholder="Add a new city (e.g. Cairo, Paris...)"
+            value={newCity}
+            onChange={(e) => setNewCity(e.target.value)}
+            className={inputClass}
+          />
           <button type="submit" disabled={isAdding || !newCity} className="shrink-0 rounded-full bg-brand-maroon px-5 py-2 text-sm font-semibold text-white disabled:opacity-50 flex items-center gap-2">
             <Plus className="h-4 w-4" /> {isAdding ? "Adding..." : "Add Day"}
           </button>
