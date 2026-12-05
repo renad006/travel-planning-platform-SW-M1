@@ -1104,6 +1104,7 @@ filters, clear filters.
 Date: 2026-12-05
 Student: Malak Haytham
 Tool: Claude
+
 Related Requirement: ACC-14, ACC-15, ACC-13, ACC-17
 Prompt: Add sidebar links and overview cards for Accounts, Moderators, Providers and 
 Bookings to the admin dashboard, in the same tan and maroon card styles as the existing 
@@ -1112,6 +1113,19 @@ How the output was used: Updated the admin layout sidebar to a nav items list an
 four overview cards. Existing Reports and Audit Logs entries kept as they were. Checked 
 that a normal user is redirected away from /dashboard/admin.
 ===============================================================================================
+Date: 2026-12-05
+Student: Malak Haytham
+Tool: Claude
+Related Requirement: PAY-01
+Prompt: The checkout form offered Bank, Klarna and other payment methods that the webhook 
+flow is not built for. Restrict payments to cards only. The installed Stripe SDK (v23) no 
+longer accepts payment_method_types.
+How the output was used: Added allowed_payment_method_types: ['card'] to the three 
+PaymentIntent create calls in payments.service.ts, and turned off Link in the PaymentElement 
+options in StripePayForm.tsx. Verified in Stripe that new PaymentIntents list only card, and 
+tested card success, decline, Retry and success again.
+================================================================================================
+
 Date: 2026-11-06
 Student: Malak Elsadek
 Tool: Claude
@@ -1933,4 +1947,22 @@ per passenger with PATCH, 3 choices each, confirm before a change, outbound/retu
 How the output was used:
 Created the /bookings/flights/[id]/seats page and the SeatSelector component, added the API calls and types, and linked it from the booking
 page. Tested in the browser at desktop and phone width against a mock API, then ran eslint and tsc.
+================================================
+Date: 2026-12-05
+Student: Nourhan
+Tool: Claude
+Related Requirement: ITN-01, ITN-03
+Prompt:
+Build the frontend Itinerary List (Dynamic SSR), Create form, and Delete confirmation dialog. Reused Member 1's serverGet, Pagination, EmptyState, and ConfirmDialog components.
+How the output was used:
+Created features/itineraries/api.ts and ItineraryCard. Built app/(user)/itineraries/page.tsx and new/page.tsx. Tested in the browser: list renders mock/real data, create form pushes to backend and refreshes list, delete removes item.
+================================================
+Date: 2026-12-05
+Student: Nourhan
+Tool: Claude
+Related Requirement: ITN-05, ITN-07, ITN-08, ITN-09, ITN-10, ITN-12
+Prompt:
+Build the interactive Itinerary Editor frontend. Implement day management (add, delete, reorder with up/down buttons), activity CRUD, and image uploads. Reused Member 1's <ImageUploader /> and <ConfirmDialog /> components. Used custom fetch for DELETE images to support body payloads.
+How the output was used:
+Created ActivityForm, ItineraryDay, and ItineraryEditor components. Wired them to the SSR page at /itineraries/[id]/edit. Tested in browser: days can be added/reordered/deleted, activities can be added with optional images, and everything updates dynamically.
 ================================================

@@ -33,7 +33,8 @@ export function StripePayForm({
 
   return (
     <form onSubmit={submit} className="space-y-4">
-      <PaymentElement />
+      {/* Card only: Link would add extra methods (Bank, Klarna) that the webhook flow does not cover */}
+      <PaymentElement options={{ wallets: { link: "never" } }} />
       <button
         type="submit"
         disabled={!stripe || busy}

@@ -186,6 +186,7 @@ export class PaymentsService {
       {
         amount: Math.round(booking.amount * 100),
         currency: currency.toLowerCase(),
+        allowed_payment_method_types: ['card'], // card payments only
         metadata: { bookingType: dto.bookingType, bookingId: dto.bookingId },
       },
       {
@@ -226,6 +227,7 @@ export class PaymentsService {
       {
         amount: Math.round(change.amount * 100),
         currency: currency.toLowerCase(),
+        allowed_payment_method_types: ['card'], // card payments only
         metadata: {
           bookingType: BookingType.FLIGHT,
           bookingId: dto.bookingId,
@@ -297,6 +299,7 @@ export class PaymentsService {
       {
         amount: Math.round(amount * 100),
         currency: payment.currency.toLowerCase(),
+        allowed_payment_method_types: ['card'], // card payments only
         metadata: {
           bookingType: payment.bookingType,
           bookingId: payment.bookingId.toString(),
