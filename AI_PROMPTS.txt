@@ -1966,3 +1966,12 @@ Build the interactive Itinerary Editor frontend. Implement day management (add, 
 How the output was used:
 Created ActivityForm, ItineraryDay, and ItineraryEditor components. Wired them to the SSR page at /itineraries/[id]/edit. Tested in browser: days can be added/reordered/deleted, activities can be added with optional images, and everything updates dynamically.
 ================================================
+Date: 2026-12-05
+Student: Nourhan
+Tool: Claude
+Related Requirement: ITN-14, ITN-16, ITN-18, ITN-20
+Prompt:
+Build the Budget, Transport, and Visibility features for the itinerary editor. Integrate with Member 3's backend endpoints for budget entries, transport costs, and the converted budget summary. Handle backend response shapes where adding an entry returns the single entry rather than the full itinerary.
+How the output was used:
+Created BudgetForm, TransportForm, and BudgetSummaryPanel components. Wired them into ItineraryDay and ItineraryEditor. Added the visibility toggle to call Member 3's specific /visibility endpoint. Tested in browser: adding budgets and transports correctly re-fetches the itinerary and updates the summary panel. Visibility toggles properly.
+================================================

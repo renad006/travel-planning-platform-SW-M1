@@ -2,18 +2,21 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ItineraryDetails, addDay, deleteDay, reorderDay } from "../api";
+import { ItineraryDetails, addDay, deleteDay, reorderDay, updateVisibility } from "../api";
 import { ItineraryDay } from "./ItineraryDay";
+import { BudgetSummaryPanel } from "./BudgetSummaryPanel";
 import { Plus } from "lucide-react";
 
 export function ItineraryEditor({ initialData }: { initialData: ItineraryDetails }) {
   const [data, setData] = useState(initialData);
   const [newCity, setNewCity] = useState("");
   const [isAdding, setIsAdding] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
   const router = useRouter();
 
   const handleUpdate = (updated: ItineraryDetails) => {
     setData(updated);
+    setRefreshKey(prev => prev + 1);
     router.refresh();
   };
 
@@ -25,20 +28,14 @@ export function ItineraryEditor({ initialData }: { initialData: ItineraryDetails
       const updated = await addDay(data.id, { city: newCity });
       handleUpdate(updated);
       setNewCity("");
-    } catch {
-      alert("Failed to add day");
-    } finally {
-      setIsAdding(false);
-    }
+    } catch { alert("Failed to add day"); } finally { setIsAdding(false); }
   };
 
   const handleDelete = async (dayId: string) => {
     try {
       const updated = await deleteDay(data.id, dayId);
       handleUpdate(updated);
-    } catch {
-      alert("Failed to delete day");
-    }
+    } catch { alert("Failed to delete day"); }
   };
 
   const handleReorder = async (dayId: string, currentIndex: number, direction: "up" | "down") => {
@@ -46,15 +43,33 @@ export function ItineraryEditor({ initialData }: { initialData: ItineraryDetails
     try {
       const updated = await reorderDay(data.id, dayId, newPos);
       handleUpdate(updated);
-    } catch {
-      alert("Failed to reorder day");
-    }
+    } catch { alert("Failed to reorder day"); }
+  };
+
+  const toggleVisibility = async () => {
+    const newVisibility = data.visibility === 'private' ? 'public' : 'private';
+    try {
+      await updateVisibility(data.id, newVisibility);
+      setData({ ...data, visibility: newVisibility });
+    } catch { alert("Failed to change visibility"); }
   };
 
   const inputClass = "w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring";
 
   return (
     <div className="space-y-6 max-w-4xl mx-auto">
+      <div className="flex justify-between items-center bg-card p-4 rounded-xl border border-border">
+        <div>
+          <p className="text-sm font-semibold">Visibility</p>
+          <p className="text-xs text-muted-foreground">Make this itinerary public to share it.</p>
+        </div>
+        <button onClick={toggleVisibility} className={`px-4 py-2 rounded-full text-sm font-semibold border transition ${data.visibility === 'public' ? 'bg-brand-maroon text-white border-brand-maroon' : 'border-brand-tan hover:bg-brand-tan/20'}`}>
+          {data.visibility === 'public' ? 'Public' : 'Private'}
+        </button>
+      </div>
+
+      <BudgetSummaryPanel itineraryId={data.id} key={refreshKey} />
+
       <div className="space-y-6">
         {data.days.map((day, i) => (
           <ItineraryDay
@@ -73,13 +88,7 @@ export function ItineraryEditor({ initialData }: { initialData: ItineraryDetails
 
       {data.days.length < 60 && (
         <form onSubmit={handleAddDay} className="flex gap-2 items-center rounded-xl border border-dashed border-brand-tan bg-brand-tan/5 p-4">
-          <input
-            type="text"
-            placeholder="Add a new city (e.g. Cairo, Paris...)"
-            value={newCity}
-            onChange={(e) => setNewCity(e.target.value)}
-            className={inputClass}
-          />
+          <input type="text" placeholder="Add a new city..." value={newCity} onChange={(e) => setNewCity(e.target.value)} className={inputClass} />
           <button type="submit" disabled={isAdding || !newCity} className="shrink-0 rounded-full bg-brand-maroon px-5 py-2 text-sm font-semibold text-white disabled:opacity-50 flex items-center gap-2">
             <Plus className="h-4 w-4" /> {isAdding ? "Adding..." : "Add Day"}
           </button>

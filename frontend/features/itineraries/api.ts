@@ -29,6 +29,36 @@ export type Activity = {
   images: string[];
 };
 
+// --- Budget & Transport Types ---
+export type BudgetCategory = 'food' | 'accommodation' | 'in-city-transport' | 'activities';
+
+export type BudgetEntry = {
+  _id: string;
+  category: BudgetCategory;
+  amount: number;
+  currency: string;
+};
+
+export type TransportCost = {
+  _id: string;
+  mode: string;
+  fromCity: string;
+  toCity: string;
+  amount: number;
+  currency: string;
+};
+
+export type BudgetSummary = {
+  itineraryId: string;
+  title: string;
+  total: Record<string, number>;
+  byCategory: Record<string, Record<string, number>>;
+  rateDate: string;
+  stale: boolean;
+  warning?: string;
+};
+
+// --- Itinerary Types ---
 export type ItineraryDay = {
   _id: string;
   dayNumber: number;
@@ -38,6 +68,8 @@ export type ItineraryDay = {
   groupDayCount: number;
   groupBudgetSubtotal: { total: Record<string, number> };
   activities: Activity[];
+  budgetEntries: BudgetEntry[];      // Added Phase 3
+  transportCosts: TransportCost[];    // Added Phase 3
 };
 
 export type ItineraryDetails = Itinerary & {
@@ -61,6 +93,11 @@ export async function deleteItinerary(id: string) {
 
 export async function getItinerary(id: string) {
   return api.get<ItineraryDetails>(`/api/itineraries/${id}`);
+}
+
+export async function updateVisibility(itineraryId: string, visibility: 'public' | 'private') {
+  // Corrected endpoint to match Member 3's route
+  return api.patch(`/api/itineraries/${itineraryId}/visibility`, { visibility });
 }
 
 // --- Day Functions ---
@@ -92,7 +129,6 @@ export async function uploadActivityImage(itineraryId: string, dayId: string, ac
 }
 
 export async function deleteActivityImage(itineraryId: string, dayId: string, activityId: string, imageUrl: string) {
-  // Custom fetch because the shared api.delete doesn't support a request body
   const res = await fetch(`/api/itineraries/${itineraryId}/days/${dayId}/activities/${activityId}/images`, {
     method: "DELETE",
     credentials: "include",
@@ -101,4 +137,27 @@ export async function deleteActivityImage(itineraryId: string, dayId: string, ac
   });
   if (!res.ok) throw new Error("Failed to delete image");
   return res.json() as Promise<ItineraryDetails>;
+}
+
+// --- Budget & Transport Functions ---
+export async function addBudgetEntry(itineraryId: string, dayId: string, data: { category: BudgetCategory; amount: number; currency: string }) {
+  // Corrected endpoint to match Member 3's route
+  return api.post<unknown>(`/api/itineraries/${itineraryId}/days/${dayId}/budget-entries`, data);
+}
+
+export async function deleteBudgetEntry(itineraryId: string, dayId: string, entryId: string) {
+  return api.delete<ItineraryDetails>(`/api/itineraries/${itineraryId}/days/${dayId}/budget-entries/${entryId}`);
+}
+
+export async function addTransportCost(itineraryId: string, dayId: string, data: Omit<TransportCost, '_id'>) {
+  return api.post<unknown>(`/api/itineraries/${itineraryId}/days/${dayId}/transport-costs`, data);
+}
+
+export async function deleteTransportCost(itineraryId: string, dayId: string, costId: string) {
+  return api.delete<ItineraryDetails>(`/api/itineraries/${itineraryId}/days/${dayId}/transport-costs/${costId}`);
+}
+
+export async function getBudgetSummary(itineraryId: string, currency?: string) {
+  const params = currency ? { currency } : undefined;
+  return api.get<BudgetSummary>(`/api/itineraries/${itineraryId}/budget-summary`, { params });
 }
