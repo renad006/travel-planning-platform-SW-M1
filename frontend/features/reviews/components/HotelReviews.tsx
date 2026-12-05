@@ -10,9 +10,10 @@ import { LoadingState } from "@/components/ui/loading-state";
 import { Pagination } from "@/components/ui/pagination";
 import { useToast } from "@/components/ui/toast";
 import ReportButton from "@/features/blog/components/ReportButton";
-import { deleteReview, getHotelReviews, updateReview } from "../api.client";
+import { deleteReview, getHotelReviews, replyToReview, updateReview } from "../api.client";
 import { authorOf, isMine, type HotelReviewsResponse } from "../types";
 import { ReviewForm } from "./ReviewForm";
+import { ReviewReplyForm } from "./ReviewReplyForm";
 import { StarDisplay } from "./Stars";
 
 export function HotelReviews({ hotelId }: { hotelId: string }) {
@@ -23,8 +24,17 @@ export function HotelReviews({ hotelId }: { hotelId: string }) {
   const [page, setPage] = useState(1);
   const [reloadKey, setReloadKey] = useState(0);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [replyingId, setReplyingId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [deleteBusy, setDeleteBusy] = useState(false);
+
+  // HTL-26: only an admin or this hotel's own moderator may reply
+  const canReply =
+    !!user &&
+    (user.role === "admin" ||
+      (user.role === "hotel_moderator" &&
+        user.assignedProviderType === "hotel" &&
+        user.assignedProviderId === hotelId));
 
   useEffect(() => {
     let cancelled = false;
@@ -129,12 +139,32 @@ export function HotelReviews({ hotelId }: { hotelId: string }) {
                     )}
                   </div>
                   {r.text && <p className="mt-2 whitespace-pre-wrap text-sm">{r.text}</p>}
-                  {r.reply?.text && (
-                    <div className="mt-3 rounded-lg bg-brand-tan/25 p-3 text-sm">
-                      <p className="font-semibold">Reply from the hotel</p>
-                      <p className="mt-1 whitespace-pre-wrap">{r.reply.text}</p>
-                    </div>
+
+                  {replyingId === r._id ? (
+                    <ReviewReplyForm
+                      initial={r.reply?.text}
+                      onCancel={() => setReplyingId(null)}
+                      onSubmit={async (text) => {
+                        await replyToReview(r._id, text);
+                        setReplyingId(null);
+                        toast.success("Reply saved.");
+                        reload();
+                      }}
+                    />
+                  ) : (
+                    r.reply?.text && (
+                      <div className="mt-3 rounded-lg bg-brand-tan/25 p-3 text-sm">
+                        <p className="font-semibold">Reply from the hotel</p>
+                        <p className="mt-1 whitespace-pre-wrap">{r.reply.text}</p>
+                        {r.reply.repliedAt && (
+                          <p className="mt-1 text-xs text-muted-foreground">
+                            {new Date(r.reply.repliedAt).toLocaleDateString()}
+                          </p>
+                        )}
+                      </div>
+                    )
                   )}
+
                   <div className="mt-3 flex items-center gap-4">
                     {isMine(r, user?._id) ? (
                       <>
@@ -155,6 +185,15 @@ export function HotelReviews({ hotelId }: { hotelId: string }) {
                       </>
                     ) : (
                       user && <ReportButton targetType="review" targetId={r._id} />
+                    )}
+                    {canReply && replyingId !== r._id && (
+                      <button
+                        type="button"
+                        onClick={() => setReplyingId(r._id)}
+                        className="text-sm font-semibold text-brand-navy underline"
+                      >
+                        {r.reply?.text ? "Edit reply" : "Reply"}
+                      </button>
                     )}
                   </div>
                 </>

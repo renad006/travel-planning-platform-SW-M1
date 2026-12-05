@@ -5,6 +5,7 @@ import { DashboardShell } from "@/features/hotels/dashboard/DashboardShell";
 import { loadMyHotel } from "@/features/hotels/dashboard/load-my-hotel";
 import { PagedNav } from "@/features/hotels/dashboard/PagedNav";
 import { surface } from "@/features/hotels/styles";
+import { ReviewReplyBox } from "@/features/reviews/components/ReviewReplyBox";
 import { StarDisplay } from "@/features/reviews/components/Stars";
 import { authorOf, type HotelReviewsResponse } from "@/features/reviews/types";
 import { serverGet } from "@/lib/api.server";
@@ -62,7 +63,8 @@ export default async function HotelDashboardReviewsPage({
                     <p className="mt-1 whitespace-pre-wrap">{review.reply.text}</p>
                   </div>
                 )}
-                {/* HTL-26 slot: Member 5's reply component goes here, given review._id and review.reply. */}
+                {/* HTL-26: reply component (Member 5) */}
+                <ReviewReplyBox reviewId={review._id} reply={review.reply} />
               </li>
             ))}
           </ul>
