@@ -1125,6 +1125,20 @@ PaymentIntent create calls in payments.service.ts, and turned off Link in the Pa
 options in StripePayForm.tsx. Verified in Stripe that new PaymentIntents list only card, and 
 tested card success, decline, Retry and success again.
 ================================================================================================
+=================================================================================================
+Date: 2026-12-05
+Student: Malak Haytham
+Tool: Claude
+Related Requirement: HTL-26
+Prompt: Build the moderator reply UI for hotel reviews (bonus): a reply form for the hotel's own 
+moderator or an admin, using POST /api/reviews/:id/reply, shown on the public hotel page and in the 
+hotel dashboard Reviews tab, at the slot Member 4 left.
+How the output was used: Added replyToReview to the reviews api client, created ReviewReplyForm 
+and ReviewReplyBox, updated HotelReviews to show a Reply or Edit reply button only for that hotel's 
+moderator or an admin, and added ReviewReplyBox at the HTL-26 slot in the hotel dashboard reviews page. 
+Type check and lint are clean; the manual test of the reply flow is pending until a Completed 
+reservation exists.
+======================================================================================================
 
 Date: 2026-11-06
 Student: Malak Elsadek

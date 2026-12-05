@@ -14,3 +14,7 @@ export const updateReview = (id: string, body: ReviewInput) =>
 
 export const deleteReview = (id: string) =>
   api.delete<void>(`/api/reviews/${encodeURIComponent(id)}`);
+
+/** HTL-26 (bonus): the hotel's own moderator (or an admin) replies to a review. A second reply overwrites the first. */
+export const replyToReview = (id: string, text: string) =>
+  api.post<Review>(`/api/reviews/${encodeURIComponent(id)}/reply`, { text });
