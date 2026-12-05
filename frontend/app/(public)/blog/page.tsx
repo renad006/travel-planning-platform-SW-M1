@@ -54,7 +54,144 @@ export default async function BlogPage({
   }
 
   return (
-    <div className="container mx-auto p-4 max-w-5xl">
+<div className="relative isolate min-h-screen">
+  {/* Refined travel-themed background */}
+  <svg
+    aria-hidden="true"
+    className="pointer-events-none absolute inset-0 hidden h-full w-full md:block"
+    viewBox="0 0 1440 1100"
+    preserveAspectRatio="none"
+    fill="none"
+  >
+    <defs>
+      {/* Subtle route styling */}
+      <linearGradient id="routeLeft" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stopColor="#d5b893" stopOpacity="0.8" />
+        <stop offset="100%" stopColor="#617891" stopOpacity="0.45" />
+      </linearGradient>
+
+      <linearGradient id="routeRight" x1="1" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#617891" stopOpacity="0.7" />
+        <stop offset="100%" stopColor="#632024" stopOpacity="0.4" />
+      </linearGradient>
+    </defs>
+
+    {/* Left-side flight routes */}
+    <g strokeLinecap="round" strokeLinejoin="round">
+      <path
+        d="M -20 190 C 90 115, 190 145, 175 270 S 65 405, 120 520"
+        stroke="url(#routeLeft)"
+        strokeWidth="2"
+        strokeDasharray="3 9"
+      />
+
+      <path
+        d="M -15 760 C 85 690, 205 725, 185 835 S 85 960, 135 1080"
+        stroke="#617891"
+        strokeWidth="1.8"
+        strokeDasharray="3 9"
+        opacity="0.55"
+      />
+
+      <path
+        d="M 10 470 C 80 420, 145 440, 195 505"
+        stroke="#6f4d38"
+        strokeWidth="1.6"
+        strokeDasharray="2 8"
+        opacity="0.45"
+      />
+    </g>
+
+    {/* Right-side flight routes */}
+    <g strokeLinecap="round" strokeLinejoin="round">
+      <path
+        d="M 1460 145 C 1340 105, 1245 175, 1275 285 S 1405 390, 1360 495"
+        stroke="url(#routeRight)"
+        strokeWidth="2"
+        strokeDasharray="3 9"
+      />
+
+      <path
+        d="M 1460 700 C 1350 625, 1235 690, 1265 810 S 1390 945, 1320 1080"
+        stroke="#d5b893"
+        strokeWidth="2"
+        strokeDasharray="3 9"
+        opacity="0.7"
+      />
+
+      <path
+        d="M 1430 525 C 1360 480, 1295 500, 1250 555"
+        stroke="#617891"
+        strokeWidth="1.6"
+        strokeDasharray="2 8"
+        opacity="0.5"
+      />
+    </g>
+
+    {/* Route markers */}
+    <g>
+      <circle cx="175" cy="270" r="5" fill="#faf6f0" stroke="#d5b893" strokeWidth="2" />
+      <circle cx="120" cy="520" r="4" fill="#617891" />
+      <circle cx="185" cy="835" r="5" fill="#faf6f0" stroke="#617891" strokeWidth="2" />
+
+      <circle cx="1275" cy="285" r="5" fill="#faf6f0" stroke="#632024" strokeWidth="2" />
+      <circle cx="1360" cy="495" r="4" fill="#6f4d38" />
+      <circle cx="1265" cy="810" r="5" fill="#faf6f0" stroke="#d5b893" strokeWidth="2" />
+    </g>
+
+    {/* Detailed aircraft silhouettes */}
+    <g transform="translate(115 325) rotate(38) scale(1.15)">
+      <path
+        d="M0 -25 L3 -21 L5 -5 L23 7 L23 11 L5 6 L4 20 L10 25 L10 28 L0 25 L-10 28 L-10 25 L-4 20 L-5 6 L-23 11 L-23 7 L-5 -5 L-3 -21 Z"
+        fill="#25344f"
+        opacity="0.85"
+      />
+    </g>
+
+    <g transform="translate(1325 350) rotate(-38) scale(1.1)">
+      <path
+        d="M0 -25 L3 -21 L5 -5 L23 7 L23 11 L5 6 L4 20 L10 25 L10 28 L0 25 L-10 28 L-10 25 L-4 20 L-5 6 L-23 11 L-23 7 L-5 -5 L-3 -21 Z"
+        fill="#632024"
+        opacity="0.8"
+      />
+    </g>
+
+    <g transform="translate(145 900) rotate(25) scale(0.9)">
+      <path
+        d="M0 -25 L3 -21 L5 -5 L23 7 L23 11 L5 6 L4 20 L10 25 L10 28 L0 25 L-10 28 L-10 25 L-4 20 L-5 6 L-23 11 L-23 7 L-5 -5 L-3 -21 Z"
+        fill="#6f4d38"
+        opacity="0.75"
+      />
+    </g>
+
+    <g transform="translate(1300 865) rotate(-25) scale(1)">
+      <path
+        d="M0 -25 L3 -21 L5 -5 L23 7 L23 11 L5 6 L4 20 L10 25 L10 28 L0 25 L-10 28 L-10 25 L-4 20 L-5 6 L-23 11 L-23 7 L-5 -5 L-3 -21 Z"
+        fill="#617891"
+        opacity="0.85"
+      />
+    </g>
+
+    {/* Small secondary aircraft */}
+    <g transform="translate(220 570) rotate(65) scale(0.55)">
+      <path
+        d="M0 -25 L3 -21 L5 -5 L23 7 L23 11 L5 6 L4 20 L10 25 L10 28 L0 25 L-10 28 L-10 25 L-4 20 L-5 6 L-23 11 L-23 7 L-5 -5 L-3 -21 Z"
+        fill="#d5b893"
+        opacity="0.9"
+      />
+    </g>
+
+    <g transform="translate(1225 575) rotate(-65) scale(0.55)">
+      <path
+        d="M0 -25 L3 -21 L5 -5 L23 7 L23 11 L5 6 L4 20 L10 25 L10 28 L0 25 L-10 28 L-10 25 L-4 20 L-5 6 L-23 11 L-23 7 L-5 -5 L-3 -21 Z"
+        fill="#6f4d38"
+        opacity="0.8"
+      />
+    </g>
+  </svg>
+
+  {/* Actual blog content */}
+  <div className="relative z-10 container mx-auto p-4 max-w-5xl">
       <h1 className="text-4xl font-bold text-brand-navy mb-8">Travel Blog</h1>
 
       <form className="mb-8 flex gap-2">
@@ -139,6 +276,7 @@ export default async function BlogPage({
           ))}
         </div>
       )}
-    </div>
+      </div>
+  </div>
   );
 }
