@@ -26,6 +26,39 @@ const inputClass = `h-10 ${inputBase}`;
 const inputBar = `h-10 ${inputBase} lg:h-7 lg:border-0 lg:bg-transparent lg:px-0`;
 const barLabel = "flex flex-col gap-1 text-sm font-semibold text-foreground lg:gap-0 lg:text-brand-navy";
 
+/**
+ * Passenger count input (FLT-12). While typing it shows the raw text so the field can be
+ * cleared and retyped; the value is clamped to min..9 as it changes and the text is reset on blur.
+ */
+function CountInput({
+  value,
+  set,
+  min,
+  className,
+}: {
+  value: number;
+  set: (n: number) => void;
+  min: number;
+  className: string;
+}) {
+  const [text, setText] = useState<string | null>(null);
+  return (
+    <input
+      type="number"
+      min={min}
+      max={9}
+      className={className}
+      value={text ?? value}
+      onChange={(e) => {
+        const raw = e.target.value;
+        setText(raw);
+        if (raw !== "") set(Math.max(min, Math.min(9, Math.trunc(Number(raw)))));
+      }}
+      onBlur={() => setText(null)}
+    />
+  );
+}
+
 /** FLT-11 (route, date, one-way / round trip, cabin) + FLT-12 (passenger types and counts). */
 export function FlightSearchForm({ defaultValues = {}, onSearch, variant = "card" }: Props) {
   const router = useRouter();
@@ -88,14 +121,7 @@ export function FlightSearchForm({ defaultValues = {}, onSearch, variant = "card
   const counter = (label: string, hint: string, value: number, set: (n: number) => void, min: number) => (
     <label className="flex flex-col gap-1 text-sm font-medium text-foreground">
       {label} <span className="text-xs font-normal text-muted-foreground">{hint}</span>
-      <input
-        type="number"
-        min={min}
-        max={9}
-        className={inputClass}
-        value={value}
-        onChange={(e) => set(Math.max(min, Math.min(9, Number(e.target.value) || 0)))}
-      />
+      <CountInput min={min} value={value} set={set} className={inputClass} />
     </label>
   );
 
@@ -107,14 +133,7 @@ export function FlightSearchForm({ defaultValues = {}, onSearch, variant = "card
         <span>
           {label} <span className="text-xs font-normal text-muted-foreground">{hint}</span>
         </span>
-        <input
-          type="number"
-          min={min}
-          max={9}
-          className={`h-9 w-24 ${inputBase} font-normal`}
-          value={value}
-          onChange={(e) => set(Math.max(min, Math.min(9, Number(e.target.value) || 0)))}
-        />
+        <CountInput min={min} value={value} set={set} className={`h-9 w-24 ${inputBase} font-normal`} />
       </label>
     );
 
