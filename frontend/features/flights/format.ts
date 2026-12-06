@@ -1,26 +1,17 @@
+import { formatInZone, formatMoney as formatMoneyShared } from "@/lib/format";
 import type { CancellationTier, TimeView } from "./types";
 
-// GEN-06: flight times are always shown in the AIRPORT's time zone, never the browser's.
-// TODO: switch to Member 1's shared formatInZone() once it is merged.
+// GEN-06: flight times are always shown in the AIRPORT's time zone, never the browser's,
+// using Member 1's shared formatInZone().
 
 const PLATFORM_CURRENCY = "USD"; // PAY-04: one platform currency (FlightBooking default)
 
 export function formatLocalTime(t: TimeView): string {
-  return new Intl.DateTimeFormat("en-GB", {
-    timeZone: t.timeZone,
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(new Date(t.utc));
+  return formatInZone(t.utc, t.timeZone, { hour: "2-digit", minute: "2-digit", hour12: false });
 }
 
 export function formatLocalDate(t: TimeView): string {
-  return new Intl.DateTimeFormat("en-GB", {
-    timeZone: t.timeZone,
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  }).format(new Date(t.utc));
+  return formatInZone(t.utc, t.timeZone, { weekday: "short", day: "numeric", month: "short", year: "numeric" });
 }
 
 /** "Mon, 22 Dec 2026, 10:00 (Africa/Cairo)" */
@@ -34,8 +25,9 @@ export function formatDuration(minutes: number): string {
   return h > 0 ? `${h}h ${m.toString().padStart(2, "0")}m` : `${m}m`;
 }
 
+/** Member 1's shared money format in the platform currency, e.g. "USD 200.00". */
 export function formatMoney(amount: number): string {
-  return new Intl.NumberFormat("en-US", { style: "currency", currency: PLATFORM_CURRENCY }).format(amount);
+  return formatMoneyShared(amount, PLATFORM_CURRENCY);
 }
 
 /** Today's date as YYYY-MM-DD (for <input type="date" min=...>). */

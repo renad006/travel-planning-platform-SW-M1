@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { serverGet } from "@/lib/api.server";
+import { EmptyState } from "@/components/ui/empty-state";
 import { FlightStatusBadge } from "@/features/flights/components/FlightStatusBadge";
 import { formatLocalDate, formatLocalTime } from "@/features/flights/format";
 import { loadMyAirline } from "@/features/flights/dashboard/load-my-airline";
-import { PageLinks } from "@/features/flights/dashboard/PageLinks";
 import { FormMessage } from "@/features/flights/dashboard/ui";
+import { LinkPagination } from "@/features/flights/dashboard/LinkPagination";
 import type { AirlineFlight, FlightStatus, PageOf } from "@/features/flights/types";
 
 // Dynamic SSR: private, live data.
@@ -29,7 +30,6 @@ export default async function AirlineFlightsPage({ searchParams }: PageProps) {
   });
 
   const filterHref = (s?: FlightStatus) => `/dashboard/airline/flights${s ? `?status=${s}` : ""}`;
-  const pageHref = (p: number) => `/dashboard/airline/flights?${new URLSearchParams({ ...(status ? { status } : {}), page: String(p) })}`;
   const chip = (active: boolean) =>
     `rounded-full border px-3 py-1 text-sm font-medium ${
       active ? "border-primary bg-primary text-primary-foreground" : "border-border hover:bg-muted"
@@ -57,10 +57,10 @@ export default async function AirlineFlightsPage({ searchParams }: PageProps) {
       </div>
 
       {result.data.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-border p-8 text-center">
-          <p className="font-medium">{status ? `No ${status.toLowerCase()} flights.` : "No flights yet."}</p>
-          <p className="text-sm text-muted-foreground">Create a flight, then add its cabins so travellers can find it.</p>
-        </div>
+        <EmptyState
+          title={status ? `No ${status.toLowerCase()} flights` : "No flights yet"}
+          description="Create a flight, then add its cabins so travellers can find it."
+        />
       ) : (
         <div className="overflow-x-auto rounded-lg border border-border bg-card">
           <table className="w-full min-w-[720px] text-left text-sm">
@@ -110,7 +110,13 @@ export default async function AirlineFlightsPage({ searchParams }: PageProps) {
         </div>
       )}
 
-      <PageLinks page={result.page} totalPages={result.totalPages} hrefFor={pageHref} />
+      <LinkPagination
+        page={result.page}
+        limit={result.limit}
+        total={result.total}
+        basePath="/dashboard/airline/flights"
+        query={{ status }}
+      />
     </div>
   );
 }

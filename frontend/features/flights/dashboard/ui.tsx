@@ -1,24 +1,12 @@
 // Small building blocks for the airline dashboard forms.
-// TODO: replace with Member 1's <FormField/> and toast helper once they are merged.
+// Success / backend-error lines stay inline next to the form (GEN-02).
 import type { ReactNode } from "react";
 
 export const inputClass =
   "h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground outline-none focus:ring-2 focus:ring-ring aria-[invalid=true]:border-destructive";
 
-export function Field({ label, hint, error, children }: { label: string; hint?: string; error?: string; children: ReactNode }) {
-  return (
-    <label className="flex flex-col gap-1 text-sm font-medium text-foreground">
-      {label}
-      {hint && <span className="text-xs font-normal text-muted-foreground">{hint}</span>}
-      {children}
-      {error && (
-        <span role="alert" className="text-sm font-medium text-destructive">
-          ⚠ {error}
-        </span>
-      )}
-    </label>
-  );
-}
+// GEN-02: field labels/hints/errors use Member 1's shared FormField (see field.tsx).
+export { Field } from "./field";
 
 /** Backend errors (ApiError.messages) or a success line. */
 export function FormMessage({ errors, success }: { errors?: string[] | null; success?: string | null }) {
