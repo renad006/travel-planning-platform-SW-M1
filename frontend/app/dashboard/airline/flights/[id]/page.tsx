@@ -65,7 +65,7 @@ export default async function ManageFlightPage({ params, searchParams }: PagePro
         </div>
       </div>
 
-      {sp.created && (
+      {sp.created && editable && (
         <FormMessage success="Flight created. Now add at least one cabin so travellers can find and book it." />
       )}
       {!editable && (

@@ -17,6 +17,16 @@ type Props = {
   hideError?: boolean;
 };
 
+/**
+ * Words people add that are not part of the city or code ("cairo airport", "dubai intl").
+ * They are dropped before searching, so the backend matches on the city / name / code.
+ */
+const FILLER = /\b(airports?|international|intl|int'l)\b/gi;
+function cleanQuery(text: string): string {
+  const cleaned = text.replace(FILLER, " ").replace(/\s+/g, " ").trim();
+  return cleaned.length >= 2 ? cleaned : text.trim();
+}
+
 /** FLT-02: pick an airport from the read-only list (search by code or name). */
 export function AirportPicker({
   label,
@@ -54,7 +64,7 @@ export function AirportPicker({
   }, [value, typing]);
 
   // Derived during render instead of being stored by an effect (React lint: no setState in effects).
-  const query = text.trim();
+  const query = cleanQuery(text);
   const searching = typing && query.length >= 2;
 
   // Debounced search while typing: state is only set after the request finishes.
@@ -77,6 +87,8 @@ export function AirportPicker({
   const loading = searching && !current;
   const options = current?.data ?? [];
   const loadError = current?.error ?? null;
+
+  const noMatch = searching && !!current && !loadError && options.length === 0;
 
   function choose(a: Airport) {
     setTyping(false);
@@ -113,9 +125,13 @@ export function AirportPicker({
           if (value) onChange(""); // typing again clears the previous choice
         }}
         onFocus={() => setOpen(true)}
-        onBlur={() => setTimeout(() => setOpen(false), 150)}
+        onBlur={() => {
+          // Typed a city but did not click: if exactly one airport matches, pick it automatically.
+          if (!value && options.length === 1) choose(options[0]);
+          setTimeout(() => setOpen(false), 150);
+        }}
       />
-      {open && (loading || loadError || options.length > 0) && (
+      {open && (loading || loadError || noMatch || options.length > 0) && (
         <ul
           id={listId}
           role="listbox"
@@ -125,6 +141,11 @@ export function AirportPicker({
         >
           {loading && <li className="px-3 py-2 text-sm text-muted-foreground">Searching...</li>}
           {loadError && <li className="px-3 py-2 text-sm font-medium text-destructive">{loadError}</li>}
+          {noMatch && (
+            <li className="px-3 py-2 text-sm text-muted-foreground">
+              No airport matches &ldquo;{query}&rdquo;. Try the city name (e.g. Cairo) or the code (e.g. CAI).
+            </li>
+          )}
           {!loading &&
             options.map((a) => (
               <li key={a.iataCode} role="option" aria-selected={a.iataCode === value}>

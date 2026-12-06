@@ -5,6 +5,10 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { ApiError } from "@/lib/api";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
+import { ErrorState } from "@/components/ui/error-state";
+import { LoadingState } from "@/components/ui/loading-state";
+import { Pagination } from "@/components/ui/pagination";
 import { flightsApi } from "../api";
 import { formatMoney } from "../format";
 import { passengerQuery, toQueryString } from "../search-params";
@@ -45,6 +49,9 @@ export function FlightResults({ params, initialData = null, initialErrors = null
     null,
   );
 
+  // "Try again" after an error in embedded mode: bumping this re-runs the fetch.
+  const [attempt, setAttempt] = useState(0);
+
   // Round-trip choices, tagged with the result set they were made on (cleared automatically on a new search/page).
   const [picks, setPicks] = useState<{ key: string; out: Choice | null; ret: Choice | null }>({
     key: "",
@@ -77,7 +84,7 @@ export function FlightResults({ params, initialData = null, initialErrors = null
     };
     // params is covered by resultKey (its query string), so it is left out on purpose
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [syncUrl, resultKey]);
+  }, [syncUrl, resultKey, attempt]);
 
   // Search page: the server already sent this page's results. Embedded: use the matching client result.
   const fresh = !syncUrl && client?.key === resultKey ? client : null;
@@ -85,25 +92,28 @@ export function FlightResults({ params, initialData = null, initialErrors = null
   const errors = syncUrl ? initialErrors : (fresh?.errors ?? null);
   const loading = syncUrl ? !initialData && !initialErrors : !fresh;
 
-  function goToPage(next: number) {
-    if (syncUrl) router.push(`/flights?${toQueryString({ ...params, page: next })}`);
-    else setPageState({ key: paramsKey, page: next });
-  }
-
-  // TODO: replace with Member 1's <LoadingState/>, <ErrorState/>, <EmptyState/>, <Pagination/> once merged.
-  if (loading) return <p className="py-8 text-center text-muted-foreground">Searching flights…</p>;
+  // GEN-16 / GEN-04 / GEN-05: Member 1's shared Loading, Error, Empty and Pagination components.
+  if (loading) return <LoadingState label="Searching flights..." />;
   if (errors)
     return (
-      <div role="alert" className="rounded-md border border-destructive/40 bg-destructive/10 p-4 font-medium text-destructive">
-        {errors.map((m) => (
-          <p key={m}>{m}</p>
-        ))}
-      </div>
+      <ErrorState
+        message={errors.join(" ")}
+        onRetry={
+          syncUrl
+            ? () => router.refresh()
+            : () => {
+                setClient(null);
+                setAttempt((n) => n + 1);
+              }
+        }
+      />
     );
   if (!data) return null;
 
+  // one page control for both legs of a round trip (the backend pages them together)
   const currentPage = data.outbound.page;
-  const totalPages = Math.max(data.outbound.totalPages, data.return?.totalPages ?? 0);
+  const limit = data.outbound.limit;
+  const total = Math.max(data.outbound.total, data.return?.total ?? 0);
 
   const bookHref = (outbound: Choice, ret?: Choice) => {
     const q = new URLSearchParams(pq);
@@ -121,10 +131,10 @@ export function FlightResults({ params, initialData = null, initialErrors = null
         {title} <span className="text-sm font-normal text-muted-foreground">({result.total} found)</span>
       </h2>
       {result.data.length === 0 ? (
-        <div className="rounded-md border border-dashed border-border p-6 text-center">
-          <p className="font-medium">{result.message ?? "No flights found"}</p>
-          <p className="text-sm text-muted-foreground">Try another date, fewer passengers or remove some filters.</p>
-        </div>
+        <EmptyState
+          title={result.message ?? "No flights found"}
+          description="Try another date, fewer passengers or remove some filters."
+        />
       ) : (
         result.data.map((f) => (
           <FlightCard
@@ -177,24 +187,14 @@ export function FlightResults({ params, initialData = null, initialErrors = null
         </div>
       )}
 
-      {totalPages > 1 && (
-        <nav className="flex items-center justify-center gap-3" aria-label="Pagination">
-          <Button type="button" variant="outline" disabled={currentPage <= 1} onClick={() => goToPage(currentPage - 1)}>
-            Previous
-          </Button>
-          <span className="text-sm text-muted-foreground">
-            Page {currentPage} of {totalPages}
-          </span>
-          <Button
-            type="button"
-            variant="outline"
-            disabled={currentPage >= totalPages}
-            onClick={() => goToPage(currentPage + 1)}
-          >
-            Next
-          </Button>
-        </nav>
-      )}
+      <Pagination
+        page={currentPage}
+        limit={limit}
+        total={total}
+        {...(syncUrl
+          ? { hrefFor: (p: number) => `/flights?${toQueryString({ ...params, page: p })}` }
+          : { onPageChange: (p: number) => setPageState({ key: paramsKey, page: p }) })}
+      />
     </div>
   );
 }

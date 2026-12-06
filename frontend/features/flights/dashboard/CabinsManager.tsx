@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import { flightsApi } from "../api";
 import { formatMoney } from "../format";
 import { CABIN_CLASSES, type CabinClass, type FlightCabin, type FlightDetails } from "../types";
@@ -113,7 +114,8 @@ function CabinRow({ flightId, cabin, editable }: { flightId: string; cabin: Flig
           </Button>
         )}
       </div>
-      {editing && (
+      {/* a cancelled/departed flight never shows the edit form, even if it was open before */}
+      {editable && editing && (
         <form onSubmit={save} noValidate className="flex flex-col gap-3">
           <Inputs v={v} e={e} set={(p) => setV((old) => ({ ...old, ...p }))} />
           <p className="text-xs text-muted-foreground">A new price applies to new bookings only; existing bookings keep their price.</p>
@@ -167,9 +169,7 @@ export function CabinsManager({ flight, editable }: { flight: FlightDetails; edi
   return (
     <div className="flex flex-col gap-4">
       {flight.cabins.length === 0 ? (
-        <p className="rounded-md border border-dashed border-border p-4 text-center text-sm text-muted-foreground">
-          No cabins yet. Add at least one: flights without cabins do not appear in search.
-        </p>
+        <EmptyState title="No cabins yet" description="Add at least one: flights without cabins do not appear in search." />
       ) : (
         <ul className="divide-y divide-border rounded-lg border border-border">
           {flight.cabins.map((c) => (

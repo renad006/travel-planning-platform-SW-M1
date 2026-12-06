@@ -2,9 +2,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ApiError } from "@/lib/api";
 import { serverGet } from "@/lib/api.server";
+import { EmptyState } from "@/components/ui/empty-state";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { flightsApi } from "@/features/flights/api";
-import { PageLinks } from "@/features/flights/dashboard/PageLinks";
 import { FormMessage } from "@/features/flights/dashboard/ui";
+import { LinkPagination } from "@/features/flights/dashboard/LinkPagination";
 import type { FlightBookingsResponse } from "@/features/flights/types";
 
 export const dynamic = "force-dynamic";
@@ -65,10 +67,7 @@ export default async function FlightBookingsPage({ params, searchParams }: PageP
       </section>
 
       {res.bookings.data.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-border p-8 text-center">
-          <p className="font-medium">No bookings yet.</p>
-          <p className="text-sm text-muted-foreground">Confirmed and cancelled bookings of this flight will appear here.</p>
-        </div>
+        <EmptyState title="No bookings yet" description="Confirmed and cancelled bookings of this flight will appear here." />
       ) : (
         <div className="overflow-x-auto rounded-lg border border-border bg-card">
           <table className="w-full min-w-[640px] text-left text-sm">
@@ -88,7 +87,9 @@ export default async function FlightBookingsPage({ params, searchParams }: PageP
                   <td className="p-3">{b.passengerNames.join(", ")}</td>
                   <td className="p-3">{b.cabinClass}</td>
                   <td className="p-3">{b.seats}</td>
-                  <td className="p-3">{b.status}</td>
+                  <td className="p-3">
+                    <StatusBadge status={b.status} />
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -96,10 +97,11 @@ export default async function FlightBookingsPage({ params, searchParams }: PageP
         </div>
       )}
 
-      <PageLinks
+      <LinkPagination
         page={res.bookings.page}
-        totalPages={res.bookings.totalPages}
-        hrefFor={(p) => `/dashboard/airline/flights/${id}/bookings?page=${p}`}
+        limit={res.bookings.limit}
+        total={res.bookings.total}
+        basePath={`/dashboard/airline/flights/${id}/bookings`}
       />
     </div>
   );

@@ -1,15 +1,8 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
+import { ErrorState } from "@/components/ui/error-state";
 
-// GEN-16. TODO: replace with Member 1's <ErrorState/> once merged.
+// GEN-16 (Member 1's shared ErrorState)
 export default function AirlineDashboardError({ reset }: { error: Error; reset: () => void }) {
-  return (
-    <div className="flex flex-col items-start gap-3">
-      <p className="font-medium text-foreground">Something went wrong while loading this page.</p>
-      <Button type="button" onClick={reset}>
-        Try again
-      </Button>
-    </div>
-  );
+  return <ErrorState message="Something went wrong while loading this page." onRetry={reset} />;
 }

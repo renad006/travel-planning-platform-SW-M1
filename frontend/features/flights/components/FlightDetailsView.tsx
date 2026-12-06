@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { EmptyState } from "@/components/ui/empty-state";
 import { describeTiers, formatDuration, formatLocalDateTime, formatMoney } from "../format";
 import type { FlightDetails } from "../types";
 import { AirlineLogo } from "./AirlineLogo";
@@ -85,9 +86,7 @@ export function FlightDetailsView({ flight, passengers }: { flight: FlightDetail
           Prices are per adult or child. Infants (under 2) pay 10% and do not take a seat. Totals for {passengerText}.
         </p>
         {flight.cabins.length === 0 ? (
-          <p className="rounded-md border border-dashed border-border p-4 text-center text-muted-foreground">
-            No cabins are available on this flight yet.
-          </p>
+          <EmptyState title="No cabins yet" description="No cabins are available on this flight yet." />
         ) : (
           <div className="overflow-x-auto rounded-lg border border-border">
             <table className="w-full min-w-[560px] text-left text-sm">
