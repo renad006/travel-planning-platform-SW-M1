@@ -5,30 +5,55 @@ import { ItineraryCard } from "@/features/itineraries/components/ItineraryCard";
 import { PublicItinerary, PaginatedResponse } from "@/features/itineraries/api";
 import { Search } from "lucide-react";
 
+type SearchParams = {
+  keyword?: string;
+  minDays?: string;
+  maxDays?: string;
+  page?: string;
+};
+
+const LIMIT = 10;
+const FILTER_KEYS = ["keyword", "minDays", "maxDays"] as const;
+
+// Empty form fields arrive as "" and must not be sent to the backend.
+const clean = (value?: string) => value?.trim() || undefined;
+
+function pageHref(sp: SearchParams, page: number) {
+  const qs = new URLSearchParams();
+  for (const key of FILTER_KEYS) {
+    const value = clean(sp[key]);
+    if (value) qs.set(key, value);
+  }
+  qs.set("page", String(page));
+  return `/explore?${qs.toString()}`;
+}
+
 export default async function PublicItinerariesPage(props: {
-  searchParams: Promise<{ keyword?: string; minDays?: string; maxDays?: string; page?: string }>;
+  searchParams: Promise<SearchParams>;
 }) {
   const searchParams = await props.searchParams;
   const page = Number(searchParams.page) || 1;
 
-  let data: PaginatedResponse<PublicItinerary> = { items: [], page: 1, limit: 10, total: 0 };
+  let data: PaginatedResponse<PublicItinerary> = { items: [], page: 1, limit: LIMIT, total: 0 };
   try {
     const res = await serverGet<PaginatedResponse<PublicItinerary>>("/api/shared-itineraries", {
       params: {
-        keyword: searchParams.keyword,
-        minDays: searchParams.minDays,
-        maxDays: searchParams.maxDays,
+        q: clean(searchParams.keyword), // ITN-21: the backend field is "q" and matches title, country or city
+        minDays: clean(searchParams.minDays),
+        maxDays: clean(searchParams.maxDays),
         page,
-        limit: 10,
+        limit: LIMIT,
       },
       auth: false, // Public page!
     });
-    data = Array.isArray(res) ? { items: res, page: 1, limit: 10, total: res.length } : res;
+    data = Array.isArray(res) ? { items: res, page: 1, limit: LIMIT, total: res.length } : res;
   } catch (error) {
     console.error("Failed to fetch public itineraries:", error);
   }
 
-  const inputClass = "w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring";
+  const totalPages = Math.max(1, Math.ceil(data.total / LIMIT));
+  const inputClass =
+    "w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring";
 
   return (
     <div className="container mx-auto py-10 px-4 max-w-5xl">
@@ -37,19 +62,23 @@ export default async function PublicItinerariesPage(props: {
         <p className="text-muted-foreground mt-2">Get inspired by trips planned by other travelers.</p>
       </div>
 
-      {/* Search Form */}
-      <form method="GET" className="bg-card p-6 rounded-xl border border-border shadow-sm mb-8 flex flex-col sm:flex-row gap-4 items-end">
-        <div className="flex-1">
-          <label className="text-xs font-semibold mb-1 block">Keyword</label>
-          <input name="keyword" defaultValue={searchParams.keyword} placeholder="Title, country, or city..." className={inputClass} />
+      {/* Search Form (ITN-21: keyword matches title, country or city; duration min/max) */}
+      <form
+        method="GET"
+        action="/explore"
+        className="bg-card p-6 rounded-xl border border-border shadow-sm mb-8 flex flex-col sm:flex-row gap-4 items-end"
+      >
+        <div className="flex-1 w-full">
+          <label htmlFor="keyword" className="text-xs font-semibold mb-1 block">Keyword</label>
+          <input id="keyword" name="keyword" defaultValue={searchParams.keyword} placeholder="Title, country, or city..." className={inputClass} />
         </div>
-        <div className="w-24">
-          <label className="text-xs font-semibold mb-1 block">Min Days</label>
-          <input type="number" name="minDays" defaultValue={searchParams.minDays} min="1" className={inputClass} />
+        <div className="w-full sm:w-24">
+          <label htmlFor="minDays" className="text-xs font-semibold mb-1 block">Min Days</label>
+          <input id="minDays" type="number" name="minDays" defaultValue={searchParams.minDays} min="1" className={inputClass} />
         </div>
-        <div className="w-24">
-          <label className="text-xs font-semibold mb-1 block">Max Days</label>
-          <input type="number" name="maxDays" defaultValue={searchParams.maxDays} min="1" className={inputClass} />
+        <div className="w-full sm:w-24">
+          <label htmlFor="maxDays" className="text-xs font-semibold mb-1 block">Max Days</label>
+          <input id="maxDays" type="number" name="maxDays" defaultValue={searchParams.maxDays} min="1" className={inputClass} />
         </div>
         <button type="submit" className="rounded-full bg-brand-maroon px-6 py-2 text-sm font-semibold text-white flex items-center gap-2">
           <Search className="h-4 w-4" /> Search
@@ -65,19 +94,27 @@ export default async function PublicItinerariesPage(props: {
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {data.items.map((itinerary) => (
             <div key={itinerary.id} className="relative group">
-               <ItineraryCard itinerary={itinerary} />
-               <Link href={`/explore/${itinerary.id}`} className="absolute inset-0 z-10" />
+              <ItineraryCard itinerary={itinerary} variant="public" />
+              <Link href={`/explore/${itinerary.id}`} aria-label={`Open ${itinerary.title}`} className="absolute inset-0 z-10" />
             </div>
           ))}
         </div>
       )}
 
-      {data.total > 10 && (
-        <div className="mt-8 flex justify-center">
-          <Link href={`/explore?page=${data.page + 1}`} className="text-brand-maroon font-semibold hover:underline">
-            Next Page &rarr;
-          </Link>
-        </div>
+      {totalPages > 1 && (
+        <nav aria-label="Pagination" className="mt-8 flex items-center justify-center gap-6 text-sm">
+          {page > 1 && (
+            <Link href={pageHref(searchParams, page - 1)} className="text-brand-maroon font-semibold hover:underline">
+              &larr; Previous
+            </Link>
+          )}
+          <span className="text-muted-foreground">Page {page} of {totalPages}</span>
+          {page < totalPages && (
+            <Link href={pageHref(searchParams, page + 1)} className="text-brand-maroon font-semibold hover:underline">
+              Next &rarr;
+            </Link>
+          )}
+        </nav>
       )}
     </div>
   );

@@ -1180,6 +1180,21 @@ authorOf() fell back to "Guest". I applied its one-line fix, .populate('userId',
 in backend/src/reviews/reviews.service.ts. Tested locally: the public hotel page and the dashboard Reviews 
 tab now show the real name, and the frontend needed no change.
 ========================================================================================================
+========================================================================================================
+Date: 2026-12-07
+Student: Malak Haytham
+Tool: Claude
+Related Requirement: ITN-21 (public itinerary search and public cards)
+Prompt: The public itinerary search at /explore always returned "No itineraries found" (backend 400
+"property keyword should not exist"), and the public cards showed "Edit →" to guests. I pasted the
+backend search DTO, the explore page and ItineraryCard and asked for the fix.
+How the output was used: Claude found that the page sent "keyword" while the backend DTO field is "q"
+(which already matches title, country and city). I changed the explore page to send "q", skip empty
+fields, and keep the filters in the Previous/Next links. I added a "variant" prop to ItineraryCard so
+public cards show "View →" instead of Edit and the visibility pill, and fixed "1 days" and long-title
+overflow. Tested as a guest and as the owner, and ran tsc and eslint with no errors.
+=========================================================================================================
+
 Date: 2026-11-06
 Student: Malak Elsadek
 Tool: Claude
