@@ -9,6 +9,10 @@ export const getHotelReviews = (hotelId: string, page = 1, limit = 10) =>
 export const createReview = (bookingId: string, body: { rating: number; text?: string }) =>
   api.post<Review>(`/api/hotel-bookings/${encodeURIComponent(bookingId)}/review`, body);
 
+/** My review of this reservation, or null if I have not written one. */
+export const getMyReview = (bookingId: string) =>
+  api.get<Review>(`/api/hotel-bookings/${encodeURIComponent(bookingId)}/review`).catch(() => null);
+
 export const updateReview = (id: string, body: ReviewInput) =>
   api.patch<Review>(`/api/reviews/${encodeURIComponent(id)}`, body);
 

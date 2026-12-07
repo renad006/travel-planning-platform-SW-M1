@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ApiError } from "@/lib/api";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useToast } from "@/components/ui/toast";
-import { createReview, deleteReview, updateReview } from "../api.client";
+import { createReview, deleteReview, getMyReview, updateReview } from "../api.client";
 import type { Review } from "../types";
 import { ReviewForm } from "./ReviewForm";
 import { StarDisplay } from "./Stars";
@@ -15,9 +15,15 @@ const card = "rounded-2xl border border-brand-tan bg-white p-6 shadow-sm";
 export function WriteReview({ bookingId }: { bookingId: string }) {
   const toast = useToast();
   const [review, setReview] = useState<Review | null>(null);
+  const [loaded, setLoaded] = useState(false);
   const [editing, setEditing] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
+
+  // after a reload, show the review that already exists instead of an empty form
+  useEffect(() => {
+    getMyReview(bookingId).then(setReview).finally(() => setLoaded(true));
+  }, [bookingId]);
 
   async function remove() {
     if (!review) return;
@@ -33,6 +39,8 @@ export function WriteReview({ bookingId }: { bookingId: string }) {
       setDeleting(false);
     }
   }
+
+  if (!loaded) return null;
 
   if (!review) {
     return (

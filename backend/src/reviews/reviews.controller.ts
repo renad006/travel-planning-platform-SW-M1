@@ -57,6 +57,19 @@ export class ReviewsController {
 
   @ApiCookieAuth('access_token')
   @ApiUnauthorizedResponse({ description: 'Not logged in' })
+  @Get('hotel-bookings/:id/review')
+  @ApiOperation({ summary: 'HTL-23: my review of a reservation, if I wrote one' })
+  @ApiOkResponse({ description: 'The review' })
+  @ApiNotFoundResponse({ description: 'No review by me for this reservation' })
+  findMyReview(
+    @CurrentUser() user: UserDocument,
+    @Param('id', ParseObjectIdPipe) bookingId: string,
+  ) {
+    return this.reviewsService.findForBooking(user.id, bookingId);
+  }
+
+  @ApiCookieAuth('access_token')
+  @ApiUnauthorizedResponse({ description: 'Not logged in' })
   @Patch('reviews/:id')
   @ApiOperation({ summary: 'HTL-23: edit your own review' })
   @ApiOkResponse({ description: 'Review updated' })
