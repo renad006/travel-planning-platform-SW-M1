@@ -23,6 +23,8 @@ export interface NotifyInput {
   type: string; // e.g. 'ACCOUNT_SUSPENDED'
   title: string;
   message: string;
+  /** Text for the email copy only, when it must say more than the stored notification (never stored). */
+  emailText?: string;
   related?: { type: string; id: string };
 }
 
@@ -127,7 +129,7 @@ export class NotificationsService {
           this.mailService.send({
             to: user.email,
             subject: input.title,
-            text: input.message,
+            text: input.emailText ?? input.message,
           }),
         ),
       );
