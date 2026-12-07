@@ -82,6 +82,13 @@ const toRef = (p: Populated) => {
   return { id: String(p) };
 };
 
+/** "to" is inclusive: a plain date such as 2026-12-06 means the end of that day. */
+function endOfDay(to: string): Date {
+  const date = new Date(to);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(to)) date.setUTCHours(23, 59, 59, 999);
+  return date;
+}
+
 @Injectable()
 export class AdminManagementService {
   constructor(
@@ -272,7 +279,7 @@ export class AdminManagementService {
     if (query.from || query.to) {
       filter.createdAt = {
         ...(query.from ? { $gte: new Date(query.from) } : {}),
-        ...(query.to ? { $lte: new Date(query.to) } : {}),
+        ...(query.to ? { $lte: endOfDay(query.to) } : {}),
       };
     }
     const wantFlights = !query.type || query.type === BookingType.FLIGHT;
@@ -349,7 +356,7 @@ export class AdminManagementService {
     if (query.from || query.to) {
       dateFilter.createdAt = {
         ...(query.from ? { $gte: new Date(query.from) } : {}),
-        ...(query.to ? { $lte: new Date(query.to) } : {}),
+        ...(query.to ? { $lte: endOfDay(query.to) } : {}),
       };
     }
 
