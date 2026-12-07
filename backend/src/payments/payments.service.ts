@@ -125,7 +125,20 @@ export class PaymentsService {
   }
 
     // PAY-01: create a PaymentIntent for a Pending Payment booking
+  // Payments being created right now, so two simultaneous requests for one booking share one payment.
+  // shortcut: in memory, so it covers one backend process; use a unique index on open payments if the backend is ever scaled out.
+  private readonly creating = new Map<string, Promise<{ paymentId: string; clientSecret: string | null }>>();
+
   async createPayment(userId: string, dto: CreatePaymentDto) {
+    const key = `${userId}-${dto.bookingType}-${dto.bookingId}`;
+    const running = this.creating.get(key);
+    if (running) return running;
+    const created = this.createPaymentOnce(userId, dto).finally(() => this.creating.delete(key));
+    this.creating.set(key, created);
+    return created;
+  }
+
+  private async createPaymentOnce(userId: string, dto: CreatePaymentDto) {
     const stripe = this.requireStripe();
     const bookingService = this.bookingServiceFor(dto.bookingType);
     const booking = await bookingService.findPayable(dto.bookingId);
