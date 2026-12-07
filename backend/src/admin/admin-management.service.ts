@@ -385,7 +385,7 @@ export class AdminManagementService {
         },
       ]),
       this.refundModel.aggregate([
-        { $match: { status: RefundStatus.REFUNDED, ...dateFilter } },
+        { $match: { status: RefundStatus.REFUNDED } },
         {
           $lookup: {
             from: 'payments',
@@ -395,6 +395,10 @@ export class AdminManagementService {
           },
         },
         { $unwind: '$payment' },
+        // the range is on the payment date, so a refund counts with its own payment
+        ...(dateFilter.createdAt
+          ? [{ $match: { 'payment.createdAt': dateFilter.createdAt } }]
+          : []),
         {
           $group: {
             _id: {
