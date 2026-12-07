@@ -39,9 +39,18 @@ export function CancelReservation({ id }: { id: string }) {
 
   const confirm = () =>
     run(async () => {
+      const refundDue = (preview?.amount ?? 0) > 0;
       await api.post(`/api/hotel-bookings/${id}/cancel`);
       setPreview(null);
       router.refresh();
+      // the refund is linked to the reservation a moment later: reload again once it is there
+      for (let tries = 0; refundDue && tries < 8; tries++) {
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+        if ((await api.get<{ refundId?: string }>(`/api/hotel-bookings/${id}`)).refundId) {
+          router.refresh();
+          break;
+        }
+      }
     });
 
   return (
