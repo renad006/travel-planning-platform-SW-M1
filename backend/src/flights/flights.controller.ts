@@ -211,9 +211,10 @@ export class FlightsController {
   @Roles(Role.ADMIN, Role.AIRLINE_MODERATOR)
   @ApiOperation({ summary: 'FLT-03: create a flight (moderator: own airline; admin: must send airlineId). Times are LOCAL to each airport, stored as UTC' })
   @ApiErrors(
-    [400, 'FLT-03: same airport, arrival not after departure (UTC), unknown airport, or duplicate flight number on that date'],
+    [400, 'FLT-03: same airport, arrival not after departure (UTC), or unknown airport'],
     UNAUTHORIZED,
     FORBIDDEN_AIRLINE,
+    [409, 'FLT-03: this airline already has a flight with this number on that departure date'],
   )
   createFlight(@Body() dto: CreateFlightDto, @CurrentUser() user: AuthUser) {
     return this.flightsService.createFlight(dto, user);
@@ -269,10 +270,11 @@ export class FlightsController {
   @Roles(Role.AIRLINE_MODERATOR)
   @ApiOperation({ summary: 'FLT-04: add a cabin category (seats, price, free bags, max kg per bag)' })
   @ApiErrors(
-    [400, 'FLT-04: cabin already added, seats not a whole number > 0, or price <= 0'],
+    [400, 'FLT-04: seats not a whole number > 0, or price <= 0'],
     UNAUTHORIZED,
     FORBIDDEN_AIRLINE,
     [404, 'Flight not found'],
+    [409, 'FLT-04: this flight already has a cabin of that class'],
   )
   addCabin(@Param('id') flightId: string, @Body() dto: CreateCabinDto, @CurrentUser() user: AuthUser) {
     return this.flightsService.addCabin(flightId, dto, user);
