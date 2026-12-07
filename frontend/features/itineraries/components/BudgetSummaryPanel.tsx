@@ -1,80 +1,141 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { BudgetSummary, getBudgetSummary } from "../api";
+import { BudgetSummary, ItineraryDay, getBudgetSummary, errorText, formatMoney } from "../api";
 import { Loader2 } from "lucide-react";
 
-export function BudgetSummaryPanel({ itineraryId }: { itineraryId: string }) {
+const CURRENCIES = ["USD", "EUR", "EGP"];
+
+function categoryLabel(key: string) {
+  return key.replace(/-/g, " ");
+}
+
+function dayTotals(day: ItineraryDay): Record<string, number> {
+  const sums: Record<string, number> = {};
+  for (const b of day.budgetEntries ?? []) sums[b.currency] = (sums[b.currency] ?? 0) + b.amount;
+  for (const t of day.transportCosts ?? []) sums[t.currency] = (sums[t.currency] ?? 0) + t.amount;
+  return sums;
+}
+
+export function BudgetSummaryPanel({
+  itineraryId,
+  days,
+  refreshToken,
+}: {
+  itineraryId: string;
+  days: ItineraryDay[];
+  refreshToken: number;
+}) {
+  const [currency, setCurrency] = useState("USD");
   const [summary, setSummary] = useState<BudgetSummary | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
-    getBudgetSummary(itineraryId)
-      .then((res) => { if (active) setSummary(res); })
-      .catch((err: unknown) => { if (active) setError(err instanceof Error ? err.message : "Failed to load summary"); })
+    getBudgetSummary(itineraryId, currency)
+      .then((res) => { if (active) { setSummary(res); setError(null); } })
+      .catch((err: unknown) => { if (active) setError(errorText(err, "Failed to load summary")); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [itineraryId]);
+  }, [itineraryId, currency, refreshToken]);
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center p-6 border rounded-xl bg-card">
-        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-        <span className="ml-2 text-sm text-muted-foreground">Calculating budget...</span>
-      </div>
-    );
-  }
+  const changeCurrency = (c: string) => {
+    setLoading(true);
+    setCurrency(c);
+  };
 
-  if (error) {
-    return <div className="p-4 rounded-xl border border-destructive bg-destructive/10 text-destructive text-sm font-medium">{error}</div>;
-  }
-
-  if (!summary || !summary.total) return null;
-
-  // Safely extract the total without using "any"
-  let currencyCode = "USD";
-  let totalAmount = 0;
-
-  const rawTotal = summary.total as Record<string, unknown>;
-  
-  if (typeof rawTotal.amount === "number" && typeof rawTotal.currency === "string") {
-    // Handle Member 3's format: { amount: 100, currency: "USD" }
-    totalAmount = rawTotal.amount;
-    currencyCode = rawTotal.currency;
-  } else {
-    // Handle standard format: { "USD": 100 }
-    const keys = Object.keys(rawTotal);
-    if (keys.length > 0) {
-      currencyCode = keys[0];
-      totalAmount = Number(rawTotal[keys[0]]) || 0;
+  const categories = summary?.byCategory ? Object.entries(summary.byCategory) : [];
+  const catValue = (v: unknown): number => {
+    if (typeof v === "number") return v;
+    if (v && typeof v === "object") {
+      const r = v as Record<string, number>;
+      return r[currency] ?? Object.values(r)[0] ?? 0;
     }
-  }
+    return 0;
+  };
+  const maxCat = Math.max(1, ...categories.map(([, v]) => catValue(v)));
+  const dayRows = days
+    .map((d) => ({ day: d, sums: dayTotals(d) }))
+    .filter((r) => Object.keys(r.sums).length > 0);
 
   return (
-    <div className="rounded-xl border border-border bg-card p-6 shadow-sm">
-      <h3 className="font-bold text-lg mb-4">Trip Budget Summary</h3>
-      
-      {totalAmount === 0 ? (
-        <p className="text-sm text-muted-foreground">No budget entries added yet.</p>
-      ) : (
-        <div className="space-y-4">
-          <div className="bg-brand-tan/10 px-4 py-3 rounded-lg border border-brand-tan/30 inline-block min-w-[200px]">
-            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-              Total Estimated Cost
-            </p>
-            <p className="text-3xl font-bold text-brand-maroon mt-1">
-              {totalAmount.toFixed(2)} <span className="text-lg">{currencyCode}</span>
+    <div className="rounded-2xl border border-border bg-card p-6 shadow-sm">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <h3 className="font-bold text-lg">Trip Budget Summary</h3>
+        <label className="flex items-center gap-2 text-sm font-semibold">
+          Currency
+          <select
+            value={currency}
+            onChange={(e) => changeCurrency(e.target.value)}
+            className="rounded-md border border-input bg-background px-2 py-1 text-sm"
+          >
+            {CURRENCIES.map((c) => <option key={c} value={c}>{c}</option>)}
+          </select>
+        </label>
+      </div>
+
+      {loading && !summary ? (
+        <div className="flex items-center">
+          <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+          <span className="ml-2 text-sm text-muted-foreground">Calculating budget...</span>
+        </div>
+      ) : error ? (
+        <p className="text-sm font-medium text-destructive">{error}</p>
+      ) : summary ? (
+        <div className="space-y-5">
+          <div className="inline-block min-w-[200px] rounded-lg border border-brand-tan/30 bg-brand-tan/10 px-4 py-3">
+            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Total Estimated Cost</p>
+            <p className="mt-1 text-3xl font-bold text-brand-maroon">
+              {loading ? "..." : formatMoney(summary.total)}
             </p>
           </div>
-          {summary.stale && (
+
+          {categories.length > 0 && (
+            <div>
+              <h4 className="mb-2 text-sm font-semibold">By category</h4>
+              <ul className="space-y-1">
+                {categories.map(([key, value]) => (
+                  <li key={key} className="rounded bg-muted/20 px-2 py-1.5 text-sm">
+                    <div className="flex justify-between">
+                      <span className="capitalize">{categoryLabel(key)}</span>
+                      <span>{typeof value === "number" ? `${(value as number).toFixed(2)} ${currency}` : formatMoney(value)}</span>
+                    </div>
+                    <div className="mt-1 h-1.5 w-full rounded-full bg-muted">
+                      <div className="h-1.5 rounded-full bg-brand-maroon transition-all" style={{ width: `${(catValue(value) / maxCat) * 100}%` }} />
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {dayRows.length > 0 && (
+            <div>
+              <h4 className="mb-2 text-sm font-semibold">By day (as entered, not converted)</h4>
+              <ul className="space-y-1">
+                {dayRows.map(({ day, sums }) => (
+                  <li key={day._id} className="flex justify-between rounded bg-muted/20 px-2 py-1 text-sm">
+                    <span>Day {day.dayNumber} - {day.city}</span>
+                    <span>{formatMoney(sums)}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {summary.rateDate && (
+            <p className="text-xs text-muted-foreground">
+              Exchange rates from {new Date(summary.rateDate).toLocaleDateString("en-GB")}.
+            </p>
+          )}
+          {(summary.stale || summary.warning) && (
             <p className="text-xs text-destructive">
-              Warning: Exchange rates are stale. Using last available rates from {new Date(summary.rateDate).toLocaleDateString()}.
+              {summary.warning ?? "Warning: exchange rates are stale. Using the last available rates."}
             </p>
           )}
         </div>
-      )}
+      ) : null}
     </div>
   );
 }

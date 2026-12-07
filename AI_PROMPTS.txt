@@ -1194,6 +1194,22 @@ fields, and keep the filters in the Previous/Next links. I added a "variant" pro
 public cards show "View →" instead of Edit and the visibility pill, and fixed "1 days" and long-title
 overflow. Tested as a guest and as the owner, and ran tsc and eslint with no errors.
 =========================================================================================================
+====================================================================================================
+Date: 2026-12-07
+Student: Malak Haytham
+Tool: Claude
+Related Requirement: ITN-01, ITN-05, ITN-08, ITN-09, ITN-10, ITN-12, ITN-14, ITN-16, ITN-18, ACC-10
+Prompt: After testing the itineraries module I found bugs in the editor: no way to edit the
+itinerary, a day's city/notes, activities, budget entries or transport costs; only one image per
+activity; no group day count or subtotal; no budget breakdown or currency selector; no drag and
+drop reorder; alerts instead of inline errors; and guests could open /itineraries. I asked Claude
+for complete fixed files, then for a better layout and moving monument doodles.
+How the output was used: Replaced the editor files with the generated versions (edit forms, up to
+5 images per activity, group subtotal, budget summary by category/day with currency selector, drag
+reorder, inline errors), added /itineraries to the guest guard in proxy.ts and an Explore link in
+the navbar, and added the MonumentDoodles component. Tested every flow in the browser, then ran tsc
+and eslint.
+=====================================================================================================
 
 Date: 2026-11-06
 Student: Malak Elsadek

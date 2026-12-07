@@ -1,4 +1,4 @@
-import { api } from "@/lib/api";
+import { api, ApiError } from "@/lib/api";
 
 export type Itinerary = {
   id: string;
@@ -184,7 +184,7 @@ export async function searchItineraryHotels(itineraryId: string, dayId: string, 
 }
 
 // --- Public Itinerary Functions ---
-export async function getPublicItineraries(params: { keyword?: string; minDays?: number; maxDays?: number; page?: number }) {
+export async function getPublicItineraries(params: { q?: string; minDays?: number; maxDays?: number; page?: number }) {
   return api.get<PaginatedResponse<PublicItinerary>>("/api/shared-itineraries", { params });
 }
 
@@ -194,4 +194,43 @@ export async function getPublicItinerary(id: string) {
 
 export async function cloneItinerary(id: string) {
   return api.post<Itinerary>(`/api/shared-itineraries/${id}/clone`);
+}
+
+
+// --- Helpers ---
+export function errorText(err: unknown, fallback: string): string {
+  return err instanceof ApiError ? err.messages.join(", ") : fallback;
+}
+
+export function formatMoney(total: unknown): string {
+  if (!total || typeof total !== "object") return "0.00";
+  const t = total as Record<string, unknown>;
+  if (typeof t.amount === "number" && typeof t.currency === "string") {
+    return `${t.amount.toFixed(2)} ${t.currency}`;
+  }
+  const parts = Object.entries(t)
+    .filter(([, v]) => typeof v === "number")
+    .map(([c, v]) => `${(v as number).toFixed(2)} ${c}`);
+  return parts.length ? parts.join(" + ") : "0.00";
+}
+
+// --- Update Functions (ITN-01, ITN-05, ITN-10, ITN-16) ---
+export async function updateItinerary(id: string, data: { title?: string; countries?: string[]; startDate?: string }) {
+  return api.patch<unknown>(`/api/itineraries/${id}`, data);
+}
+
+export async function updateDay(itineraryId: string, dayId: string, data: { city?: string; notes?: string }) {
+  return api.patch<unknown>(`/api/itineraries/${itineraryId}/days/${dayId}`, data);
+}
+
+export async function updateActivity(itineraryId: string, dayId: string, activityId: string, data: Partial<Activity>) {
+  return api.patch<unknown>(`/api/itineraries/${itineraryId}/days/${dayId}/activities/${activityId}`, data);
+}
+
+export async function updateBudgetEntry(itineraryId: string, dayId: string, entryId: string, data: { category?: BudgetCategory; amount?: number; currency?: string }) {
+  return api.patch<unknown>(`/api/itineraries/${itineraryId}/days/${dayId}/budget-entries/${entryId}`, data);
+}
+
+export async function updateTransportCost(itineraryId: string, dayId: string, costId: string, data: Partial<Omit<TransportCost, "_id">>) {
+  return api.patch<unknown>(`/api/itineraries/${itineraryId}/days/${dayId}/transport-costs/${costId}`, data);
 }

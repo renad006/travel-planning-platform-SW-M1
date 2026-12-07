@@ -4,6 +4,7 @@ import type { Role } from "@/lib/types";
 
 // Coarse UX gate only. The backend enforces real authorization.
 const AUTH_PREFIXES = [
+  "/itineraries",
   "/my",
   "/bookings",
   "/checkout",
