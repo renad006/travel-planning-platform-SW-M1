@@ -46,6 +46,9 @@ export function AirportPicker({
   /** Last search result, tagged with the query it belongs to (so stale results are never shown). */
   const [result, setResult] = useState<{ q: string; data: Airport[]; error: string | null } | null>(null);
 
+    // NEW: State to hold the default list of airports when the dropdown is clicked empty
+  const [defaultAirports, setDefaultAirports] = useState<Airport[]>([]);
+
   // Prefilled code (e.g. from the URL): show "CAI - Cairo International Airport".
   // setText runs only after the request finishes (never directly in the effect).
   useEffect(() => {
@@ -62,6 +65,19 @@ export function AirportPicker({
       active = false;
     };
   }, [value, typing]);
+
+   // NEW: Fetch the default list when the user clicks the input and it's empty
+  useEffect(() => {
+    if (open && !text && defaultAirports.length === 0) {
+      flightsApi.searchAirports("").then((res) => {
+        setDefaultAirports(res.data);
+      }).catch(() => {
+        // If searching with an empty string fails, try a generic search to get the seeded 8
+        flightsApi.searchAirports("a").then((res) => setDefaultAirports(res.data)).catch(() => undefined);
+      });
+    }
+  }, [open, text, defaultAirports.length]);
+
 
   // Derived during render instead of being stored by an effect (React lint: no setState in effects).
   const query = cleanQuery(text);
@@ -85,9 +101,9 @@ export function AirportPicker({
 
   const current = searching && result?.q === query ? result : null;
   const loading = searching && !current;
-  const options = current?.data ?? [];
+  // NEW: Show search results if typing, otherwise show the default list
+  const options = typing ? (current?.data ?? []) : defaultAirports;
   const loadError = current?.error ?? null;
-
   const noMatch = searching && !!current && !loadError && options.length === 0;
 
   function choose(a: Airport) {
@@ -130,6 +146,8 @@ export function AirportPicker({
           if (!value && options.length === 1) choose(options[0]);
           setTimeout(() => setOpen(false), 150);
         }}
+         // NEW: Add a click handler to open it even if already focused
+        onClick={() => setOpen(true)}
       />
       {open && (loading || loadError || noMatch || options.length > 0) && (
         <ul
