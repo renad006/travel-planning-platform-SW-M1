@@ -22,27 +22,19 @@ export async function resolveReport(
 }
 
 
-export async function getAuditLogs(page: number = 1) {
-  const response = await api.get<{
-    data?: {
-      _id: string;
-      action: string;
-      targetType: string;
-      targetId: string;
-      actorId: string;
-      timestamp: string;
-    }[];
-    items?: {
-      _id: string;
-      action: string;
-      targetType: string;
-      targetId: string;
-      actorId: string;
-      timestamp: string;
-    }[];
-  }>('/api/admin/audit-logs', { params: { page } });
+export type AuditLog = {
+  _id: string;
+  action: string;
+  targetType: string;
+  targetId: string;
+  actorId: string;
+  timestamp: string;
+};
 
-  if (response.items) return response.items;
-  return response.data || [];
+export type AuditLogFilters = { action?: string; targetType?: string; from?: string; to?: string };
+
+export async function getAuditLogs(page: number = 1, filters: AuditLogFilters = {}) {
+  return api.get<{ items: AuditLog[]; total: number; page: number; limit: number }>('/api/admin/audit-logs', {
+    params: { page, ...filters },
+  });
 }
-
