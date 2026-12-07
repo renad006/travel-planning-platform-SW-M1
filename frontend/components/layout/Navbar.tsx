@@ -10,7 +10,8 @@ import NotificationBell from "./NotificationBell";
 const PRIMARY_LINKS = [
   { href: "/flights", label: "Flights" },
   { href: "/hotels", label: "Hotels" },
-  { href: "/itineraries", label: "Itineraries" },
+    { href: "/itineraries", label: "Itineraries" },
+  { href: "/explore", label: "Explore" },
   { href: "/blog", label: "Blog" },
 ];
 
