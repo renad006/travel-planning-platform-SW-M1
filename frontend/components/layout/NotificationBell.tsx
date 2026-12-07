@@ -31,10 +31,12 @@ export default function NotificationBell() {
         params: { unread: "true", limit: 1 },
       });
       
-      setUnread((prev) => {
+            setUnread((prev) => {
         if (prev !== res.total) {
-          // If the count changed, notify the list to refresh
-          window.dispatchEvent(new Event(NOTIFICATIONS_CHANGED));
+          // Wrap in setTimeout to avoid "Cannot update a component while rendering" error
+          setTimeout(() => {
+            window.dispatchEvent(new Event(NOTIFICATIONS_CHANGED));
+          }, 0);
         }
         return res.total;
       });
@@ -42,7 +44,7 @@ export default function NotificationBell() {
       // Ignore errors (e.g., if the user just logged out)
     }
   }, []);
-  
+
   // Initial fetch + Polling loop
   useEffect(() => {
     let isMounted = true;
