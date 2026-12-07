@@ -7,8 +7,15 @@ import type {
   Refund,
 } from "./types";
 
-export const getPayableBooking = (type: BookingType, id: string) =>
-  api.get<PayableBookingView>(`/api/${type}-bookings/${encodeURIComponent(id)}`);
+export const getPayableBooking = async (type: BookingType, id: string) => {
+  const booking = await api.get<PayableBookingView & { pricing?: { totalPrice: number; currency?: string } }>(
+    `/api/${type}-bookings/${encodeURIComponent(id)}`,
+  );
+  // a flight booking keeps its total and currency under `pricing`, a hotel booking at the top
+  return booking.pricing
+    ? { ...booking, totalPrice: booking.pricing.totalPrice, currency: booking.pricing.currency }
+    : booking;
+};
 
 /** PAY-02 */
 export const acceptPolicies = (bookingType: BookingType, bookingId: string) =>
