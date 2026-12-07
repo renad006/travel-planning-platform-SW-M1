@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -18,6 +19,7 @@ import { StarDisplay } from "./Stars";
 
 export function HotelReviews({ hotelId }: { hotelId: string }) {
   const { user } = useAuth();
+  const router = useRouter();
   const toast = useToast();
   const [data, setData] = useState<HotelReviewsResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -55,6 +57,7 @@ export function HotelReviews({ hotelId }: { hotelId: string }) {
 
   function reload() {
     setReloadKey((k) => k + 1);
+    router.refresh(); // the page header shows the hotel's average rating too
   }
 
   async function confirmDelete() {

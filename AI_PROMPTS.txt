@@ -2099,3 +2099,14 @@ How the output was used:
 Added five animated airplanes, curved flight paths, and destination markers to all three pages. Implemented infinite animations and a vertically repeating background, keeping the content layered above it.
 
 ================================================================================
+
+================================================
+Date: 2026-12-06
+Student: Malak Elsadek
+Tool: Claude
+Related Requirement: PAY-01 to PAY-04, HTL-23, HTL-24, ACC-04, ACC-13 to ACC-18, GEN-01, GEN-07, BON-01 (test section T4)
+Prompt:
+Guide me through the final test of checkout, payments, refunds, reviews and the admin dashboard (section T4 of the test plan), one test at a time, and help me write bug reports for failures.
+How the output was used:
+Ran all 28 rows against the real app and Swagger with Stripe test cards and the Stripe listener, found 9 bugs (PAY-04, HTL-23, ACC-13, ACC-17, BON-01, GEN-07, PAY-01, PAY-03, HTL-24), 1 mail setup problem and 1 question, reported them to the owners, and will re-test the fixes.
+================================================
