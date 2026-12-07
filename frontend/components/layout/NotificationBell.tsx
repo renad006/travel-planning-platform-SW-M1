@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { api } from "@/lib/api";
 import type { Paginated } from "@/lib/types";
 import { NOTIFICATIONS_CHANGED } from "@/features/notifications/events";
 import type { AppNotification } from "@/features/notifications/types";
 
+// Poll every 30 seconds
 const REFRESH_MS = 30_000;
 
 function BellIcon() {
@@ -22,35 +23,58 @@ function BellIcon() {
 export default function NotificationBell() {
   const pathname = usePathname();
   const [unread, setUnread] = useState(0);
-  const [tick, setTick] = useState(0);
 
-  useEffect(() => {
-    const refresh = () => setTick((t) => t + 1);
-    window.addEventListener(NOTIFICATIONS_CHANGED, refresh);
-    const timer = window.setInterval(refresh, REFRESH_MS);
-    return () => {
-      window.removeEventListener(NOTIFICATIONS_CHANGED, refresh);
-      window.clearInterval(timer);
-    };
-  }, []);
-
-  useEffect(() => {
-    let cancelled = false;
-    api
-      .get<Paginated<AppNotification>>("/api/notifications", {
+   // Function to fetch the unread count
+  const fetchUnreadCount = useCallback(async () => {
+    try {
+      const res = await api.get<Paginated<AppNotification>>("/api/notifications", {
         params: { unread: "true", limit: 1 },
-        skipAuthRedirect: true,
-      })
-      .then((res) => {
-        if (!cancelled) setUnread(res.total);
-      })
-      .catch(() => {
-        // keep the last known count
       });
+      
+      setUnread((prev) => {
+        if (prev !== res.total) {
+          // If the count changed, notify the list to refresh
+          window.dispatchEvent(new Event(NOTIFICATIONS_CHANGED));
+        }
+        return res.total;
+      });
+    } catch {
+      // Ignore errors (e.g., if the user just logged out)
+    }
+  }, []);
+  
+  // Initial fetch + Polling loop
+  useEffect(() => {
+    let isMounted = true;
+    let timeoutId: NodeJS.Timeout;
+
+    async function poll() {
+      if (!isMounted) return;
+      await fetchUnreadCount();
+      
+      if (isMounted) {
+        // Schedule the next poll
+        timeoutId = setTimeout(poll, REFRESH_MS);
+      }
+    }
+
+    poll(); // Start the loop
+
+    // Listen for manual refresh events (e.g., after clicking "Mark as read")
+    const refresh = () => fetchUnreadCount();
+    window.addEventListener(NOTIFICATIONS_CHANGED, refresh);
+
     return () => {
-      cancelled = true;
+      isMounted = false;
+      clearTimeout(timeoutId);
+      window.removeEventListener(NOTIFICATIONS_CHANGED, refresh);
     };
-  }, [pathname, tick]);
+  }, [fetchUnreadCount]);
+
+  // Refetch when navigating to a new page
+  useEffect(() => {
+    fetchUnreadCount();
+  }, [pathname, fetchUnreadCount]);
 
   return (
     <Link

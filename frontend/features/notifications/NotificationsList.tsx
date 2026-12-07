@@ -40,31 +40,46 @@ export default function NotificationsList() {
   const [result, setResult] = useState<Result | null>(null);
 
   const key = `${page}|${unreadOnly}|${tick}`;
-
   useEffect(() => {
     let cancelled = false;
-    api
-      .get<Paginated<AppNotification>>("/api/notifications", {
-        params: { page, limit: LIMIT, ...(unreadOnly ? { unread: "true" } : {}) },
-      })
-      .then((data) => {
+
+    async function fetchNotifications() {
+      try {
+        const data = await api.get<Paginated<AppNotification>>("/api/notifications", {
+          params: { page, limit: LIMIT, ...(unreadOnly ? { unread: "true" } : {}) },
+        });
         if (!cancelled) setResult({ key, data });
-      })
-      .catch((err) => {
+      } catch (err) {
         if (!cancelled) {
           setResult({
             key,
             error:
               err instanceof ApiError && err.statusCode < 500
                 ? err.messages.join(" ")
-                : "We couldn't load your notifications. Please check your connection and try again.",
+                : "We couldn't load your notifications.",
           });
         }
-      });
+      }
+    }
+
+    fetchNotifications();
+
+    // Poll every 30 seconds for the list itself
+    const interval = setInterval(() => {
+      if (!cancelled) fetchNotifications();
+    }, 30000);
+
     return () => {
       cancelled = true;
+      clearInterval(interval);
     };
   }, [key, page, unreadOnly]);
+    // Listen for the global notification refresh event (triggered by the Bell's polling)
+  useEffect(() => {
+    const refresh = () => setTick((t) => t + 1);
+    window.addEventListener(NOTIFICATIONS_CHANGED, refresh);
+    return () => window.removeEventListener(NOTIFICATIONS_CHANGED, refresh);
+  }, []);
 
   const loading = !result || result.key !== key;
   const items = result?.data?.items ?? [];
