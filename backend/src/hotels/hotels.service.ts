@@ -430,6 +430,14 @@ export class HotelsService {
         if (!query.cityId && !query.countryCode) {
             throw new BadRequestException('Provide a cityId or a countryCode');
         }
+        // HTL-12: same rule as the flight search (FLT-15)
+        if (
+            query.minPrice !== undefined &&
+            query.maxPrice !== undefined &&
+            query.minPrice > query.maxPrice
+        ) {
+            throw new BadRequestException('Minimum price cannot be greater than maximum price');
+        }
         const { checkIn, checkOut } = parseStay(query.checkIn, query.checkOut);
 
         const hotels = await this.hotelModel
