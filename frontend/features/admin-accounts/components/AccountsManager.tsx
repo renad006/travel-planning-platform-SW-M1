@@ -156,9 +156,8 @@ export default function AccountsManager() {
     },
   };
 
-  const selectClass =
-    "rounded-lg border border-brand-tan bg-background px-3 py-2 text-foreground";
-
+  const selectClass = "rounded-lg border border-brand-tan bg-background px-3 py-2 text-foreground cursor-pointer transition-all duration-200 hover:border-brand-navy outline-none focus:ring-2 focus:ring-brand-navy";
+  
   return (
     <div>
       <div className="mb-6 flex flex-col gap-3 md:flex-row">
@@ -252,7 +251,7 @@ export default function AccountsManager() {
                           {canSuspend && (
                             <button
                               onClick={() => setPending({ kind: "suspend", account: a })}
-                              className="rounded-lg bg-brand-maroon px-3 py-1 text-xs font-semibold text-background"
+                            className="rounded-lg bg-brand-maroon px-3 py-1 text-xs font-semibold text-background cursor-pointer transition-all duration-200 hover:scale-105 hover:opacity-90 active:scale-95 shadow-sm"
                             >
                               Suspend
                             </button>
@@ -260,7 +259,7 @@ export default function AccountsManager() {
                           {canReactivate && (
                             <button
                               onClick={() => setPending({ kind: "reactivate", account: a })}
-                              className="rounded-lg bg-brand-navy px-3 py-1 text-xs font-semibold text-background"
+                              className="rounded-lg bg-brand-navy px-3 py-1 text-xs font-semibold text-background cursor-pointer transition-all duration-200 hover:scale-105 hover:opacity-90 active:scale-95 shadow-sm"
                             >
                               Reactivate
                             </button>
@@ -268,7 +267,7 @@ export default function AccountsManager() {
                           {!isSelf && (
                             <button
                               onClick={() => setPending({ kind: "reset", account: a })}
-                              className="rounded-lg border border-brand-navy px-3 py-1 text-xs font-semibold text-brand-navy"
+                             className="rounded-lg border border-brand-navy px-3 py-1 text-xs font-semibold text-brand-navy cursor-pointer transition-all duration-200 hover:bg-brand-navy hover:text-background hover:scale-105 active:scale-95 shadow-sm"
                             >
                               Reset password
                             </button>
@@ -332,14 +331,14 @@ export default function AccountsManager() {
               {tempPassword.value && (
                 <button
                   onClick={copyPassword}
-                  className="rounded-lg border border-brand-navy px-4 py-2 text-sm font-semibold text-brand-navy"
+                  className="rounded-lg border border-brand-navy px-4 py-2 text-sm font-semibold text-brand-navy cursor-pointer transition-all duration-200 hover:bg-brand-navy hover:text-background hover:scale-105 active:scale-95"
                 >
                   Copy
                 </button>
               )}
               <button
                 onClick={() => setTempPassword(null)}
-                className="rounded-lg bg-brand-navy px-4 py-2 text-sm font-semibold text-background"
+               className="rounded-lg bg-brand-navy px-4 py-2 text-sm font-semibold text-background cursor-pointer transition-all duration-200 hover:scale-105 hover:opacity-90 active:scale-95 shadow-sm"
               >
                 Close
               </button>
