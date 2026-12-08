@@ -34,9 +34,9 @@ export function AvailabilityEditor({
           label="Save range"
           quiet
           busy={busy}
-          onSubmit={(startDate, endDate) => {
-            void save(() => api.patch(`${path}/${range._id}`, { startDate, endDate }), "Range saved.");
-          }}
+          onSubmit={(startDate, endDate) =>
+            save(() => api.patch(`${path}/${range._id}`, { startDate, endDate }), "Range saved.")
+          }
         />
       ))}
       <div className="border-t pt-4">

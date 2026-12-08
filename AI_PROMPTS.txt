@@ -2148,10 +2148,24 @@ Added the check in hotels.service.ts search and the Swagger response description
 Date: 2026-12-08
 Student: Suha
 Tool: Claude 
-Related Requirement: GEN-14
+Related Requirement: GEN-14, HTL-11
 Prompt: 
 Fix two hotel bugs I found while testing: (1) 'Back to search' on the hotel page resets the search instead of returning to what I searched, and the city/filters are lost when changing dates or rooms; 
 (2) searching with no city and no country shows an unclear error. Work only in features/hotels and the hotels routes, use lib/api only, no localStorage.
 How the output was used:
 A small helper (search-link.ts) that carries the full search in the URL through hotel page -> booking page -> back to search, and a friendly message when no location is chosen. I tested every step in the browser myself.
+================================================
+
+================================================
+Date: 2026-12-08
+Student: Suha
+Tool: Claude 
+Related Requirement: ACC-15, HTL-10, HTL-05
+Prompt: 
+Fix three hotel dashboard bugs I found while testing: 
+(1) when the admin deactivates a hotel, its moderator sees a bare 404 instead of a message; 
+(2) an empty cancellation tier says 'Days must be a whole number' instead of asking to fill it in; 
+(3) after the backend rejects a range edit, the rejected dates stay in the boxes until refresh. Work only in features/hotels, no changes to lib/ or components/ui.
+How the output was used:
+A clear deactivated-hotel message on every dashboard page, separate messages for empty tier fields, and range forms that go back to the saved dates when a save is rejected. I tested each one on the real backend myself.
 ================================================

@@ -7,7 +7,10 @@ import { outlineButton, redButton } from "../styles";
 import { field } from "./fields";
 import { rangeError } from "./room-input";
 
-/** A start and end date with one button. When `onSubmit` resolves to true the fields are cleared. */
+/**
+ * A start and end date with one button. A new range (no start/end given) is cleared when `onSubmit` resolves to true.
+ * A saved range goes back to its saved dates when `onSubmit` resolves to false (the backend rejected the change).
+ */
 export function RangeForm({
   id,
   start = "",
@@ -34,7 +37,11 @@ export function RangeForm({
     event.preventDefault();
     const found = rangeError(dates.start, dates.end);
     setProblem(found);
-    if (!found && (await onSubmit(dates.start, dates.end))) setDates({ start: "", end: "" });
+    if (found) return;
+    const saved = await onSubmit(dates.start, dates.end);
+    const editing = Boolean(start || end);
+    if (saved === true && !editing) setDates({ start: "", end: "" });
+    if (saved === false && editing) setDates({ start, end });
   }
 
   return (
