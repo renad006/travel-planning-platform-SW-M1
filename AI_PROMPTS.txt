@@ -2169,3 +2169,14 @@ Fix three hotel dashboard bugs I found while testing:
 How the output was used:
 A clear deactivated-hotel message on every dashboard page, separate messages for empty tier fields, and range forms that go back to the saved dates when a save is rejected. I tested each one on the real backend myself.
 ================================================
+
+================================================
+Date: 2026-12-08
+Student: Suha
+Tool: Claude 
+Related Requirement: HTL
+Prompt: 
+Swagger shows the error codes of the hotel and hotel-booking endpoints as 'Undocumented'. Document every error each endpoint can really return (400, 401, 403, 404, 409) with a description taken from the code, and add a short comment explaining why hotel bookings store 'daysBeforeDeparture'. Don't change any behaviour.
+How the output was used:
+Swagger response decorators on every hotel and hotel-booking endpoint, a small shared helper for the 401/403 pair, and one comment in the booking service. I checked each endpoint in Swagger myself.
+================================================
