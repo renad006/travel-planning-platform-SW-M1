@@ -2110,3 +2110,25 @@ Guide me through the final test of checkout, payments, refunds, reviews and the 
 How the output was used:
 Ran all 28 rows against the real app and Swagger with Stripe test cards and the Stripe listener, found 9 bugs (PAY-04, HTL-23, ACC-13, ACC-17, BON-01, GEN-07, PAY-01, PAY-03, HTL-24), 1 mail setup problem and 1 question, reported them to the owners, and will re-test the fixes.
 ================================================
+
+================================================
+Date: 2026-12-08
+Student: Suha
+Tool: Claude
+Related Requirement: HTL-01 to HTL-26, GEN-05, GEN-08, ACC-04, ACC-11, ACC-15 (test section T3)
+Prompt:
+Guide me through the final test of Hotels (section T3 of the test plan), one test at a time, with exact app and Swagger steps, and help me write bug reports for failures.
+How the output was used:
+Ran all 32 test rows against the real app and Swagger, found 9 issues and posted them as bug reports; fixes follow in small fix/<REQ-ID> PRs.
+================================================
+
+================================================
+Date: 2026-12-08
+Student: Suha
+Tool: Claude
+Related Requirement: HTL-12
+Prompt:
+Fix the hotel search so the "From" price and the min/max price filter use the cheapest room that can hold the searched guests, not the cheapest free room.
+How the output was used:
+Added cheapestQualifyingPrice in backend/src/hotels/search-price.ts with a unit test, used it in the search, ran the test, and re-tested row 21 in the browser.
+================================================

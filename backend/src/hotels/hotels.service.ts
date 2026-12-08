@@ -27,6 +27,7 @@ import {
     getSkip,
 } from '../common/utils/pagination.helper';
 import { UpdatePoliciesDto } from './dto/update-policies.dto';
+import { cheapestQualifyingPrice } from './search-price';
 
 @Injectable()
 export class HotelsService {
@@ -450,19 +451,14 @@ export class HotelsService {
             freeByHotel.set(key, [...(freeByHotel.get(key) ?? []), room]);
         }
 
-        // enough free rooms, and the largest ones together fit all the guests
+        // HTL-11: enough free rooms that together fit all the guests (price is null otherwise).
+        // HTL-12: the hotel's price is its cheapest QUALIFYING room, one that can hold the guests
+        // together with the other chosen rooms, so the price filter and the "From" price match.
         const matching = hotels
             .map((hotel) => {
                 const free = freeByHotel.get(hotel.id as string) ?? [];
-                const capacity = free
-                    .map((r) => r.maxOccupancy)
-                    .sort((a, b) => b - a)
-                    .slice(0, query.rooms)
-                    .reduce((sum, n) => sum + n, 0);
-                const fits = free.length >= query.rooms && capacity >= query.guests;
-                // HTL-12: the hotel's price is its cheapest free room per night
-                const cheapestPrice = Math.min(...free.map((r) => r.pricePerNight));
-                return { hotel, fits, cheapestPrice };
+                const price = cheapestQualifyingPrice(free, query.guests, query.rooms);
+                return { hotel, fits: price !== null, cheapestPrice: price ?? 0 };
             })
             .filter(
                 ({ hotel, fits, cheapestPrice }) =>
