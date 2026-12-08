@@ -1,6 +1,6 @@
 import { Body, Controller, NotFoundException, Param, Patch, Post, Put, Delete, Get, Query, HttpCode, HttpStatus, UploadedFile, UseInterceptors } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { ApiBody, ApiConsumes, ApiCookieAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiBadRequestResponse, ApiBody, ApiConsumes, ApiCookieAuth, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { hotelPhotoUploadOptions } from './hotel-photo-upload';
 import { Roles } from '../common/decorators/roles.decorator';
 import { Role } from '../common/enums/role.enum';
@@ -132,7 +132,12 @@ export class HotelsController {
 
     @Get('search')
     @Public()
-    @ApiOperation({ summary: 'Search hotels with free rooms (HTL-11)' })
+    @ApiOperation({ summary: 'Search hotels with free rooms (HTL-11, HTL-12)' })
+    @ApiOkResponse({ description: 'Paginated hotels that fit the stay, guests and rooms, with cheapestPrice' })
+    @ApiBadRequestResponse({
+        description:
+            'No cityId or countryCode, check-in in the past, check-out not after check-in, invalid guests or rooms, or minimum price greater than maximum price',
+    })
     search(@Query() query: SearchHotelsQueryDto) {
         return this.hotelsService.search(query);
     }

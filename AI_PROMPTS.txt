@@ -2132,3 +2132,14 @@ Fix the hotel search so the "From" price and the min/max price filter use the ch
 How the output was used:
 Added cheapestQualifyingPrice in backend/src/hotels/search-price.ts with a unit test, used it in the search, ran the test, and re-tested row 21 in the browser.
 ================================================
+
+================================================
+Date: 2026-12-08
+Student: Suha
+Tool: Claude
+Related Requirement: HTL-12
+Prompt:
+Make the hotel search refuse a minimum price greater than the maximum price with a 400, like the flight search, and document the search responses in Swagger.
+How the output was used:
+Added the check in hotels.service.ts search and the Swagger response descriptions in hotels.controller.ts, then tested the message in the app and the 400 in Swagger.
+================================================
