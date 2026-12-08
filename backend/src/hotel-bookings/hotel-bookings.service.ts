@@ -559,6 +559,7 @@ export class HotelBookingsService
               // PAY-02: what the user will accept, frozen at booking time
               policiesSnapshot: {
                 cancellationTiers: hotel.cancellationTiers.map((t) => ({
+                  // Payments (PAY-03) reads the same tier shape for flights and hotels; for a hotel "departure" means check-in
                   daysBeforeDeparture: t.daysBefore,
                   refundPercentage: t.refundPercent,
                 })),
