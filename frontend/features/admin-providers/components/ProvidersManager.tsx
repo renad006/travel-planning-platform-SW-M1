@@ -108,11 +108,11 @@ export default function ProvidersManager() {
     }
   }
 
-  const tabClass = (active: boolean) =>
-    `rounded-lg px-4 py-2 font-semibold ${
+   const tabClass = (active: boolean) =>
+    `rounded-lg px-4 py-2 font-semibold cursor-pointer transition-all duration-200 hover:scale-105 active:scale-95 ${
       active
-        ? "bg-brand-navy text-background"
-        : "border border-brand-navy text-brand-navy"
+        ? "bg-brand-navy text-background shadow-sm"
+        : "border border-brand-navy text-brand-navy hover:bg-brand-navy hover:text-background"
     }`;
 
   const detailHeader = tab === "hotel" ? "City" : "Code";
@@ -185,14 +185,14 @@ export default function ProvidersManager() {
                       {row.isActive ? (
                         <button
                           onClick={() => setPending({ activate: false, type: tab, row })}
-                          className="rounded-lg bg-brand-maroon px-3 py-1 text-xs font-semibold text-background"
+                          className="rounded-lg bg-brand-maroon px-3 py-1 text-xs font-semibold text-background cursor-pointer transition-all duration-200 hover:scale-105 hover:opacity-90 active:scale-95 shadow-sm"
                         >
                           Deactivate
                         </button>
                       ) : (
                         <button
                           onClick={() => setPending({ activate: true, type: tab, row })}
-                          className="rounded-lg bg-brand-navy px-3 py-1 text-xs font-semibold text-background"
+                         className="rounded-lg bg-brand-navy px-3 py-1 text-xs font-semibold text-background cursor-pointer transition-all duration-200 hover:scale-105 hover:opacity-90 active:scale-95 shadow-sm"
                         >
                           Reactivate
                         </button>

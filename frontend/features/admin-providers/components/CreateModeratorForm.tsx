@@ -117,8 +117,7 @@ export default function CreateModeratorForm() {
   }
   if (!options) return <LoadingState />;
 
-  const inputClass =
-    "w-full rounded-lg border border-brand-tan bg-background px-3 py-2 text-foreground";
+  const inputClass = "w-full rounded-lg border border-brand-tan bg-background px-3 py-2 text-foreground cursor-pointer transition-all duration-200 hover:border-brand-navy outline-none focus:ring-2 focus:ring-brand-navy";
   const labelClass = "mb-1 block text-sm font-semibold text-brand-navy";
   const errClass = "mt-1 text-sm text-brand-maroon";
 
@@ -219,7 +218,7 @@ export default function CreateModeratorForm() {
         <button
           type="submit"
           disabled={busy}
-          className="rounded-lg bg-brand-navy px-5 py-2 font-semibold text-background disabled:opacity-60"
+          className="rounded-lg bg-brand-navy px-5 py-2 font-semibold text-background cursor-pointer transition-all duration-200 hover:scale-105 hover:opacity-90 active:scale-95 disabled:opacity-60 disabled:hover:scale-100 shadow-sm"
         >
           {busy ? "Creating..." : "Create moderator"}
         </button>
@@ -246,14 +245,14 @@ export default function CreateModeratorForm() {
               {created.password && (
                 <button
                   onClick={copyPassword}
-                  className="rounded-lg border border-brand-navy px-4 py-2 text-sm font-semibold text-brand-navy"
+                 className="rounded-lg border border-brand-navy px-4 py-2 text-sm font-semibold text-brand-navy cursor-pointer transition-all duration-200 hover:bg-brand-navy hover:text-background hover:scale-105 active:scale-95 shadow-sm"
                 >
                   Copy
                 </button>
               )}
               <button
                 onClick={() => setCreated(null)}
-                className="rounded-lg bg-brand-navy px-4 py-2 text-sm font-semibold text-background"
+                className="rounded-lg bg-brand-navy px-4 py-2 text-sm font-semibold text-background cursor-pointer transition-all duration-200 hover:scale-105 hover:opacity-90 active:scale-95 shadow-sm"
               >
                 Close
               </button>
