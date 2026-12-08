@@ -21,12 +21,15 @@ export function BookingForm({
   checkIn,
   checkOut,
   guests,
+  roomsHref,
 }: {
   hotel: Hotel;
   rooms: AvailableRoom[];
   checkIn: string;
   checkOut: string;
   guests: number;
+  /** "Change rooms" link; the booking page passes one that keeps the search. */
+  roomsHref?: string;
 }) {
   const router = useRouter();
   const [entries, setEntries] = useState<RoomGuests[]>(() =>
@@ -41,7 +44,8 @@ export function BookingForm({
 
   const total = rooms.reduce((sum, room) => sum + room.totalPrice, 0);
   const noAdult = entries.every((entry) => entry.adults === 0);
-  const backToRooms = `/hotels/${hotel._id}?checkIn=${checkIn}&checkOut=${checkOut}&guests=${guests}#rooms`;
+  const backToRooms =
+    roomsHref ?? `/hotels/${hotel._id}?checkIn=${checkIn}&checkOut=${checkOut}&guests=${guests}#rooms`;
 
   const update = (index: number, change: Partial<RoomGuests>) =>
     setEntries(entries.map((entry, i) => (i === index ? { ...entry, ...change } : entry)));
