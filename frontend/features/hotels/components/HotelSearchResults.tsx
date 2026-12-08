@@ -18,6 +18,14 @@ const toParams = (query: HotelSearchQuery) =>
  */
 export async function HotelSearchResults(query: HotelSearchQuery) {
   const request: HotelSearchQuery = { ...query, guests: query.guests ?? "1" };
+  // HTL-11: a city or a country is required; say it in plain words before asking the backend
+  if (!request.cityId && !request.countryCode) {
+    return (
+      <p role="alert" className="rounded-xl border border-destructive bg-card p-4 text-sm text-destructive">
+        Choose a city or a country to search.
+      </p>
+    );
+  }
   let result: Paginated<HotelSearchItem>;
   try {
     result = await serverGet<Paginated<HotelSearchItem>>(`/api/hotels/search?${toParams(request)}`, {
@@ -34,12 +42,8 @@ export async function HotelSearchResults(query: HotelSearchQuery) {
     );
   }
 
-  const stay = toParams({
-    checkIn: request.checkIn,
-    checkOut: request.checkOut,
-    guests: request.guests,
-    rooms: request.rooms,
-  });
+  // the hotel page gets the whole search, so its "Back to search" returns to these results
+  const stay = toParams(request);
   const searchPath = `/hotels?${toParams({ ...request, page: undefined })}`;
 
   return (

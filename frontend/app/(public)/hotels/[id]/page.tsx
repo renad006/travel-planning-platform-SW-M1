@@ -8,6 +8,7 @@ import { PageTitle } from "@/features/hotels/components/PageTitle";
 import { BookingSummary, RoomList, RoomSelection } from "@/features/hotels/components/RoomPicker";
 import { cityName, countryName, photoUrl } from "@/features/hotels/format";
 import { getHotel } from "@/features/hotels/getHotel";
+import { searchFields, searchHref } from "@/features/hotels/search-link";
 import type { AvailableRoom } from "@/features/hotels/types";
 import { chip, redButton, sectionHeading, surface } from "@/features/hotels/styles";
 import { HotelReviews } from "@/features/reviews/components/HotelReviews";
@@ -46,6 +47,11 @@ export default async function HotelPage({ params, searchParams }: Props) {
   const checkOut = value("checkOut");
   const guests = value("guests") || "2";
   const roomCount = value("rooms") || "1";
+  // the search this page was opened from, kept for "Back to search", date changes and booking
+  const search = searchFields(raw);
+  const carried = Object.entries(search).filter(
+    ([key]) => !["checkIn", "checkOut", "guests", "rooms"].includes(key),
+  );
   const today = new Date().toISOString().slice(0, 10);
   const hotel = await getHotel(id);
 
@@ -72,7 +78,7 @@ export default async function HotelPage({ params, searchParams }: Props) {
 
   return (
     <main className="mx-auto flex w-full max-w-7xl flex-col gap-5 px-4 py-6 sm:px-6">
-      <BackLink href="/hotels">Back to search</BackLink>
+      <BackLink href={searchHref(search)}>Back to search</BackLink>
       <PageTitle
         title={hotel.name}
         subtitle={`${hotel.address}, ${cityName(hotel.cityId)}, ${countryName(hotel.countryCode)}`}
@@ -148,6 +154,9 @@ export default async function HotelPage({ params, searchParams }: Props) {
               >
                 <input type="hidden" name="guests" value={guests} />
                 <input type="hidden" name="rooms" value={roomCount} />
+                {carried.map(([name, fieldValue]) => (
+                  <input key={name} type="hidden" name={name} value={fieldValue} />
+                ))}
                 <Input text="Check-in" type="date" name="checkIn" required min={today} defaultValue={checkIn} />
                 <Input text="Check-out" type="date" name="checkOut" required min={today} defaultValue={checkOut} />
                 <Button type="submit" size="lg" className={`col-span-2 h-11 px-7 sm:col-span-1 ${redButton}`}>
@@ -216,7 +225,7 @@ export default async function HotelPage({ params, searchParams }: Props) {
               </section>
             </div>
             {rooms.length > 0 && (
-              <BookingSummary stay={{ hotelId: hotel._id, checkIn, checkOut, guests, rooms: roomCount }} />
+              <BookingSummary stay={{ ...Object.fromEntries(carried), hotelId: hotel._id, checkIn, checkOut, guests, rooms: roomCount }} />
             )}
           </aside>
         </div>

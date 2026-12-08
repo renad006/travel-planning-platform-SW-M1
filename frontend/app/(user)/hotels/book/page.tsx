@@ -5,6 +5,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { BookingForm } from "@/features/hotels/components/BookingForm";
 import { PageTitle } from "@/features/hotels/components/PageTitle";
 import { getHotel } from "@/features/hotels/getHotel";
+import { hotelRoomsHref, searchFields } from "@/features/hotels/search-link";
 import { redButton, surface } from "@/features/hotels/styles";
 import type { AvailableRoom } from "@/features/hotels/types";
 import { ApiError } from "@/lib/api";
@@ -25,6 +26,8 @@ export default async function BookPage({
   const checkIn = value("checkIn");
   const checkOut = value("checkOut");
   const roomIds = [raw.roomId ?? []].flat();
+  // back to the hotel's rooms with the same search, so "Back to search" still works from there
+  const search = searchFields(raw);
   if (!hotelId || !checkIn || !checkOut || roomIds.length === 0) notFound();
 
   const hotel = await getHotel(hotelId);
@@ -53,7 +56,7 @@ export default async function BookPage({
             </p>
           ))}
           <Link
-            href={`/hotels/${hotel._id}?${new URLSearchParams({ checkIn, checkOut })}#rooms`}
+            href={hotelRoomsHref(hotel._id, search)}
             className={cn(buttonVariants({ size: "lg" }), redButton)}
           >
             See free rooms
@@ -66,6 +69,7 @@ export default async function BookPage({
           checkIn={checkIn}
           checkOut={checkOut}
           guests={Number(value("guests")) || 1}
+          roomsHref={hotelRoomsHref(hotel._id, search)}
         />
       )}
     </main>
