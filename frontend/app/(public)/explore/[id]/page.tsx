@@ -6,6 +6,7 @@ import { ApiError } from "@/lib/api";
 import { CloneButton } from "@/features/itineraries/components/CloneButton";
 import { formatDate, formatMoney } from "@/lib/format";
 import { MapPin, Calendar, Wallet, Activity as ActivityIcon } from "lucide-react";
+import ReportButton from "@/features/blog/components/ReportButton";
 
 export const revalidate = 60; // ISR: Revalidate every 60 seconds
 
@@ -37,6 +38,7 @@ export default async function PublicItineraryDetailPage(props: {
         </div>
         <div className="flex gap-4">
           <CloneButton itineraryId={itinerary.id} />
+          <ReportButton targetType="itinerary" targetId={itinerary.id} />
         </div>
       </div>
 
