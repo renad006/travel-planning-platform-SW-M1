@@ -66,12 +66,20 @@ export class ReportsService {
       const comment = await this.commentModel.findById(id);
       if (!comment) throw new NotFoundException('Comment not found');
       authorId = comment.authorId.toString();
+      const postId = comment.postId; // <--- GET POST ID
       
       if (action === 'hide') {
         comment.isHidden = true;
         await comment.save();
       } else {
         await comment.deleteOne();
+      }
+
+      // <--- UPDATE POST COUNTERS
+      if (postId) {
+        await this.postModel.findByIdAndUpdate(postId, {
+          $inc: { commentCount: -1, interactionScore: -1 }
+        });
       }
     } else if (type === 'itinerary') {
       const itinerary = await this.itineraryModel.findById(id);
@@ -164,11 +172,20 @@ export class ReportsService {
         const comment = await this.commentModel.findById(report.targetId);
         if (comment) {
           authorId = comment.authorId.toString();
+          const postId = comment.postId; // <--- GET POST ID
+          
           if (isHide) {
             comment.isHidden = true;
             await comment.save();
           } else {
             await comment.deleteOne();
+          }
+
+          // <--- UPDATE POST COUNTERS
+          if (postId) {
+            await this.postModel.findByIdAndUpdate(postId, {
+              $inc: { commentCount: -1, interactionScore: -1 }
+            });
           }
         }
       } else if (report.targetType === 'itinerary') {
