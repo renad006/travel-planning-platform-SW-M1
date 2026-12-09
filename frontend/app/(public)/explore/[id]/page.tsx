@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { serverGet } from "@/lib/api.server";
 import { PublicItineraryDetails } from "@/features/itineraries/api";
 import { notFound } from "next/navigation";
@@ -8,6 +7,7 @@ import { formatDate, formatMoney } from "@/lib/format";
 import { MapPin, Calendar, Wallet, Activity as ActivityIcon } from "lucide-react";
 import ReportButton from "@/features/blog/components/ReportButton";
 import { AdminModerationButtons } from "@/features/admin/components/AdminModerationButtons";
+import { FavouriteButton } from "@/features/favourites/components/FavouriteButton"; // <--- ADDED
 
 export const revalidate = 60; // ISR: Revalidate every 60 seconds
 
@@ -37,8 +37,14 @@ export default async function PublicItineraryDetailPage(props: {
           <span className="flex items-center gap-1"><Calendar className="h-4 w-4" /> Starts {formatDate(itinerary.startDate)}</span>
           <span className="flex items-center gap-1"><ActivityIcon className="h-4 w-4" /> {itinerary.daysCount} Days</span>
         </div>
+        
+        {/* Action Buttons */}
         <div className="flex flex-wrap items-center gap-4 mt-6">
           <CloneButton itineraryId={itinerary.id} />
+          
+          {/* THE NEW FAVOURITE BUTTON */}
+          <FavouriteButton type="itinerary" targetId={itinerary.id} />
+          
           <ReportButton targetType="itinerary" targetId={itinerary.id} />
           
           {/* ADMIN BUTTONS */}
