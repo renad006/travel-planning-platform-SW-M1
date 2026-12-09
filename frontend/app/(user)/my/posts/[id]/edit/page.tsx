@@ -8,6 +8,7 @@ import { useAuth } from "@/lib/auth";
 import { getMyPostById, updatePost, uploadPostImage, attachItineraryToPost, getMyItineraries } from "@/features/blog/api.client";
 
 type PostImage = { id: string; url: string; filename: string };
+type ItineraryOption = { id: string; title: string; countries: string[] };
 
 export default function EditPostPage() {
   const router = useRouter();
@@ -25,7 +26,8 @@ export default function EditPostPage() {
   const [existingImages, setExistingImages] = useState<PostImage[]>([]);
   const [newFiles, setNewFiles] = useState<File[]>([]);
 
-  const [itineraries, setItineraries] = useState<{ _id: string; title: string; countries: string[] }[]>([]);
+  // Using the exact type with 'id' instead of '_id'
+  const [itineraries, setItineraries] = useState<ItineraryOption[]>([]);
   const [selectedItineraryId, setSelectedItineraryId] = useState<string>("");
 
   const [loading, setLoading] = useState(true);
@@ -44,16 +46,14 @@ export default function EditPostPage() {
       try {
         const post = await getMyPostById(postId);
         
-        // --- THE FIX: Safely extract the author ID string ---
         const authorIdString = typeof post.authorId === 'string' 
           ? post.authorId 
           : post.authorId._id;
 
         if (authorIdString !== user?._id) {
-          router.replace("/my/posts"); // Kick them back to their own list
+          router.replace("/my/posts");
           return;
         }
-        // ----------------------------------------------------
 
         setTitle(post.title);
         setBody(post.body);
@@ -68,12 +68,28 @@ export default function EditPostPage() {
           setSelectedItineraryId(post.itineraryId);
         }
 
-        // Fixed bug (BLG-13) for itinerary dropdown
-        type ItinArray = { _id: string; title: string; countries: string[] }[];
-        type ItinResponse = { data?: ItinArray; items?: ItinArray };
-
-        const itinData = (await getMyItineraries()) as unknown as ItinResponse;
-        const itinList = itinData.items || itinData.data || [];
+        // Fetch itineraries and handle the raw array or paginated shape safely
+        const itinData = await getMyItineraries();
+        
+        let itinList: ItineraryOption[] = [];
+        
+        if (Array.isArray(itinData)) {
+          itinList = itinData as unknown as ItineraryOption[];
+        } else {
+          // Safely bypass Member 7's strict { data: { _id } } type definition
+          const typed = itinData as unknown as { 
+            items?: ItineraryOption[]; 
+            data?: { _id: string; title: string; countries: string[] }[] 
+          };
+          
+          if (typed.items) {
+            itinList = typed.items;
+          } else if (typed.data) {
+            // Fallback map in case the API ever actually returns `data` with `_id`
+            itinList = typed.data.map(d => ({ id: d._id, title: d.title, countries: d.countries }));
+          }
+        }
+        
         setItineraries(itinList);
       } catch {
         setError("Failed to load post data.");
@@ -235,8 +251,9 @@ export default function EditPostPage() {
             className="w-full border-2 border-brand-steel/40 rounded-md p-3"
           >
             <option value="">-- No Itinerary --</option>
+            {/* Using itin.id here to fix the key warning safely */}
             {itineraries.map((itin) => (
-              <option key={itin._id} value={itin._id}>
+              <option key={itin.id} value={itin.id}>
                 {itin.title} ({itin.countries?.join(', ')})
               </option>
             ))}
