@@ -127,7 +127,6 @@ Use `lib/api.ts` instead of `fetch`, use design tokens, use `ConfirmDialog` for 
   - `/hotels/book`, `/bookings/hotels` and `/bookings/hotels/[id]`: guests per room, 10-minute hold with countdown, confirmation, reservation lists, cancellation with refund preview (HTL-16 to HTL-18, HTL-20, HTL-21).
   - `/dashboard/hotel`: the moderator's profile, times, photos and cancellation tiers; `rooms`, `status`, `reservations` and `reviews` tabs (HTL-01, HTL-03 to HTL-06, HTL-08 to HTL-10, HTL-22, GEN-08).
   - Other features can reuse `<HotelSearchResults cityId checkIn checkOut />` (ITN-25).
-- **Test helpers:** `test-confirm` and `test-complete` under `/api/hotel-bookings/:id/` (admin only) skip Stripe.
 
 ## Payments & Refunds (Member 5)
 

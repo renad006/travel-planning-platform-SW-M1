@@ -100,33 +100,6 @@ export class HotelBookingsService
     );
   }
 
-  // TEST ONLY: same path the payment webhook uses, with a made-up payment id
-  async testConfirm(id: string) {
-    const confirmed = await this.confirmAfterPayment(
-      id,
-      new Types.ObjectId().toString(),
-    );
-    if (!confirmed) {
-      throw new ConflictException('This reservation is not awaiting payment');
-    }
-    return this.bookingModel.findById(id);
-  }
-
-  // TEST ONLY: skip the wait for check-out so reviews can be tested right away
-  async testComplete(id: string) {
-    const booking = isValidObjectId(id)
-      ? await this.bookingModel.findOneAndUpdate(
-          { _id: id, status: BookingStatus.CONFIRMED },
-          { status: BookingStatus.COMPLETED },
-          { returnDocument: 'after' },
-        )
-      : null;
-    if (!booking) {
-      throw new ConflictException('This reservation is not confirmed');
-    }
-    return booking;
-  }
-
   onModuleDestroy() {
     clearInterval(this.timer);
   }
