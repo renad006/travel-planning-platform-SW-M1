@@ -29,6 +29,7 @@ import { ItineraryBudgetModule } from './itineraries/budget/itinerary-budget.mod
 import { BlogModule } from './blog/blog.module';
 import { ItinerarySharingModule } from './itineraries/sharing/itinerary-sharing.module';
 import { ReportsModule } from './reports/reports.module';
+import { StoredFilesModule } from './stored-files/stored-files.module';
 
 @Module({
   imports: [
@@ -44,6 +45,7 @@ import { ReportsModule } from './reports/reports.module';
     AuditModule,
     NotificationsModule,
     MailModule,
+    StoredFilesModule,
     ReferenceDataModule,
     FlightsModule,
     FlightBookingsModule,

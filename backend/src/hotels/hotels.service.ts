@@ -1,3 +1,5 @@
+import { readFile } from 'fs/promises';
+import { StoredFilesService } from '../stored-files/stored-files.service';
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { unlink } from 'fs/promises';
@@ -38,6 +40,7 @@ export class HotelsService {
         @InjectModel(RoomBlock.name) private readonly blockModel: Model<RoomBlockDocument>,
         @InjectModel(HotelBooking.name)private readonly bookingModel: Model<HotelBookingDocument>,
         @InjectModel(City.name) private readonly cityModel: Model<CityDocument>,
+        private readonly storedFiles: StoredFilesService,
     ) {}
 
     // GEN-12: the itinerary search (ITN-25) finds hotels by the seeded city id, so a hotel's
@@ -517,7 +520,7 @@ export class HotelsService {
         return hotel;
     }
 
-    // GEN-08: add one photo, at most 5 per hotel. The 'photos.4 does not exist' filter makes
+        // GEN-08: add one photo, at most 5 per hotel. The 'photos.4 does not exist' filter makes
     // the cap hold even if two uploads arrive at the same moment.
     async addPhoto(id: string, file?: Express.Multer.File) {
         if (!file) {
@@ -540,10 +543,12 @@ export class HotelsService {
             }
             throw new ConflictException(`A hotel can have at most ${MAX_HOTEL_PHOTOS} photos`);
         }
+        // keep a copy in MongoDB so every machine sharing the database can show the photo
+        await this.storedFiles.save('hotels', file.filename, await readFile(file.path));
         return hotel;
     }
 
-    async removePhoto(id: string, filename: string) {
+        async removePhoto(id: string, filename: string) {
         const url = `${HOTEL_PHOTO_URL_PREFIX}${basename(filename)}`;
         const hotel = isValidObjectId(id)
             ? await this.hotelModel
@@ -558,6 +563,7 @@ export class HotelsService {
             throw new NotFoundException('Photo not found for this hotel');
         }
         await unlink(join(HOTEL_PHOTO_DIR, basename(filename))).catch(() => undefined);
+        await this.storedFiles.remove('hotels', basename(filename));
         return hotel;
     }
 }

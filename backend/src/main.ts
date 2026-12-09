@@ -1,3 +1,5 @@
+import type { NextFunction, Request, Response } from 'express';
+import { StoredFilesService } from './stored-files/stored-files.service';
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -17,6 +19,31 @@ async function bootstrap() {
   app.setGlobalPrefix('api');
   app.use(cookieParser());
   app.useStaticAssets(join(process.cwd(), 'uploads'), { prefix: '/uploads' });
+  // If an uploaded image is not on this machine's disk, serve the copy kept in MongoDB.
+  const storedFiles = app.get(StoredFilesService);
+  app.use(
+    '/uploads/:folder/:filename',
+    (req: Request, res: Response, next: NextFunction) => {
+      const folder = String(req.params.folder);
+      const filename = String(req.params.filename);
+      if (!/^[\w-]+$/.test(folder) || !/^[\w.-]+$/.test(filename)) {
+        next();
+        return;
+      }
+      storedFiles
+        .find(folder, filename)
+        .then((file) => {
+          if (!file) {
+            next();
+            return;
+          }
+          res.setHeader('Content-Type', file.contentType);
+          res.setHeader('Cache-Control', 'public, max-age=86400');
+          res.send(file.data);
+        })
+        .catch(next);
+    },
+  );
   app.useGlobalFilters(new HttpExceptionFilter());
   app.enableCors({
     origin: config.get<string>('frontendUrl'),
