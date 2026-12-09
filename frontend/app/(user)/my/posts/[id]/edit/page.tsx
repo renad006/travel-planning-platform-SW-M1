@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
 import Link from "next/link";
 import { ApiError, api } from "@/lib/api";
+import { useAuth } from "@/lib/auth";
 import { getMyPostById, updatePost, uploadPostImage, attachItineraryToPost, getMyItineraries } from "@/features/blog/api.client";
 
 type PostImage = { id: string; url: string; filename: string };
@@ -12,6 +13,8 @@ export default function EditPostPage() {
   const router = useRouter();
   const params = useParams();
   const postId = params.id as string;
+  
+  const { user, loading: authLoading } = useAuth();
 
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
@@ -19,11 +22,9 @@ export default function EditPostPage() {
   const [tags, setTags] = useState<string[]>([]);
   const [tagInput, setTagInput] = useState("");
   
-  // Image handling (Matching backend schema: { id, url, filename })
   const [existingImages, setExistingImages] = useState<PostImage[]>([]);
   const [newFiles, setNewFiles] = useState<File[]>([]);
 
-  // Itinerary handling
   const [itineraries, setItineraries] = useState<{ _id: string; title: string; countries: string[] }[]>([]);
   const [selectedItineraryId, setSelectedItineraryId] = useState<string>("");
 
@@ -32,25 +33,42 @@ export default function EditPostPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (authLoading) return;
+
+    if (!user) {
+      router.push(`/login?returnTo=/my/posts/${postId}/edit`);
+      return;
+    }
+
     async function fetchData() {
       try {
         const post = await getMyPostById(postId);
+        
+        // --- THE FIX: Safely extract the author ID string ---
+        const authorIdString = typeof post.authorId === 'string' 
+          ? post.authorId 
+          : post.authorId._id;
+
+        if (authorIdString !== user?._id) {
+          router.replace("/my/posts"); // Kick them back to their own list
+          return;
+        }
+        // ----------------------------------------------------
+
         setTitle(post.title);
         setBody(post.body);
         setStatus(post.status);
         setTags(post.tags || []);
         
-        // Backend returns an array of objects: { id, url, filename }
         if (post.images && post.images.length > 0) {
           setExistingImages(post.images);
         }
 
-        const postWithItinerary = post as typeof post & { itineraryId?: string };
-        if (postWithItinerary.itineraryId) {
-          setSelectedItineraryId(postWithItinerary.itineraryId);
+        if (post.itineraryId) {
+          setSelectedItineraryId(post.itineraryId);
         }
 
-        // FIXED BUG (BLG-13): Handle Member 7's API client type mismatch
+        // Fixed bug (BLG-13) for itinerary dropdown
         type ItinArray = { _id: string; title: string; countries: string[] }[];
         type ItinResponse = { data?: ItinArray; items?: ItinArray };
 
@@ -64,7 +82,7 @@ export default function EditPostPage() {
       }
     }
     fetchData();
-  }, [postId]);
+  }, [postId, user, authLoading, router]);
 
   const handleAddTag = () => {
     const newTag = tagInput.trim().toLowerCase();
@@ -91,7 +109,6 @@ export default function EditPostPage() {
   const handleRemoveExistingImage = async (imageId: string) => {
     if (!confirm("Delete this image?")) return;
     try {
-      // Backend endpoint expects the imageId in the URL
       await api.delete(`/api/posts/${postId}/images/${imageId}`);
       setExistingImages(prev => prev.filter(img => img.id !== imageId));
     } catch {
@@ -129,7 +146,7 @@ export default function EditPostPage() {
     }
   };
 
-  if (loading) return <div className="p-10 text-center text-brand-steel">Loading post...</div>;
+  if (loading || authLoading) return <div className="p-10 text-center text-brand-steel">Loading...</div>;
   if (error && !title) return <div className="p-10 text-center text-brand-maroon">{error}</div>;
 
   return (
@@ -171,11 +188,9 @@ export default function EditPostPage() {
           </div>
         </div>
 
-        {/* Image Upload */}
         <div className="mb-6">
           <label className="block text-sm font-semibold text-brand-navy mb-2">Images (Max 5 total)</label>
           
-          {/* Existing Images */}
           {existingImages.length > 0 && (
             <div className="flex flex-wrap gap-4 mb-4">
               {existingImages.map((img) => (
@@ -190,7 +205,6 @@ export default function EditPostPage() {
             </div>
           )}
 
-          {/* New Files Input */}
           {existingImages.length + newFiles.length < 5 && (
             <input
               type="file"
@@ -201,7 +215,6 @@ export default function EditPostPage() {
             />
           )}
           
-          {/* New Files Preview */}
           {newFiles.length > 0 && (
             <ul className="mt-3 space-y-1">
               {newFiles.map((file, i) => (
