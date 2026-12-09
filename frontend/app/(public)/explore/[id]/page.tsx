@@ -7,6 +7,7 @@ import { CloneButton } from "@/features/itineraries/components/CloneButton";
 import { formatDate, formatMoney } from "@/lib/format";
 import { MapPin, Calendar, Wallet, Activity as ActivityIcon } from "lucide-react";
 import ReportButton from "@/features/blog/components/ReportButton";
+import { AdminModerationButtons } from "@/features/admin/components/AdminModerationButtons";
 
 export const revalidate = 60; // ISR: Revalidate every 60 seconds
 
@@ -36,9 +37,12 @@ export default async function PublicItineraryDetailPage(props: {
           <span className="flex items-center gap-1"><Calendar className="h-4 w-4" /> Starts {formatDate(itinerary.startDate)}</span>
           <span className="flex items-center gap-1"><ActivityIcon className="h-4 w-4" /> {itinerary.daysCount} Days</span>
         </div>
-        <div className="flex gap-4">
+        <div className="flex flex-wrap items-center gap-4 mt-6">
           <CloneButton itineraryId={itinerary.id} />
           <ReportButton targetType="itinerary" targetId={itinerary.id} />
+          
+          {/* ADMIN BUTTONS */}
+          <AdminModerationButtons targetType="itinerary" targetId={itinerary.id} redirectOnDelete="/explore" />
         </div>
       </div>
 

@@ -6,6 +6,7 @@ import CommentSection from '@/features/blog/components/CommentSection';
 import ReportButton from '@/features/blog/components/ReportButton';
 import Image from 'next/image';
 import { ApiError } from '@/lib/api';
+import { AdminModerationButtons } from '@/features/admin/components/AdminModerationButtons';
 
 const MessageIcon = () => (
   <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="transition-transform duration-200 group-hover:scale-110">
@@ -21,43 +22,42 @@ export default async function PostDetailPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
-const resolvedParams = await params;
+  const resolvedParams = await params;
+  let post;
 
-let post;
-
-try {
-  post = await getPostById(resolvedParams.id);
-} catch (error) {
-  if (error instanceof ApiError && error.statusCode === 404) {
-    notFound();
+  try {
+    post = await getPostById(resolvedParams.id);
+  } catch (error) {
+    if (error instanceof ApiError && error.statusCode === 404) {
+      notFound();
+    }
+    throw error;
   }
 
-  throw error;
-}
   return (
     <div className="container mx-auto p-4 max-w-3xl mt-8">
-               <div className="flex gap-6 mb-6">
-  <Link href="/blog" className="group text-brand-steel hover:text-brand-navy font-semibold inline-flex items-center gap-2 transition-colors">
-    <span className="transition-transform duration-200 group-hover:-translate-x-1">←</span>
-    Back to Blog
-  </Link>
-  
-  <Link href="/my/posts" className="group text-brand-steel hover:text-brand-navy font-semibold inline-flex items-center gap-2 transition-colors">
-    <span className="transition-transform duration-200 group-hover:-translate-x-1">←</span>
-    My Posts
-  </Link>
-</div>
+      <div className="flex justify-between items-center mb-6">
+        <div className="flex gap-6">
+          <Link href="/blog" className="group text-brand-steel hover:text-brand-navy font-semibold inline-flex items-center gap-2 transition-colors">
+            <span className="transition-transform duration-200 group-hover:-translate-x-1">←</span>
+            Back to Blog
+          </Link>
+          <Link href="/my/posts" className="group text-brand-steel hover:text-brand-navy font-semibold inline-flex items-center gap-2 transition-colors">
+            <span className="transition-transform duration-200 group-hover:-translate-x-1">←</span>
+            My Posts
+          </Link>
+        </div>
+        
+        {/* ADMIN BUTTONS */}
+        <AdminModerationButtons targetType="post" targetId={post._id} redirectOnDelete="/blog" />
+      </div>
 
       <article className="border border-brand-steel/30 rounded-xl p-8 bg-background shadow-sm">
         <h1 className="text-4xl font-bold text-brand-navy mb-4">{post.title}</h1>
         
         <div className="flex flex-wrap gap-2 mb-6">
           {post.tags.map((t) => (
-            <Link 
-              key={t} 
-              href={`/tags/${t}`}
-              className="bg-brand-tan text-brand-navy text-sm px-3 py-1 rounded-full font-semibold hover:opacity-80 transition-opacity"
-            >
+            <Link key={t} href={`/tags/${t}`} className="bg-brand-tan text-brand-navy text-sm px-3 py-1 rounded-full font-semibold hover:opacity-80 transition-opacity">
               #{t}
             </Link>
           ))}
@@ -73,15 +73,9 @@ try {
               initialLikedByMe={post.likedByMe || false} 
             />
 
-            {/* The Interactive Comment Link */}
-                       <a 
-              href="#comments" 
-              className="group flex items-center gap-1.5 hover:text-brand-navy transition-colors relative"
-            >
+            <a href="#comments" className="group flex items-center gap-1.5 hover:text-brand-navy transition-colors relative">
               <MessageIcon /> 
               <span>{post.commentCount} Comments</span>
-              
-              {/* Custom Tooltip */}
               <span className="absolute -bottom-8 left-1/2 -translate-x-1/2 bg-brand-navy text-background text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none z-10">
                 Click to see comments
               </span>
@@ -93,7 +87,7 @@ try {
         {post.images && post.images.length > 0 && (
           <div className="grid grid-cols-2 gap-4 mb-8">
             {post.images.map((img) => (
-          <Image key={img.id} src={img.url} alt="Post image" width={500} height={300} className="rounded-lg object-cover w-full h-48" />
+              <Image key={img.id} src={img.url} alt="Post image" width={500} height={300} className="rounded-lg object-cover w-full h-48" />
             ))}
           </div>
         )}
@@ -108,10 +102,7 @@ try {
         <ReportButton targetType="post" targetId={post._id} />
       </div>
 
-      <CommentSection 
-      postId={post._id}
-       initialComments={post.comments || []} />
-       
+      <CommentSection postId={post._id} initialComments={post.comments || []} />
     </div>
   );
 }

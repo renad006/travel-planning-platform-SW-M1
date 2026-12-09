@@ -1,12 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { usePathname, useRouter } from "next/navigation"; // <--- ADDED
+import { usePathname, useRouter } from "next/navigation";
 import { api, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { Comment } from "../types";
+import { AdminModerationButtons } from "@/features/admin/components/AdminModerationButtons";
 
-// Custom SVG Message Icon
 const MessageIcon = () => (
   <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-brand-steel">
     <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>
@@ -21,15 +21,14 @@ export default function CommentSection({
   initialComments: Comment[];
 }) {
   const { user } = useAuth();
-  const router = useRouter(); // <--- ADDED
-  const pathname = usePathname(); // <--- ADDED
+  const router = useRouter();
+  const pathname = usePathname();
 
   const [comments, setComments] = useState<Comment[]>(initialComments);
   const [newComment, setNewComment] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // For editing
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editText, setEditText] = useState("");
 
@@ -76,10 +75,8 @@ export default function CommentSection({
     }
   }
 
-   return (
-        <div id="comments" className="mt-12 border-t border-brand-steel/30 pt-8 scroll-mt-24">
-      
-      {/* Header with Icon */}
+  return (
+    <div id="comments" className="mt-12 border-t border-brand-steel/30 pt-8 scroll-mt-24">
       <div className="flex items-center gap-3 mb-8">
         <MessageIcon />
         <h3 className="text-2xl font-bold text-brand-navy">
@@ -87,43 +84,48 @@ export default function CommentSection({
         </h3>
       </div>
 
-      {/* Comments List */}
       <div className="space-y-6 mb-10">
         {comments.length === 0 ? (
           <p className="text-brand-steel italic">No comments yet. Be the first!</p>
         ) : (
           comments.map((comment) => (
-            <div key={comment._id} className="bg-background border border-brand-steel/20 rounded-lg p-4 shadow-sm">
+            <div key={comment._id} className={`bg-background border border-brand-steel/20 rounded-lg p-4 shadow-sm ${comment.isHidden ? 'opacity-50' : ''}`}>
               <div className="flex justify-between items-start mb-2">
                 <div className="text-sm text-brand-steel">
-                                   <span className="font-semibold text-brand-navy">
+                  <span className="font-semibold text-brand-navy">
                     {comment.authorId === user?._id 
                       ? "You" 
                    : (typeof comment.authorId === "object" ? comment.authorId?.name : undefined) || "User"}
                   </span>
                   <span className="mx-2">•</span>
                   <span>{new Date(comment.createdAt).toLocaleDateString()}</span>
+                  {comment.isHidden && <span className="ml-2 text-xs font-bold text-destructive bg-destructive/10 px-2 py-0.5 rounded">HIDDEN</span>}
                 </div>
 
-                               {user && comment.authorId === user._id && (
-                  <div className="flex gap-3 text-sm">
-                    <button
-                      onClick={() => {
-                        setEditingId(comment._id);
-                        setEditText(comment.text);
-                      }}
-                      className="text-brand-steel hover:text-brand-navy font-semibold transition-all duration-200 hover:scale-105 active:scale-95"
-                    >
-                      Edit
-                    </button>
-                    <button
-                      onClick={() => handleDelete(comment._id)}
-                      className="text-brand-maroon hover:opacity-70 font-semibold transition-all duration-200 hover:scale-105 active:scale-95"
-                    >
-                      Delete
-                    </button>
-                  </div>
-                )}
+                <div className="flex gap-3 text-sm items-center">
+                  {user && comment.authorId === user._id && (
+                    <>
+                      <button
+                        onClick={() => {
+                          setEditingId(comment._id);
+                          setEditText(comment.text);
+                        }}
+                        className="text-brand-steel hover:text-brand-navy font-semibold transition-all duration-200 hover:scale-105 active:scale-95"
+                      >
+                        Edit
+                      </button>
+                      <button
+                        onClick={() => handleDelete(comment._id)}
+                        className="text-brand-maroon hover:opacity-70 font-semibold transition-all duration-200 hover:scale-105 active:scale-95"
+                      >
+                        Delete
+                      </button>
+                    </>
+                  )}
+
+                  {/* Reusable Admin Moderation Buttons */}
+                  <AdminModerationButtons targetType="comment" targetId={comment._id} />
+                </div>
               </div>
 
               {editingId === comment._id ? (
@@ -148,7 +150,6 @@ export default function CommentSection({
         )}
       </div>
 
-      {/* Add Comment Form */}
       <div className="bg-background border border-brand-steel/20 rounded-xl p-6 shadow-sm">
         <h4 className="text-lg font-bold text-brand-navy mb-4">Leave a Reply</h4>
         

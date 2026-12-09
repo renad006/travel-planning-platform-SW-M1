@@ -38,3 +38,11 @@ export async function getAuditLogs(page: number = 1, filters: AuditLogFilters = 
     params: { page, ...filters },
   });
 }
+
+export async function adminHideContent(type: 'post' | 'comment' | 'review' | 'itinerary', id: string) {
+  return api.patch(`/api/admin/content/${type}/${id}/hide`);
+}
+
+export async function adminDeleteContent(type: 'post' | 'comment' | 'review' | 'itinerary', id: string) {
+  return api.delete(`/api/admin/content/${type}/${id}`);
+}
