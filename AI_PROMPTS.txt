@@ -2213,3 +2213,46 @@ The team agreed to remove the test-only hotel booking routes (test-confirm and t
 How the output was used:
 Removed the two admin-only test routes, their service methods and the README line. Checked the backend still starts and Swagger no longer lists them.
 ================================================
+================================================
+Date: 2026-12-05
+Student: Arwa
+Tool: Claude
+Related Requirement: FLT-01 to FLT-30 frontend, GEN-02 to GEN-06, GEN-14 to GEN-17
+Prompt:
+Replace the placeholder UI in my flights pages (search, details, airline dashboard) with Member 1's shared components and formatters, and fix the lint errors the leader reported (Date.now() during render and setState called directly inside useEffect).
+How the output was used:
+Switched my pages to the shared Pagination, EmptyState, LoadingState, ErrorState, ConfirmDialog, ImageUploader, StatusBadge, FormField and lib/format helpers, deleted my own PageLinks component, and changed AirportPicker and FlightResults to derive their state during render instead of setting it in effects. Ran eslint and tsc with no errors in my folders.
+================================================
+
+================================================
+Date: 2026-12-06
+Student: Arwa
+Tool: Claude
+Related Requirement: FLT-02, FLT-06, FLT-11, FLT-17, FLT-29, FLT-30
+Prompt:
+Guide me step by step through testing my flights pages in the browser (public search and details, Book as a guest, and every airline dashboard page) and fix whatever fails.
+How the output was used:
+Tested every page with real data and fixed three bugs: the dashboard flights list and bookings page crashed because a server page passed a function to the client Pagination (added a small LinkPagination client wrapper); a cancelled flight still showed the cabin edit form and the "flight created" message (now hidden unless the flight is Scheduled); and the airport picker found nothing for "cairo airport" (filler words are ignored, a single match is picked on blur, and a "no airport matches" hint is shown). Re-tested each fix in the browser and ran eslint and tsc.
+================================================
+
+================================================
+Date: 2026-12-09
+Student: Arwa
+Tool: Claude
+Related Requirement: FLT-06, FLT-12, FLT-19 to FLT-28, GEN-11, PAY-02, ACC-02 (test section T2)
+Prompt:
+Guide me through the final test of flight booking and my bookings (section T2 of the test plan), one test at a time, and help me write bug reports for failures.
+How the output was used:
+Ran all 22 T2 rows against the real app, Swagger and the database with Stripe test payments, including seat holds and a two-browser race for the last seat, expired holds, round trips, flight changes, seat selection and cancellations. Found 5 bugs (FLT-26/FLT-27 refund amount stored on the booking, PAY-03 missing cancellation refund after a cheaper flight change, FLT-22 undocumented Swagger responses, FLT-28 repeated seat-limit message, FLT-25 crash for moderators on My flight bookings) and reported them to the owners (Members 3 and 5).
+================================================
+
+================================================
+Date: 2026-12-09
+Student: Arwa
+Tool: Claude
+Related Requirement: FLT-22, FLT-25, FLT-26, FLT-27, FLT-28, PAY-03
+Prompt:
+Read the flight-bookings and refunds code and fix the 5 bugs I found in T2, sending complete files, without changing any other behaviour.
+How the output was used:
+With the owners' agreement: the booking now records only refunds of a cancelled booking (the flight-change refund was being added to it); RefundsService now also refunds partially refunded payments (cancelling after a cheaper change gave no refund); added Swagger response descriptions to the flight-bookings controller; seats are disabled with one note after 3 picks; and getOwn redirects a 403 to the home page instead of crashing. Re-tested every fix with Stripe test payments and opened one fix PR to develop.
+================================================
