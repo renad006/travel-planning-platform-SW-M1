@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter, usePathname } from "next/navigation"; // <--- ADDED
+import { useAuth } from "@/lib/auth"; // <--- ADDED
 import { submitReport } from "../api.client";
 import { ApiError } from "@/lib/api";
 
@@ -11,11 +13,23 @@ export default function ReportButton({
   targetType: "post" | "comment" | "review" | "itinerary";
   targetId: string;
 }) {
+  const { user } = useAuth(); // <--- ADDED
+  const router = useRouter(); // <--- ADDED
+  const pathname = usePathname(); // <--- ADDED
+
   const [isOpen, setIsOpen] = useState(false);
   const [reason, setReason] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
+
+  const handleOpen = () => {
+    if (!user) {
+      router.push(`/login?returnTo=${encodeURIComponent(pathname)}`);
+      return;
+    }
+    setIsOpen(true);
+  };
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -45,8 +59,8 @@ export default function ReportButton({
 
   return (
     <>
-           <button 
-        onClick={() => setIsOpen(true)}
+      <button 
+        onClick={handleOpen} // <--- CHANGED THIS
         className="text-brand-maroon text-sm font-semibold transition-all duration-200 hover:scale-105 hover:text-brand-navy"
       >
         Report

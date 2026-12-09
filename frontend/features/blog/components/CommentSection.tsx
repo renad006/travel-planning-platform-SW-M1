@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { usePathname, useRouter } from "next/navigation"; // <--- ADDED
 import { api, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { Comment } from "../types";
@@ -20,6 +21,9 @@ export default function CommentSection({
   initialComments: Comment[];
 }) {
   const { user } = useAuth();
+  const router = useRouter(); // <--- ADDED
+  const pathname = usePathname(); // <--- ADDED
+
   const [comments, setComments] = useState<Comment[]>(initialComments);
   const [newComment, setNewComment] = useState("");
   const [loading, setLoading] = useState(false);
@@ -171,8 +175,14 @@ export default function CommentSection({
             {error && <p className="text-brand-maroon text-sm mt-2">{error}</p>}
           </form>
         ) : (
-          <div className="bg-brand-tan/20 border border-brand-tan/50 p-4 rounded-md text-center">
-            <p className="text-brand-coffee font-medium">Please log in to leave a comment.</p>
+          <div className="bg-brand-tan/20 border border-brand-tan/50 p-6 rounded-md text-center flex flex-col items-center gap-4">
+            <p className="text-brand-coffee font-medium">You must be logged in to leave a comment.</p>
+            <button
+              onClick={() => router.push(`/login?returnTo=${encodeURIComponent(pathname)}`)}
+              className="bg-brand-navy text-background px-6 py-2 rounded-md font-semibold transition-all duration-200 hover:opacity-90 hover:scale-105 active:scale-95 shadow-sm"
+            >
+              Log in to Comment
+            </button>
           </div>
         )}
       </div>
