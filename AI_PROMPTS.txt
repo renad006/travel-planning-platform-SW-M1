@@ -1210,7 +1210,17 @@ reorder, inline errors), added /itineraries to the guest guard in proxy.ts and a
 the navbar, and added the MonumentDoodles component. Tested every flow in the browser, then ran tsc
 and eslint.
 =====================================================================================================
-
+======================================================================================================
+Date: 2026-12-09
+Student: Malak Haytham
+Tool: Claude
+Related Requirement: ITN-25, ITN-26
+Prompt: Show check-in/check-out dates on the itinerary hotels page and outbound/return
+dates on the itinerary flights page, and fix the flights search error when the origin
+airport is the same as the destination city.
+How the output was used: Used the generated hotels and flights pages with dates, tested
+in the browser, and added a friendly error for the same-airport case.
+======================================================================================================
 Date: 2026-11-06
 Student: Malak Elsadek
 Tool: Claude
