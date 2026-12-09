@@ -2180,6 +2180,8 @@ Swagger shows the error codes of the hotel and hotel-booking endpoints as 'Undoc
 How the output was used:
 Swagger response decorators on every hotel and hotel-booking endpoint, a small shared helper for the 401/403 pair, and one comment in the booking service. I checked each endpoint in Swagger myself.
 ================================================
+
+================================================
 Date: 2026-12-09
 Student: Nourhan
 Tool: Claude
@@ -2188,4 +2190,16 @@ Prompt:
 Guide me through the final test of <T6: Blog, Community & Favourites> (section T6 of the test plan), one test at a time, and help me write bug reports for failures.
 How the output was used:
 Ran all 23 T6 test rows against the real app and Swagger, found 9 bugs (BLG-10, BLG-04, ACC-10, BLG-12, GEN-09, GEN-10, ACC-12, BLG-13, BON-02), reported them to the owner (Member 7), and re-tested the fixes.
+================================================
+
+
+================================================
+Date: 2026-12-09
+Student: Suha
+Tool: Claude
+Related Requirement: HTL
+Prompt: 
+The team agreed to remove the test-only hotel booking routes (test-confirm and test-complete) before submission. Remove both routes, their service methods and any mention in the docs, and check nothing else uses them.
+How the output was used:
+Removed the two admin-only test routes, their service methods and the README line. Checked the backend still starts and Swagger no longer lists them.
 ================================================
