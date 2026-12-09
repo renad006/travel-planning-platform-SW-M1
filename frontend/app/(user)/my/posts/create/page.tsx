@@ -4,7 +4,6 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { api, ApiError } from "@/lib/api";
 import Link from "next/link";
-import { ImageUploader } from "@/components/ui/image-uploader";
 import { uploadPostImage } from "@/features/blog/api.client";
 
 export default function CreatePostPage() {
@@ -14,7 +13,9 @@ export default function CreatePostPage() {
   const [status, setStatus] = useState<"Draft" | "Published">("Draft");
   const [tags, setTags] = useState<string[]>([]);
   const [tagInput, setTagInput] = useState("");
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  
+  // Changed to support multiple files
+  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -33,6 +34,17 @@ export default function CreatePostPage() {
 
   const handleRemoveTag = (tagToRemove: string) => {
     setTags(tags.filter((t) => t !== tagToRemove));
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files) {
+      const files = Array.from(e.target.files);
+      if (selectedFiles.length + files.length > 5) {
+        return setError("You can only upload up to 5 images.");
+      }
+      setSelectedFiles(prev => [...prev, ...files]);
+      setError(null);
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -55,9 +67,9 @@ export default function CreatePostPage() {
         status,
       });
 
-      // 2. Upload the image if one was selected
-      if (selectedFile) {
-        await uploadPostImage(newPost._id, selectedFile);
+      // 2. Upload the images if any were selected
+      for (const file of selectedFiles) {
+        await uploadPostImage(newPost._id, file);
       }
 
       // 3. Redirect
@@ -85,33 +97,30 @@ export default function CreatePostPage() {
 
       <form onSubmit={handleSubmit} className="bg-background border border-brand-steel/30 rounded-lg p-6 shadow-sm">
         
-        {/* Title */}
         <div className="mb-6">
           <label className="block text-sm font-semibold text-brand-navy mb-2">Title *</label>
           <input
             type="text"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            className="w-full border border-brand-steel/40 rounded-md p-2 focus:ring-2 focus:ring-brand-navy focus:border-transparent outline-none transition-all"
+            className="w-full border border-brand-steel/40 rounded-md p-2 focus:ring-2 focus:ring-brand-navy outline-none transition-all"
             placeholder="My Trip to Paris..."
             required
           />
         </div>
 
-        {/* Body */}
         <div className="mb-6">
           <label className="block text-sm font-semibold text-brand-navy mb-2">Body *</label>
           <textarea
             value={body}
             onChange={(e) => setBody(e.target.value)}
-            className="w-full border border-brand-steel/40 rounded-md p-2 focus:ring-2 focus:ring-brand-navy focus:border-transparent outline-none transition-all"
+            className="w-full border border-brand-steel/40 rounded-md p-2 focus:ring-2 focus:ring-brand-navy outline-none transition-all"
             rows={8}
             placeholder="Write your story here..."
             required
           />
         </div>
 
-        {/* Tags */}
         <div className="mb-6">
           <label className="block text-sm font-semibold text-brand-navy mb-2">Tags (Max 5)</label>
           <div className="flex gap-2 mb-2">
@@ -119,86 +128,62 @@ export default function CreatePostPage() {
               type="text"
               value={tagInput}
               onChange={(e) => setTagInput(e.target.value)}
-              className="border border-brand-steel/40 rounded-md p-2 flex-grow focus:ring-2 focus:ring-brand-navy outline-none transition-all"
+              className="border border-brand-steel/40 rounded-md p-2 flex-grow focus:ring-2 focus:ring-brand-navy outline-none"
               placeholder="Add a tag (e.g., travel)"
               maxLength={30}
               onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), handleAddTag())}
             />
-            <button 
-              type="button" 
-              onClick={handleAddTag} 
-              className="bg-brand-tan text-brand-navy font-semibold px-6 rounded-md transition-all duration-200 hover:opacity-80 hover:scale-105 active:scale-95 shadow-sm"
-            >
-              Add
-            </button>
+            <button type="button" onClick={handleAddTag} className="bg-brand-tan text-brand-navy font-semibold px-6 rounded-md">Add</button>
           </div>
           <div className="flex flex-wrap gap-2">
             {tags.map((t) => (
               <span key={t} className="bg-brand-tan/40 text-brand-navy text-sm px-3 py-1 rounded-full flex items-center gap-2 font-semibold">
                 {t}
-                <button 
-                  type="button" 
-                  onClick={() => handleRemoveTag(t)} 
-                  className="text-brand-maroon font-bold text-lg transition-transform hover:scale-125"
-                >
-                  ×
-                </button>
+                <button type="button" onClick={() => handleRemoveTag(t)} className="text-brand-maroon font-bold text-lg hover:scale-125">×</button>
               </span>
             ))}
           </div>
         </div>
 
-              {/* Image Upload */}
-        <div className="mb-6 flex flex-col items-center">
-          <label className="block w-full text-left text-sm font-semibold text-brand-navy mb-2">Cover Image (Optional)</label>
-          <div className="w-full max-w-sm">
-            <ImageUploader 
-              onFileSelected={setSelectedFile} 
-              maxSizeMB={5} 
-              label="Choose Cover Image"
-            />
-          </div>
+        {/* Image Upload */}
+        <div className="mb-6">
+          <label className="block text-sm font-semibold text-brand-navy mb-2">Images (Max 5)</label>
+          <input
+            type="file"
+            accept="image/jpeg, image/png, image/webp"
+            multiple
+            onChange={handleFileChange}
+            className="block w-full text-sm text-brand-steel file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-brand-navy file:text-white hover:file:opacity-90"
+          />
+          {selectedFiles.length > 0 && (
+            <ul className="mt-3 space-y-1">
+              {selectedFiles.map((file, i) => (
+                <li key={i} className="text-sm flex justify-between bg-brand-steel/10 px-3 py-1.5 rounded-md">
+                  <span className="truncate">{file.name}</span>
+                  <button type="button" onClick={() => setSelectedFiles(prev => prev.filter((_, idx) => idx !== i))} className="text-brand-maroon font-bold hover:scale-110">Remove</button>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
 
-        {/* Status */}
         <div className="mb-6">
           <label className="block text-sm font-semibold text-brand-navy mb-2">Status</label>
           <div className="flex gap-4">
             <label className="flex items-center gap-2 cursor-pointer text-brand-coffee">
-              <input
-                type="radio"
-                value="Draft"
-                checked={status === "Draft"}
-                onChange={() => setStatus("Draft")}
-                className="accent-brand-navy"
-              />
+              <input type="radio" checked={status === "Draft"} onChange={() => setStatus("Draft")} className="accent-brand-navy" />
               <span>Save as Draft</span>
             </label>
             <label className="flex items-center gap-2 cursor-pointer text-brand-coffee">
-              <input
-                type="radio"
-                value="Published"
-                checked={status === "Published"}
-                onChange={() => setStatus("Published")}
-                className="accent-brand-navy"
-              />
+              <input type="radio" checked={status === "Published"} onChange={() => setStatus("Published")} className="accent-brand-navy" />
               <span>Publish</span>
             </label>
           </div>
         </div>
 
         <div className="flex justify-end gap-4 pt-4 border-t border-brand-steel/20">
-          <Link 
-            href="/my/posts" 
-            className="text-brand-steel font-semibold py-2 px-4 rounded-md transition-colors hover:bg-brand-steel/10 hover:text-brand-navy"
-          >
-            Cancel
-          </Link>
-          <button 
-            type="submit" 
-            disabled={loading} 
-            className="bg-brand-navy text-background font-semibold px-6 py-2 rounded-md transition-all duration-200 hover:opacity-90 hover:scale-105 active:scale-95 shadow-md hover:shadow-lg disabled:opacity-50 disabled:hover:scale-100"
-          >
+          <Link href="/my/posts" className="text-brand-steel font-semibold py-2 px-4 rounded-md hover:bg-brand-steel/10">Cancel</Link>
+          <button type="submit" disabled={loading} className="bg-brand-navy text-background font-semibold px-6 py-2 rounded-md hover:opacity-90 disabled:opacity-50">
             {loading ? "Saving..." : "Save Post"}
           </button>
         </div>

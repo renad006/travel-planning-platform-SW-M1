@@ -3,9 +3,10 @@
 import { useState, useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
 import Link from "next/link";
-import { ApiError } from "@/lib/api";
-import { ImageUploader } from "@/components/ui/image-uploader";
+import { ApiError, api } from "@/lib/api";
 import { getMyPostById, updatePost, uploadPostImage, attachItineraryToPost, getMyItineraries } from "@/features/blog/api.client";
+
+type PostImage = { id: string; url: string; filename: string };
 
 export default function EditPostPage() {
   const router = useRouter();
@@ -18,20 +19,19 @@ export default function EditPostPage() {
   const [tags, setTags] = useState<string[]>([]);
   const [tagInput, setTagInput] = useState("");
   
-  // Image upload
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [currentImageUrl, setCurrentImageUrl] = useState<string | undefined>(undefined);
+  // Image handling (Matching backend schema: { id, url, filename })
+  const [existingImages, setExistingImages] = useState<PostImage[]>([]);
+  const [newFiles, setNewFiles] = useState<File[]>([]);
 
-  // Itinerary dropdown
- const [itineraries, setItineraries] = useState<{ _id: string; title: string; countries: string[] }[]>([]);
+  // Itinerary handling
+  const [itineraries, setItineraries] = useState<{ _id: string; title: string; countries: string[] }[]>([]);
   const [selectedItineraryId, setSelectedItineraryId] = useState<string>("");
-  const [isItineraryOpen, setIsItineraryOpen] = useState(false);
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-    useEffect(() => {
+  useEffect(() => {
     async function fetchData() {
       try {
         const post = await getMyPostById(postId);
@@ -40,16 +40,9 @@ export default function EditPostPage() {
         setStatus(post.status);
         setTags(post.tags || []);
         
-        // --- DEBUG LOG HERE ---
-        console.log("POST DATA FROM API:", post);
-        console.log("IMAGES ARRAY:", post.images);
-        // ----------------------
-
+        // Backend returns an array of objects: { id, url, filename }
         if (post.images && post.images.length > 0) {
-          // Handle both string and object formats just in case
-          const firstImage = post.images[0];
-          const url = typeof firstImage === 'string' ? firstImage : firstImage.url;
-          setCurrentImageUrl(url);
+          setExistingImages(post.images);
         }
 
         const postWithItinerary = post as typeof post & { itineraryId?: string };
@@ -57,8 +50,13 @@ export default function EditPostPage() {
           setSelectedItineraryId(postWithItinerary.itineraryId);
         }
 
-        const itinData = await getMyItineraries();
-        setItineraries(itinData.data || []);
+        // FIXED BUG (BLG-13): Handle Member 7's API client type mismatch
+        type ItinArray = { _id: string; title: string; countries: string[] }[];
+        type ItinResponse = { data?: ItinArray; items?: ItinArray };
+
+        const itinData = (await getMyItineraries()) as unknown as ItinResponse;
+        const itinList = itinData.items || itinData.data || [];
+        setItineraries(itinList);
       } catch {
         setError("Failed to load post data.");
       } finally {
@@ -79,6 +77,28 @@ export default function EditPostPage() {
     setError(null);
   };
 
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files) {
+      const files = Array.from(e.target.files);
+      if (existingImages.length + newFiles.length + files.length > 5) {
+        return setError("You can only have up to 5 images total.");
+      }
+      setNewFiles(prev => [...prev, ...files]);
+      setError(null);
+    }
+  };
+
+  const handleRemoveExistingImage = async (imageId: string) => {
+    if (!confirm("Delete this image?")) return;
+    try {
+      // Backend endpoint expects the imageId in the URL
+      await api.delete(`/api/posts/${postId}/images/${imageId}`);
+      setExistingImages(prev => prev.filter(img => img.id !== imageId));
+    } catch {
+      alert("Failed to delete image.");
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
@@ -93,8 +113,8 @@ export default function EditPostPage() {
     try {
       await updatePost(postId, { title, body, tags, status });
       
-      if (selectedFile) {
-        await uploadPostImage(postId, selectedFile);
+      for (const file of newFiles) {
+        await uploadPostImage(postId, file);
       }
 
       if (selectedItineraryId) {
@@ -125,149 +145,102 @@ export default function EditPostPage() {
 
       <form onSubmit={handleSubmit} className="bg-background border border-brand-steel/30 rounded-lg p-6 shadow-sm">
         
-        {/* Title */}
         <div className="mb-6">
           <label className="block text-sm font-semibold text-brand-navy mb-2">Title *</label>
-          <input
-            type="text"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            className="w-full border border-brand-steel/40 rounded-md p-2 focus:ring-2 focus:ring-brand-navy focus:border-transparent outline-none transition-all"
-            required
-          />
+          <input type="text" value={title} onChange={(e) => setTitle(e.target.value)} className="w-full border border-brand-steel/40 rounded-md p-2" required />
         </div>
 
-        {/* Body */}
         <div className="mb-6">
           <label className="block text-sm font-semibold text-brand-navy mb-2">Body *</label>
-          <textarea
-            value={body}
-            onChange={(e) => setBody(e.target.value)}
-            className="w-full border border-brand-steel/40 rounded-md p-2 focus:ring-2 focus:ring-brand-navy focus:border-transparent outline-none transition-all"
-            rows={8}
-            required
-          />
+          <textarea value={body} onChange={(e) => setBody(e.target.value)} className="w-full border border-brand-steel/40 rounded-md p-2" rows={8} required />
         </div>
 
-        {/* Tags */}
         <div className="mb-6">
           <label className="block text-sm font-semibold text-brand-navy mb-2">Tags (Max 5)</label>
           <div className="flex gap-2 mb-2">
-            <input
-              type="text"
-              value={tagInput}
-              onChange={(e) => setTagInput(e.target.value)}
-              className="border border-brand-steel/40 rounded-md p-2 flex-grow focus:ring-2 focus:ring-brand-navy outline-none transition-all"
-              maxLength={30}
-              onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), handleAddTag())}
-            />
-            <button 
-              type="button" 
-              onClick={handleAddTag} 
-              className="bg-brand-tan text-brand-navy font-semibold px-6 rounded-md transition-all duration-200 hover:opacity-80 hover:scale-105"
-            >
-              Add
-            </button>
+            <input type="text" value={tagInput} onChange={(e) => setTagInput(e.target.value)} className="border border-brand-steel/40 rounded-md p-2 flex-grow" maxLength={30} onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), handleAddTag())} />
+            <button type="button" onClick={handleAddTag} className="bg-brand-tan text-brand-navy font-semibold px-6 rounded-md">Add</button>
           </div>
           <div className="flex flex-wrap gap-2">
             {tags.map((t) => (
               <span key={t} className="bg-brand-tan/40 text-brand-navy text-sm px-3 py-1 rounded-full flex items-center gap-2 font-semibold">
                 {t}
-                <button 
-                  type="button" 
-                  onClick={() => setTags(tags.filter((x) => x !== t))} 
-                  className="text-brand-maroon font-bold text-lg transition-transform hover:scale-125"
-                >
-                  ×
-                </button>
+                <button type="button" onClick={() => setTags(tags.filter((x) => x !== t))} className="text-brand-maroon font-bold text-lg">×</button>
               </span>
             ))}
           </div>
         </div>
 
-               {/* Image Upload */}
-        <div className="mb-6 flex flex-col items-center">
-          <label className="block w-full text-left text-sm font-semibold text-brand-navy mb-2">Cover Image (Optional)</label>
-          <div className="w-full max-w-sm">
-          <ImageUploader
-  onFileSelected={setSelectedFile}
-  currentUrl={currentImageUrl}
-  maxSizeMB={5}
-  label="Choose image"
-/>
-          </div>
+        {/* Image Upload */}
+        <div className="mb-6">
+          <label className="block text-sm font-semibold text-brand-navy mb-2">Images (Max 5 total)</label>
+          
+          {/* Existing Images */}
+          {existingImages.length > 0 && (
+            <div className="flex flex-wrap gap-4 mb-4">
+              {existingImages.map((img) => (
+                <div key={img.id} className="relative group rounded-md overflow-hidden border">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={img.url} alt="Post image" className="h-24 w-24 object-cover" />
+                  <button type="button" onClick={() => handleRemoveExistingImage(img.id)} className="absolute inset-0 bg-black/60 text-white font-bold flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                    Remove
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* New Files Input */}
+          {existingImages.length + newFiles.length < 5 && (
+            <input
+              type="file"
+              accept="image/jpeg, image/png, image/webp"
+              multiple
+              onChange={handleFileChange}
+              className="block w-full text-sm text-brand-steel file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-brand-navy file:text-white hover:file:opacity-90"
+            />
+          )}
+          
+          {/* New Files Preview */}
+          {newFiles.length > 0 && (
+            <ul className="mt-3 space-y-1">
+              {newFiles.map((file, i) => (
+                <li key={i} className="text-sm flex justify-between bg-brand-steel/10 px-3 py-1.5 rounded-md">
+                  <span className="truncate">{file.name}</span>
+                  <button type="button" onClick={() => setNewFiles(prev => prev.filter((_, idx) => idx !== i))} className="text-brand-maroon font-bold hover:scale-110">Remove</button>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
 
-        {/* Attach Itinerary */}
         <div className="mb-6">
           <label className="block text-sm font-semibold text-brand-navy mb-2">Attach Itinerary (Optional)</label>
-          <div className="relative group transition-all duration-200 hover:scale-[1.01] hover:-translate-y-1">
-            <select
-              value={selectedItineraryId}
-              onChange={(e) => {
-                setSelectedItineraryId(e.target.value);
-                setIsItineraryOpen(false);
-              }}
-              onMouseDown={() => setIsItineraryOpen(!isItineraryOpen)}
-              onBlur={() => setIsItineraryOpen(false)}
-              className="w-full appearance-none border-2 border-brand-steel/40 rounded-md p-3 pr-10 focus:ring-2 focus:ring-brand-navy focus:border-transparent outline-none transition-all text-brand-coffee bg-background cursor-pointer group-hover:border-brand-coffee group-hover:shadow-md"
-            >
-              <option value="">-- No Itinerary --</option>
-              {itineraries.map((itin) => (
-                <option key={itin._id} value={itin._id}>
-                  {itin.title} ({itin.countries?.join(', ')})
-                </option>
-              ))}
-            </select>
-            
-            <svg 
-              className={`pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 h-5 w-5 fill-brand-navy transition-transform duration-300 ${
-                isItineraryOpen ? "rotate-90" : "rotate-0"
-              }`} 
-              viewBox="0 0 24 24"
-            >
-              <path d="M9 18l6-6-6-6v12z" /> 
-            </svg>
-          </div>
+          <select
+            value={selectedItineraryId}
+            onChange={(e) => setSelectedItineraryId(e.target.value)}
+            className="w-full border-2 border-brand-steel/40 rounded-md p-3"
+          >
+            <option value="">-- No Itinerary --</option>
+            {itineraries.map((itin) => (
+              <option key={itin._id} value={itin._id}>
+                {itin.title} ({itin.countries?.join(', ')})
+              </option>
+            ))}
+          </select>
         </div>
 
-        {/* Status */}
         <div className="mb-6">
           <label className="block text-sm font-semibold text-brand-navy mb-2">Status</label>
           <div className="flex gap-4">
-            <label className="flex items-center gap-2 cursor-pointer text-brand-coffee">
-              <input 
-                type="radio" 
-                checked={status === "Draft"} 
-                onChange={() => setStatus("Draft")} 
-                className="accent-brand-navy" 
-              />
-              <span>Save as Draft</span>
-            </label>
-            <label className="flex items-center gap-2 cursor-pointer text-brand-coffee">
-              <input 
-                type="radio" 
-                checked={status === "Published"} 
-                onChange={() => setStatus("Published")} 
-                className="accent-brand-navy" 
-              />
-              <span>Publish</span>
-            </label>
+            <label className="flex items-center gap-2"><input type="radio" checked={status === "Draft"} onChange={() => setStatus("Draft")} /> Save as Draft</label>
+            <label className="flex items-center gap-2"><input type="radio" checked={status === "Published"} onChange={() => setStatus("Published")} /> Publish</label>
           </div>
         </div>
 
         <div className="flex justify-end gap-4 pt-4 border-t border-brand-steel/20">
-          <Link 
-            href="/my/posts" 
-            className="text-brand-steel font-semibold py-2 px-4 rounded-md transition-colors hover:bg-brand-steel/10 hover:text-brand-navy"
-          >
-            Cancel
-          </Link>
-          <button 
-            type="submit" 
-            disabled={saving} 
-            className="bg-brand-navy text-background font-semibold px-6 py-2 rounded-md transition-all duration-200 hover:opacity-90 hover:scale-105 active:scale-95 disabled:opacity-50 disabled:hover:scale-100"
-          >
+          <Link href="/my/posts" className="text-brand-steel font-semibold py-2 px-4 hover:bg-brand-steel/10">Cancel</Link>
+          <button type="submit" disabled={saving} className="bg-brand-navy text-background font-semibold px-6 py-2 rounded-md hover:opacity-90 disabled:opacity-50">
             {saving ? "Saving..." : "Save Changes"}
           </button>
         </div>
