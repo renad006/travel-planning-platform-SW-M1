@@ -1,24 +1,32 @@
 import Link from "next/link";
 import { serverGet } from "@/lib/api.server";
 import { EmptyState } from "@/components/ui/empty-state";
-import { Pagination } from "@/components/ui/pagination";
 import { ItineraryCard } from "@/features/itineraries/components/ItineraryCard";
 import { ItineraryDoodles } from "@/features/itineraries/components/ItineraryDoodles";
 import { Itinerary, PaginatedResponse } from "@/features/itineraries/api";
+
+const PAGE_SIZE = 10;
 
 export default async function MyItinerariesPage(props: {
   searchParams: Promise<{ page?: string }>;
 }) {
   const searchParams = await props.searchParams;
-  const page = Number(searchParams.page) || 1;
+  const page = Math.max(1, Number(searchParams.page) || 1);
 
-  let data: PaginatedResponse<Itinerary> = { items: [], page: 1, limit: 10, total: 0 };
+  let data: PaginatedResponse<Itinerary> = { items: [], page, limit: PAGE_SIZE, total: 0 };
   try {
     const res = await serverGet<PaginatedResponse<Itinerary>>(
-      `/api/itineraries?page=${page}&limit=10`
+      `/api/itineraries?page=${page}&limit=${PAGE_SIZE}`
     );
     if (Array.isArray(res)) {
-      data = { items: res, page: 1, limit: 10, total: res.length };
+      // The backend returned the full list, so page it here
+      const start = (page - 1) * PAGE_SIZE;
+      data = {
+        items: res.slice(start, start + PAGE_SIZE),
+        page,
+        limit: PAGE_SIZE,
+        total: res.length,
+      };
     } else {
       data = res;
     }
@@ -28,6 +36,13 @@ export default async function MyItinerariesPage(props: {
 
   const buttonStyles =
     "inline-flex items-center justify-center rounded-full bg-brand-maroon px-5 py-2 text-sm font-semibold text-white transition hover:opacity-90";
+  const pagerStyles =
+    "inline-flex items-center justify-center rounded-full border border-border bg-card px-4 py-2 text-sm font-semibold text-foreground transition hover:bg-muted";
+  const pagerOff =
+    "inline-flex items-center justify-center rounded-full border border-border px-4 py-2 text-sm font-semibold text-muted-foreground opacity-50";
+
+  const totalPages = Math.max(1, Math.ceil(data.total / (data.limit || PAGE_SIZE)));
+  const current = Math.min(Math.max(data.page || 1, 1), totalPages);
 
   return (
     <div className="relative isolate min-h-screen">
@@ -46,7 +61,7 @@ export default async function MyItinerariesPage(props: {
           </Link>
         </div>
 
-        {data.items.length === 0 ? (
+        {data.total === 0 ? (
           <div className="py-12">
             <EmptyState
               title="No itineraries yet"
@@ -58,6 +73,13 @@ export default async function MyItinerariesPage(props: {
               }
             />
           </div>
+        ) : data.items.length === 0 ? (
+          <div className="py-12 text-center">
+            <p className="text-muted-foreground">There are no itineraries on this page.</p>
+            <Link href="/itineraries" className={`${pagerStyles} mt-4`}>
+              Back to page 1
+            </Link>
+          </div>
         ) : (
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {data.items.map((itinerary) => (
@@ -66,15 +88,26 @@ export default async function MyItinerariesPage(props: {
           </div>
         )}
 
-        {data.total > 10 && (
-          <div className="mt-8 flex justify-center">
-            <Pagination
-              page={data.page}
-              limit={data.limit}
-              total={data.total}
-              hrefFor={(p) => `/itineraries?page=${p}`}
-            />
-          </div>
+        {totalPages > 1 && (
+          <nav aria-label="Pagination" className="mt-8 flex items-center justify-center gap-4">
+            {current > 1 ? (
+              <Link href={`/itineraries?page=${current - 1}`} className={pagerStyles}>
+                &larr; Previous
+              </Link>
+            ) : (
+              <span className={pagerOff}>&larr; Previous</span>
+            )}
+            <span className="text-sm text-muted-foreground">
+              Page {current} of {totalPages}
+            </span>
+            {current < totalPages ? (
+              <Link href={`/itineraries?page=${current + 1}`} className={pagerStyles}>
+                Next &rarr;
+              </Link>
+            ) : (
+              <span className={pagerOff}>Next &rarr;</span>
+            )}
+          </nav>
         )}
       </div>
     </div>

@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Patch, Post, Query } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Post, Query, UseGuards } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiCookieAuth,
@@ -11,6 +11,7 @@ import {
 } from '@nestjs/swagger';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { Public } from '../../common/decorators/public.decorator';
+import { OptionalJwtAuthGuard } from '../../common/guards/optional-jwt-auth.guard';
 import type { UserDocument } from '../../users/schemas/user.schema';
 import { SearchSharedItinerariesDto } from './dto/search-shared-itineraries.dto';
 import { SetVisibilityDto } from './dto/set-visibility.dto';
@@ -36,14 +37,17 @@ export class ItinerarySharingController {
   }
 
   @Public()
+  @UseGuards(OptionalJwtAuthGuard)
+  @ApiCookieAuth('access_token')
   @Get('shared-itineraries/:id')
   @ApiOperation({
-    summary: 'ITN-21: view a public itinerary read-only: author, days, activities and budget (guests allowed)',
+    summary:
+      'ITN-21 / GEN-10: view a public itinerary read-only: author, days, activities and budget (guests allowed). A hidden itinerary is visible only to its author and admins.',
   })
   @ApiOkResponse({ description: 'The public itinerary' })
-  @ApiNotFoundResponse({ description: 'Not found, private, or hidden' })
-  view(@Param('id') id: string) {
-    return this.service.viewPublic(id);
+  @ApiNotFoundResponse({ description: 'Not found, private, or hidden (unless you are its author or an admin)' })
+  view(@Param('id') id: string, @CurrentUser() viewer?: UserDocument | null) {
+    return this.service.viewPublic(id, viewer);
   }
 
   @Post('shared-itineraries/:id/clone')

@@ -21,6 +21,7 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { ActivityForm } from "./ActivityForm";
 import { BudgetForm } from "./BudgetForm";
 import { TransportForm } from "./TransportForm";
+import { LinkBookingForm } from "./LinkBookingForm";
 import { ChevronUp, ChevronDown, Trash2, MapPin, Plus, Wallet, Bus, Pencil, Hotel, Plane } from "lucide-react";
 
 const STRIPES = [
@@ -190,7 +191,7 @@ export function ItineraryDay({
               {day.notes && <p className="text-sm mt-1 [overflow-wrap:anywhere]">{day.notes}</p>}
               {day.groupDayCount > 1 && (
                 <p className="mt-1 text-xs font-semibold text-brand-maroon">
-                  {day.groupDayCount}-day stay in {day.city} · group subtotal: {formatMoney(day.groupBudgetSubtotal?.total)}
+                  {day.groupDayCount}-day stay in {day.city} &middot; group subtotal: {formatMoney(day.groupBudgetSubtotal?.total)}
                 </p>
               )}
             </>
@@ -383,6 +384,9 @@ export function ItineraryDay({
           )}
         </div>
       </div>
+
+      {/* ITN-27 (bonus): link a confirmed hotel/flight booking to this day */}
+      <LinkBookingForm itineraryId={itineraryId} dayId={day._id} entries={day.budgetEntries ?? []} onUpdate={onUpdate} />
 
       <ConfirmDialog open={showDeleteDay} title="Delete Day" description="Are you sure? This will delete all activities and budgets for this day." confirmLabel="Delete" onConfirm={() => { setShowDeleteDay(false); onDelete(day._id); }} onCancel={() => setShowDeleteDay(false)} />
       <ConfirmDialog open={!!deleteActId} title="Delete Activity" description="Remove this activity?" confirmLabel="Delete" onConfirm={handleDeleteActivity} onCancel={() => setDeleteActId(null)} />
