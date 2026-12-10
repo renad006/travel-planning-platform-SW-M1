@@ -12,6 +12,9 @@ import { Visibility } from './dto/set-visibility.dto';
 const DAY_MS = 24 * 60 * 60 * 1000;
 const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
+// Value of Role.ADMIN in common/enums/role.enum.ts
+const ADMIN_ROLE = 'admin';
+
 /**
  * What the public may see. An itinerary is public only if its owner made it public and an admin
  * has not hidden it (GEN-10: hidden content is visible only to its author and admins). Its author
@@ -145,16 +148,24 @@ export class ItinerarySharingService {
 
   /**
    * ITN-21: view one public itinerary, read-only: author, days, activities and budget.
-   * Private, hidden, unknown or ownerless itineraries are all a plain 404, so nothing leaks.
+   * Private, unknown or ownerless itineraries are a plain 404, so nothing leaks.
+   * GEN-10: a HIDDEN itinerary is a 404 too, except for its author and admins (`viewer`).
    * No user ids, emails or booking ids are returned.
    */
-  async viewPublic(itineraryId: string) {
+  async viewPublic(itineraryId: string, viewer?: UserDocument | null) {
     if (!Types.ObjectId.isValid(itineraryId)) throw new NotFoundException('Itinerary not found');
     const doc = await this.itineraryModel
-      .findOne({ _id: new Types.ObjectId(itineraryId), ...PUBLIC_FILTER })
+      .findOne({ _id: new Types.ObjectId(itineraryId), visibility: PUBLIC_FILTER.visibility })
       .lean()
       .exec();
     if (!doc) throw new NotFoundException('Itinerary not found');
+
+    if (doc.isHidden === true) {
+      const canSeeHidden =
+        !!viewer &&
+        (String(viewer.role) === ADMIN_ROLE || viewer._id.toString() === doc.userId.toString());
+      if (!canSeeHidden) throw new NotFoundException('Itinerary not found');
+    }
 
     const author = await this.userModel
       .findOne({ _id: doc.userId, status: AccountStatus.ACTIVE })
@@ -201,6 +212,7 @@ export class ItinerarySharingService {
       startDate: doc.startDate,
       daysCount: days.length,
       author: { name: author.name },
+      isHidden: doc.isHidden === true,
       days,
       // per currency; conversion to the viewer's currency comes with the FX rates module (ITN-18)
       budget: calculateDaysSubtotal(doc.days),

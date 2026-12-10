@@ -5,10 +5,24 @@ type Policies = {
   [key: string]: unknown;
 };
 
+// Handled together in the Baggage line, so they are not listed one by one
+const BAGGAGE_KEYS = ["extraBagPrice", "maxExtraBags"];
+
 function label(key: string) {
   return key
     .replace(/([A-Z])/g, " $1")
     .replace(/^./, (c) => c.toUpperCase());
+}
+
+function baggageText(policies: Policies): string | null {
+  const price = Number(policies.extraBagPrice);
+  const max = Number(policies.maxExtraBags);
+  if (policies.maxExtraBags === undefined && policies.extraBagPrice === undefined) return null;
+  if (!Number.isFinite(max) || max <= 0) return "No extra bags allowed";
+  const bags = `${max} bag${max === 1 ? "" : "s"}`;
+  return Number.isFinite(price)
+    ? `Extra bag: USD ${price.toFixed(2)} per bag, up to ${bags}`
+    : `Extra bags: up to ${bags}`;
 }
 
 export function PoliciesPanel({
@@ -25,9 +39,12 @@ export function PoliciesPanel({
     (a, b) => b.daysBeforeDeparture - a.daysBeforeDeparture,
   );
 
+  const baggage = baggageText(policies);
+
   const others = Object.entries(policies).filter(
     ([k, v]) =>
       k !== "cancellationTiers" &&
+      !BAGGAGE_KEYS.includes(k) &&
       (typeof v === "string" || typeof v === "number" || typeof v === "boolean"),
   );
 
@@ -57,8 +74,9 @@ export function PoliciesPanel({
         </div>
       )}
 
-      {others.length > 0 && (
+      {(baggage || others.length > 0) && (
         <ul className="space-y-1 text-muted-foreground">
+          {baggage && <li>{baggage}</li>}
           {others.map(([k, v]) => (
             <li key={k}>
               {label(k)}: <strong>{String(v)}</strong>

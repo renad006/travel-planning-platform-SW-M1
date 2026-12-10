@@ -1221,6 +1221,30 @@ airport is the same as the destination city.
 How the output was used: Used the generated hotels and flights pages with dates, tested
 in the browser, and added a friendly error for the same-airport case.
 ======================================================================================================
+======================================================================================================
+Date: 2026-12-10
+Student: Malak Haytham
+Tool: Claude
+Related Requirement: PAY-04
+Prompt: The checkout Policies box shows raw values like "Extra Bag Price: 30" and
+"Max Extra Bags: 3". Format them as readable text.
+How the output was used: Used the updated PoliciesPanel component that shows
+"Extra bag: USD 30.00 per bag, up to N bags" or "No extra bags allowed", and tested it in
+the browser on a flight checkout.
+=======================================================================================================
+=======================================================================================================
+Date: 2026-12-10
+Student: Malak Haytham
+Tool: Claude
+Related Requirement: ITN-21
+Prompt: My Itineraries crashes with "Functions cannot be passed directly to Client Components"
+once there are more than 10 itineraries, and page 2 shows the same cards. Also improve the
+doodles on that page.
+How the output was used: Replaced the pagination with plain links and paged the full list
+returned by the backend on the page itself. Rewrote the doodle strips as stacked tiles so
+they fill the page height.
+=========================================================================================================
+
 Date: 2026-11-06
 Student: Malak Elsadek
 Tool: Claude
