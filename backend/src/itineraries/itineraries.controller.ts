@@ -1,3 +1,5 @@
+import { readFile } from 'fs/promises';
+import { StoredFilesService } from '../stored-files/stored-files.service';
 import { 
   Body, Controller, Delete, Get, Param, Patch, Post, Query, Res,
   BadRequestException, UploadedFile, UseInterceptors 
@@ -54,7 +56,10 @@ const activityImageUploadOptions: MulterOptions = {
 @ApiUnauthorizedResponse({ description: 'Not logged in' })
 @Controller('itineraries')
 export class ItinerariesController {
-  constructor(private readonly service: ItinerariesService) {}
+  constructor(
+  private readonly service: ItinerariesService,
+  private readonly storedFiles: StoredFilesService,
+) {}
 
   // --- Phase 1 Endpoints ---
   @Post()
@@ -178,17 +183,19 @@ export class ItinerariesController {
   @ApiConsumes('multipart/form-data')
   @ApiBody({ schema: { type: 'object', properties: { file: { type: 'string', format: 'binary' } } } })
   @UseInterceptors(FileInterceptor('file', activityImageUploadOptions))
-  uploadActivityImage(
-    @CurrentUser() user: UserDocument, 
-    @Param('id') id: string, 
-    @Param('dayId') dayId: string, 
-    @Param('activityId') activityId: string,
-    @UploadedFile() file: Express.Multer.File
-  ) {
-    if (!file) throw new BadRequestException('No image provided');
-    const imageUrl = `/uploads/activities/${file.filename}`;
-    return this.service.addImageToActivity(user._id.toString(), id, dayId, activityId, imageUrl);
-  }
+  async uploadActivityImage(
+  @CurrentUser() user: UserDocument,
+  @Param('id') id: string,
+  @Param('dayId') dayId: string,
+  @Param('activityId') activityId: string,
+  @UploadedFile() file: Express.Multer.File,
+) {
+  if (!file) throw new BadRequestException('No image provided');
+  // keep a copy in MongoDB so the image shows on every machine
+  await this.storedFiles.save('activities', file.filename, await readFile(file.path));
+  const imageUrl = `/uploads/activities/${file.filename}`;
+  return this.service.addImageToActivity(user._id.toString(), id, dayId, activityId, imageUrl);
+}
 
   @Delete(':id/days/:dayId/activities/:activityId/images')
   @ApiOperation({ summary: 'ITN-12: remove an image from an activity' })
