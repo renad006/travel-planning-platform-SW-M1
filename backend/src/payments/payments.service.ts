@@ -193,7 +193,7 @@ export class PaymentsService {
       }
     }
 
-    const currency = this.config.get<string>('defaultCurrency') ?? 'USD';
+    const currency = this.config.get<string>('defaultCurrency') ?? 'EGP';
 
     const intent = await stripe.paymentIntents.create(
       {
@@ -234,7 +234,7 @@ export class PaymentsService {
     // no assertPayable / no policiesAcceptedAt check: policies were already accepted on the
     // original booking and the booking stays Confirmed throughout a change
 
-    const currency = this.config.get<string>('defaultCurrency') ?? 'USD';
+    const currency = this.config.get<string>('defaultCurrency') ?? 'EGP';
 
     const intent = await stripe.paymentIntents.create(
       {

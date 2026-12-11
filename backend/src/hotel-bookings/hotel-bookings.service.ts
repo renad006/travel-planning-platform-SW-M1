@@ -77,7 +77,7 @@ export class HotelBookingsService
 
   /** PAY-04: the one platform currency, read from the same config as Payments. */
   private get platformCurrency(): string {
-    return this.config.get<string>('defaultCurrency') ?? 'USD';
+    return this.config.get<string>('defaultCurrency') ?? 'EGP';
   }
 
   onModuleInit() {

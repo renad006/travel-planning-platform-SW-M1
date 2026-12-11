@@ -277,7 +277,7 @@ export class FlightBooking {
 
   //  money (PAY-04: one platform currency) 
 
-  @Prop({ type: String, default: 'USD', uppercase: true, trim: true })
+  @Prop({ type: String, default: 'EGP', uppercase: true, trim: true })
   currency: string;
 
   @Prop({ type: Number, required: true, min: 0 })
