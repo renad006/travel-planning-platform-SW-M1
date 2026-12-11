@@ -35,7 +35,7 @@ export class User {
   @Prop({ trim: true })
   phone?: string;
 
-  @Prop({ trim: true, uppercase: true, default: 'USD' })
+  @Prop({ trim: true, uppercase: true, default: 'EGP' })
   preferredCurrency: string;
 
   // ACC-07a / ACC-13: temporary password must be replaced at next login

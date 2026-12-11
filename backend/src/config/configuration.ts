@@ -20,7 +20,7 @@ export default () => ({
     secretKey: process.env.STRIPE_SECRET_KEY,
     webhookSecret: process.env.STRIPE_WEBHOOK_SECRET,
   },
-  defaultCurrency: process.env.DEFAULT_CURRENCY ?? 'USD',
+  defaultCurrency: process.env.DEFAULT_CURRENCY ?? 'EGP',
 
   // GEN-01-B: SMTP settings (use an Ethereal test inbox in development)
   mail: {

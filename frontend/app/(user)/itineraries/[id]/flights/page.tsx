@@ -44,7 +44,7 @@ function FlightRow({ f }: { f: SearchFlight }) {
         <p className="text-xs text-muted-foreground">{duration(f.durationMinutes)}</p>
       </div>
       <p className="text-lg font-bold text-brand-maroon">
-        from USD {f.minPrice.toFixed(2)}
+        from EGP {f.minPrice.toFixed(2)}
       </p>
     </Link>
   );
