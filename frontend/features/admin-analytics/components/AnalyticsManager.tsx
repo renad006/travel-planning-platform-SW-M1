@@ -213,7 +213,7 @@ export function AnalyticsManager() {
             </table>
           </div>
           <p className="text-xs text-brand-coffee">
-            Revenue is paid bookings minus refunds, in the platform currency (USD). The date range applies to the
+            Revenue is paid bookings minus refunds, in the platform currency (EGP). The date range applies to the
             payment date.
           </p>
         </>

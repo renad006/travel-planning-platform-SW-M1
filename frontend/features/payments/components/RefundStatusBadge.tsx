@@ -32,7 +32,7 @@ type Props = {
   className?: string;
 };
 
-export function RefundStatusBadge({ detail = true, className, refundId, currency = "USD", ...given }: Props) {
+export function RefundStatusBadge({ detail = true, className, refundId, currency = "EGP", ...given }: Props) {
   const [loaded, setLoaded] = useState<Props | null>(null);
   const [failed, setFailed] = useState(false);
 

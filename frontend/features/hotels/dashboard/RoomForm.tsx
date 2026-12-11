@@ -65,7 +65,7 @@ export function RoomForm({ hotelId, room }: { hotelId: string; room?: Room }) {
       {!room && input("type", "Type")}
       {input("beds", "Beds", "numeric")}
       {input("maxOccupancy", "Maximum guests", "numeric")}
-      {input("pricePerNight", "Price per night (USD)", "decimal")}
+      {input("pricePerNight", "Price per night (EGP)", "decimal")}
       <div className="flex flex-col gap-3 sm:col-span-3">
         <SaveErrors errors={errors} />
         <div className={formActions}>

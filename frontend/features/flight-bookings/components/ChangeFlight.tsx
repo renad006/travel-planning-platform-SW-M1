@@ -22,7 +22,7 @@ function message(e: unknown): string {
   return "Something went wrong. Check your connection and try again.";
 }
 
-/** "Pay USD 40.00" / "Refund USD 25.00" / "Same price". */
+/** "Pay EGP 40.00" / "Refund EGP 25.00" / "Same price". */
 function DifferenceBadge({ diff, currency }: { diff: FareDifference; currency: string }) {
   const text =
     diff.direction === "pay"
