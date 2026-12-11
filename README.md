@@ -146,17 +146,51 @@ Use `lib/api.ts` instead of `fetch`, use design tokens, use `ConfirmDialog` for 
 - **Idempotency**: all Stripe PaymentIntent/Refund calls use per-flow idempotency keys 
   to prevent duplicate charges or refunds on retry or webhook redelivery.
 
-## Itineraries & Integration (Member 6)
+## Itineraries, Activities & Integration (Member 6)
 
+### Backend API (Milestone 1)
 - **Itinerary CRUD** (`/api/itineraries`): Create, list, edit, and delete itineraries (ITN-01, ITN-03). Private by default. Enforces strict ownership (non-owners get 404).
 - **Days Management** (`/api/itineraries/:id/days`): Add days (max 60), edit city/notes, delete days (auto-renumbers), and reorder days (ITN-05, 07, 08). Calendar dates are automatically calculated based on the itinerary start date.
-- **Budget Subtotals** (ITN-09): Calculates `groupDayCount` and `groupBudgetSubtotal` for consecutive days in the same city using Member 3's `ItineraryBudgetService`.
+- **Grouping & Budget Subtotals** (ITN-09): Groups consecutive days in the same city and calculates `groupDayCount` and `groupBudgetSubtotal` by integrating with Member 3's `ItineraryBudgetService`.
 - **Activities** (`/api/itineraries/:id/days/:dayId/activities`): Add, edit, and delete activities with optional costs (ITN-10). Requires a currency if a cost is provided.
 - **Images** (`/api/itineraries/:id/days/:dayId/activities/:activityId/images`): Upload and remove JPG/PNG images for activities (ITN-12, GEN-08).
 - **Integration Search**:
-  - `GET /api/itineraries/:id/flights`: Search flights from the city of Day 1, including round-trip default dates (ITN-26).
+  - `GET /api/itineraries/:id/flights`: Search flights from Day 1's city, calculating round-trip default dates (ITN-26).
   - `GET /api/itineraries/:id/hotels`: Search hotels for a specific contiguous city group's dates (ITN-25).
-- **Admin Moderation**: Includes the `isHidden` boolean field (default false) on the schema for Member 7's admin dashboard (GEN-10).
+- **Admin Moderation**: Added the `isHidden` boolean field (default false) to the Itinerary schema for Member 7's admin dashboard (GEN-10).
+
+### Frontend (Milestone 2)
+- **My Itineraries (`/itineraries`)**: Dynamic SSR page with pagination, empty states, and API integration to list, create, and delete private trips (ITN-01, ITN-03).
+- **Itinerary Editor (`/itineraries/[id]/edit`)**: A massive interactive Client Component featuring:
+  - Day management (add, delete, reorder using Up/Down buttons for ITN-08).
+  - Visual grouping of consecutive same-city days (ITN-09).
+  - Full Activity CRUD with optional image uploads using Member 1's shared `<ImageUploader />` (ITN-10, ITN-12).
+  - Daily Budget and Transport cost forms, dynamically recalculating the Trip Budget Summary via Member 3's backend (ITN-14, ITN-16, ITN-18).
+  - A Public/Private visibility toggle (ITN-20).
+  - Mobile-responsive layout (GEN-16) and an **Export PDF** button (ITN-28 Bonus).
+- **Integration Pages**: 
+  - `/itineraries/[id]/hotels`: Reuses Member 4's `<HotelSearchResults />`.
+  - `/itineraries/[id]/flights`: Reuses Member 2's `<AirportPicker />` to search flights.
+- **Public Explore (`/explore` & `/explore/[id]`)**: 
+  - Dynamic SSR search page for public itineraries (ITN-21).
+  - ISR read-only detail page to view public trips.
+  - Implemented the **Clone** feature to copy a public trip into the user's private account.
+- **Shared Components Built**: 
+  - `<ItineraryCard />`: Upgraded to support a `variant="public"` prop (used by Member 7 on the Author Page).
+  - `<CloneButton />`
+  - `<AdminModerationButtons />`: A reusable UI component for direct admin hiding/deleting across posts, comments, and itineraries (GEN-10).
+
+### Cross-Team Bug Fixes (Final T6 Testing)
+During final testing, Member 6 was assigned to test the Blog/Community module (Member 7) and ended up taking over and fixing all 9 major bugs found:
+- Fixed the image uploader to correctly support up to 5 images and handle removals (BLG-10).
+- Added frontend ownership checks so users cannot edit other users' posts (BLG-04).
+- Fixed guest redirects (`returnTo`) for comments and reports (ACC-10).
+- Fixed the Author Profile page to correctly fetch and filter public itineraries using the new `variant="public"` card (BLG-12).
+- Added direct Admin Hide/Delete buttons to posts, comments, and itineraries (GEN-10).
+- Fixed the backend data consistency bug where admin comment deletion did not decrement the Post's `commentCount` (GEN-10).
+- Updated the backend to hide deactivated users' posts from the public feed and mask their names as "Deleted user" in comments (ACC-12).
+- Fixed the "Attach Itinerary" dropdown on the Edit Post page (BLG-13).
+- Added the missing Favourite/Save button to public itineraries (BON-02).
 
 
 ## Blog and Community (Member 7)
