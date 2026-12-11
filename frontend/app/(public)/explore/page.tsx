@@ -4,6 +4,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { ItineraryCard } from "@/features/itineraries/components/ItineraryCard";
 import { PublicItinerary, PaginatedResponse } from "@/features/itineraries/api";
 import { Search } from "lucide-react";
+import { ExploreDoodles } from "@/features/itineraries/components/ExploreDoodles"; 
 
 type SearchParams = {
   keyword?: string;
@@ -55,12 +56,17 @@ export default async function PublicItinerariesPage(props: {
   const inputClass =
     "w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring";
 
-  return (
-    <div className="container mx-auto py-10 px-4 max-w-5xl">
-      <div className="mb-8 text-center">
-        <h1 className="text-4xl font-bold text-foreground">Explore Public Itineraries</h1>
-        <p className="text-muted-foreground mt-2">Get inspired by trips planned by other travelers.</p>
-      </div>
+     return (
+    <div className="relative isolate min-h-screen">
+      <ExploreDoodles />
+
+      {/* This container holds ALL the content and sits above the background */}
+      <div className="relative z-10 container mx-auto py-10 px-4 max-w-5xl">
+        
+        <div className="mb-8 text-center">
+          <h1 className="text-4xl font-bold text-brand-navy">Explore Public Itineraries</h1>
+          <p className="text-brand-steel mt-2">Get inspired by trips planned by other travelers.</p>
+        </div>
 
       {/* Search Form (ITN-21: keyword matches title, country or city; duration min/max) */}
       <form
@@ -114,8 +120,9 @@ export default async function PublicItinerariesPage(props: {
               Next &rarr;
             </Link>
           )}
-        </nav>
-      )}
+       </nav>
+        )}
+
+      </div> 
     </div>
-  );
-}
+  );}
