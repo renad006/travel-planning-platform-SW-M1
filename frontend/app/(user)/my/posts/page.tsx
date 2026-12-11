@@ -8,7 +8,6 @@ import { useAuth } from "@/lib/auth";
 import { Post } from '@/features/blog/types';
 
 // 1. Custom Background Component
-// Decorative doodles for the My Posts page
 const MyPostsDoodles = () => {
   const CSS = `
     @keyframes itn-float { 0%,100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-10px) rotate(3deg); } }
@@ -26,7 +25,6 @@ const MyPostsDoodles = () => {
   `;
   const stripStyle = { width: "calc((100% - 64rem) / 2)" } as const;
 
-  // Icons (scaled up slightly with transform="scale(1.5)")
   function Heart({ x, y, delay }: { x: number; y: number; delay?: string }) {
     return (
       <g transform={`translate(${x} ${y}) scale(1.5)`}>
@@ -207,8 +205,7 @@ export default function MyPostsPage() {
   if (loading) return <div className="p-10 text-center text-brand-steel">Loading your posts...</div>;
 
   return (
-    // Add relative isolate for background
-       <div className="relative isolate min-h-screen">
+    <div className="relative isolate min-h-screen">
       <MyPostsDoodles />
 
       <div className="relative z-10 container mx-auto p-6 max-w-5xl mt-8">
@@ -248,15 +245,31 @@ export default function MyPostsPage() {
                   <tr 
                     key={post._id} 
                     onClick={() => {
+                      if (post.isHidden) return;
                       if (post.status === "Draft") setDraftToView(post);
                       else router.push(`/blog/${post._id}`);
                     }}
-                    className="group cursor-pointer border-b border-brand-steel/20 hover:bg-brand-tan/10 transition-all duration-200 hover:scale-[1.01]"
+                    className={`group border-b border-brand-steel/20 transition-all duration-200 ${
+                      post.isHidden 
+                        ? "opacity-60 cursor-not-allowed bg-brand-steel/5" 
+                        : "cursor-pointer hover:bg-brand-tan/10 hover:scale-[1.01]"
+                    }`}
                   >
                     <td className="p-4 text-brand-coffee font-medium relative">
-                      <div className="truncate max-w-[200px]">{post.title}</div>
+                      <div className="flex items-center gap-2">
+                        <span className="truncate max-w-[200px]">{post.title}</span>
+                        {post.isHidden && (
+                          <span className="bg-brand-maroon/10 text-brand-maroon text-[10px] font-bold px-2 py-0.5 rounded-full uppercase whitespace-nowrap">
+                            Hidden
+                          </span>
+                        )}
+                      </div>
                       <span className="absolute -top-2 left-4 bg-brand-navy text-background text-[10px] font-bold px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none z-10 hidden md:block shadow-md">
-                        {post.status === "Draft" ? "This post is not published yet" : "Click to view post"}
+                        {post.isHidden 
+                          ? "This post has been hidden by an admin" 
+                          : post.status === "Draft" 
+                          ? "This post is not published yet" 
+                          : "Click to view post"}
                       </span>
                     </td>
                     <td className="p-4">
@@ -336,7 +349,7 @@ export default function MyPostsPage() {
           </div>
         )}
 
-        {/* Delete Modal (With Custom SVG Icon) */}
+        {/* Delete Modal */}
         {postToDelete && (
           <div className="fixed inset-0 bg-brand-navy/40 backdrop-blur-sm flex items-center justify-center z-50 p-4">
             <div className="bg-background border-2 border-brand-tan rounded-xl p-8 max-w-md w-full shadow-2xl">
@@ -365,7 +378,7 @@ export default function MyPostsPage() {
           </div>
         )}
 
-        {/* Toast Notification (With Custom SVG Icon) */}
+        {/* Toast Notification */}
         {showToast && (
           <div className="fixed inset-0 flex items-center justify-center z-[100] pointer-events-none">
             <div className="bg-brand-navy text-background px-8 py-4 rounded-xl shadow-2xl flex items-center gap-3 animate-in fade-in zoom-in duration-300 pointer-events-auto border border-brand-steel/50">
