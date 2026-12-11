@@ -9,6 +9,7 @@ import { seedFlights } from './seed-eval-flights';
 import { seedHotels } from './seed-eval-hotels';
 import { seedItineraries } from './seed-eval-itineraries';
 import { seedBlog } from './seed-eval-blog';
+import { seedAdmin } from './seed-eval-admin';
 
 // Everything the evaluation seed creates is recognisable by this email domain,
 // so reset-evaluation.ts can delete exactly these records and nothing else.
@@ -93,6 +94,7 @@ async function run() {
     await seedHotels(ctx);
     await seedItineraries(ctx);
     await seedBlog(ctx);
+    await seedAdmin(ctx);
   } finally {
     await app.close();
   }
