@@ -147,6 +147,7 @@ During final testing, Member 3 was assigned to test the Hotels module (Member 4)
 - **Hotel bookings** (`/api/hotel-bookings`): Book several rooms in one reservation (HTL-16). A unique room-and-night lock prevents double booking. Rooms are held for 10 minutes and a job releases expired holds (HTL-18). Payments confirms the booking with a unique `HTL-` reference (HTL-17). Upcoming, Past and Cancelled lists (HTL-20).
 - **Cancellation** (`GET .../refund-preview`, `POST .../cancel`): The user sees the refund, then cancels before check-in. The rooms are released and Payments creates the refund (HTL-21).
 - **Moderator view** (`GET /api/hotels/:id/reservations`): Reservations of the moderator's own hotel only (HTL-22).
+- **Reviews** (`/api/hotel-bookings/:id/review`, `/api/hotels/:id/reviews`): After a Completed stay, the guest rates it 1 to 5 with an optional review and can edit or delete it (HTL-23). The hotel page shows the average rating and the reviews, newest first (HTL-24). The hotel's moderator can reply (`POST /api/reviews/:id/reply`, HTL-26, bonus).
 - **Bonus:** Link a booking to an itinerary day (ITN-27, `/api/itineraries/:id/days/:dayId/bookings`) and favourites (BON-02, `/api/favourites`).
 - **Frontend pages** (`frontend/features/hotels`):
   - `/hotels` and `/hotels/[id]`: search with filters, hotel details, free rooms, reviews and the favourite button (HTL-02, HTL-11, HTL-12, HTL-15).
