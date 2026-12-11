@@ -21,7 +21,7 @@ function baggageText(policies: Policies): string | null {
   if (!Number.isFinite(max) || max <= 0) return "No extra bags allowed";
   const bags = `${max} bag${max === 1 ? "" : "s"}`;
   return Number.isFinite(price)
-    ? `Extra bag: USD ${price.toFixed(2)} per bag, up to ${bags}`
+    ? `Extra bag: EGP ${price.toFixed(2)} per bag, up to ${bags}`
     : `Extra bags: up to ${bags}`;
 }
 

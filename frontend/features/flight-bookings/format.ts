@@ -2,7 +2,7 @@ import { formatInZone } from "@/lib/format";
 import type { FlightBookingStatus, PassengerType, SegmentView } from "./types";
 
 /** PAY-04: single platform currency (backend default). Booking responses carry their own `currency`. */
-export const PLATFORM_CURRENCY = "USD";
+export const PLATFORM_CURRENCY = "EGP";
 
 /** GEN-06: a segment time in its airport's own time zone. */
 export function segmentTime(utc: string, timeZone: string): string {
