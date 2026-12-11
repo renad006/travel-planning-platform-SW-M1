@@ -7,6 +7,7 @@ import { Role } from '../common/enums/role.enum';
 import { User } from '../users/schemas/user.schema';
 import { seedFlights } from './seed-eval-flights';
 import { seedHotels } from './seed-eval-hotels';
+import { seedItineraries } from './seed-eval-itineraries';
 
 // Everything the evaluation seed creates is recognisable by this email domain,
 // so reset-evaluation.ts can delete exactly these records and nothing else.
@@ -89,6 +90,7 @@ async function run() {
     // C2-C8 are added here in the next steps
     await seedFlights(ctx);
     await seedHotels(ctx);
+    await seedItineraries(ctx);
   } finally {
     await app.close();
   }
