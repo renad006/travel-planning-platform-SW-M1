@@ -16,7 +16,6 @@ type SearchParams = {
 const LIMIT = 10;
 const FILTER_KEYS = ["keyword", "minDays", "maxDays"] as const;
 
-// Empty form fields arrive as "" and must not be sent to the backend.
 const clean = (value?: string) => value?.trim() || undefined;
 
 function pageHref(sp: SearchParams, page: number) {
@@ -39,13 +38,13 @@ export default async function PublicItinerariesPage(props: {
   try {
     const res = await serverGet<PaginatedResponse<PublicItinerary>>("/api/shared-itineraries", {
       params: {
-        q: clean(searchParams.keyword), // ITN-21: the backend field is "q" and matches title, country or city
+        q: clean(searchParams.keyword),
         minDays: clean(searchParams.minDays),
         maxDays: clean(searchParams.maxDays),
         page,
         limit: LIMIT,
       },
-      auth: false, // Public page!
+      auth: false,
     });
     data = Array.isArray(res) ? { items: res, page: 1, limit: LIMIT, total: res.length } : res;
   } catch (error) {
@@ -56,11 +55,10 @@ export default async function PublicItinerariesPage(props: {
   const inputClass =
     "w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring";
 
-     return (
+  return (
     <div className="relative isolate min-h-screen">
       <ExploreDoodles />
 
-      {/* This container holds ALL the content and sits above the background */}
       <div className="relative z-10 container mx-auto py-10 px-4 max-w-5xl">
         
         <div className="mb-8 text-center">
@@ -68,61 +66,65 @@ export default async function PublicItinerariesPage(props: {
           <p className="text-brand-steel mt-2">Get inspired by trips planned by other travelers.</p>
         </div>
 
-      {/* Search Form (ITN-21: keyword matches title, country or city; duration min/max) */}
-      <form
-        method="GET"
-        action="/explore"
-        className="bg-card p-6 rounded-xl border border-border shadow-sm mb-8 flex flex-col sm:flex-row gap-4 items-end"
-      >
-        <div className="flex-1 w-full">
-          <label htmlFor="keyword" className="text-xs font-semibold mb-1 block">Keyword</label>
-          <input id="keyword" name="keyword" defaultValue={searchParams.keyword} placeholder="Title, country, or city..." className={inputClass} />
-        </div>
-        <div className="w-full sm:w-24">
-          <label htmlFor="minDays" className="text-xs font-semibold mb-1 block">Min Days</label>
-          <input id="minDays" type="number" name="minDays" defaultValue={searchParams.minDays} min="1" className={inputClass} />
-        </div>
-        <div className="w-full sm:w-24">
-          <label htmlFor="maxDays" className="text-xs font-semibold mb-1 block">Max Days</label>
-          <input id="maxDays" type="number" name="maxDays" defaultValue={searchParams.maxDays} min="1" className={inputClass} />
-        </div>
-        <button type="submit" className="rounded-full bg-brand-maroon px-6 py-2 text-sm font-semibold text-white flex items-center gap-2">
-          <Search className="h-4 w-4" /> Search
-        </button>
-      </form>
+        <form
+          method="GET"
+          action="/explore"
+          className="bg-background p-6 rounded-xl border border-brand-steel/30 shadow-sm mb-8 flex flex-col sm:flex-row gap-4 items-end"
+        >
+          <div className="flex-1 w-full">
+            <label htmlFor="keyword" className="text-xs font-semibold text-brand-navy mb-1 block">Keyword</label>
+            <input id="keyword" name="keyword" defaultValue={searchParams.keyword} placeholder="Title, country, or city..." className={inputClass} />
+          </div>
+          <div className="w-full sm:w-24">
+            <label htmlFor="minDays" className="text-xs font-semibold text-brand-navy mb-1 block">Min Days</label>
+            <input id="minDays" type="number" name="minDays" defaultValue={searchParams.minDays} min="1" className={inputClass} />
+          </div>
+          <div className="w-full sm:w-24">
+            <label htmlFor="maxDays" className="text-xs font-semibold text-brand-navy mb-1 block">Max Days</label>
+            <input id="maxDays" type="number" name="maxDays" defaultValue={searchParams.maxDays} min="1" className={inputClass} />
+          </div>
+          <button type="submit" className="rounded-full bg-brand-maroon px-6 py-2 text-sm font-semibold text-background flex items-center gap-2 hover:opacity-90 transition-all hover:scale-105">
+            <Search className="h-4 w-4" /> Search
+          </button>
+        </form>
 
-      {/* Results */}
       {data.items.length === 0 ? (
-        <div className="py-12">
-          <EmptyState title="No itineraries found" description="Try adjusting your search filters." />
-        </div>
-      ) : (
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {data.items.map((itinerary) => (
-            <div key={itinerary.id} className="relative group">
-              <ItineraryCard itinerary={itinerary} variant="public" />
-              <Link href={`/explore/${itinerary.id}`} aria-label={`Open ${itinerary.title}`} className="absolute inset-0 z-10" />
-            </div>
-          ))}
-        </div>
-      )}
+  <div className="py-12">
+    <EmptyState title="No itineraries found" description="Try adjusting your search filters." />
+  </div>
+) : (
+  <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+    {data.items.map((itinerary) => (
+      <ItineraryCard key={itinerary.id} itinerary={itinerary} variant="public" />
+    ))}
+  </div>
+)}
 
-      {totalPages > 1 && (
-        <nav aria-label="Pagination" className="mt-8 flex items-center justify-center gap-6 text-sm">
-          {page > 1 && (
-            <Link href={pageHref(searchParams, page - 1)} className="text-brand-maroon font-semibold hover:underline">
-              &larr; Previous
-            </Link>
-          )}
-          <span className="text-muted-foreground">Page {page} of {totalPages}</span>
-          {page < totalPages && (
-            <Link href={pageHref(searchParams, page + 1)} className="text-brand-maroon font-semibold hover:underline">
-              Next &rarr;
-            </Link>
-          )}
-       </nav>
+        {totalPages > 1 && (
+          <nav aria-label="Pagination" className="mt-12 flex items-center justify-center gap-6 text-sm">
+            {page > 1 && (
+              <Link 
+                href={pageHref(searchParams, page - 1)} 
+                className="group flex items-center gap-2 text-brand-navy font-semibold hover:text-brand-maroon transition-colors"
+              >
+                <span className="transition-transform duration-200 group-hover:-translate-x-1">←</span>
+                Previous
+              </Link>
+            )}
+            <span className="text-brand-steel font-medium">Page {page} of {totalPages}</span>
+            {page < totalPages && (
+              <Link 
+                href={pageHref(searchParams, page + 1)} 
+                className="group flex items-center gap-2 text-brand-navy font-semibold hover:text-brand-maroon transition-colors"
+              >
+                Next
+                <span className="transition-transform duration-200 group-hover:translate-x-1">→</span>
+              </Link>
+            )}
+          </nav>
         )}
 
       </div> 
     </div>
-  );}
+  );
+}
