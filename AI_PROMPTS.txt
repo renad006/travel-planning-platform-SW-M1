@@ -411,6 +411,16 @@ as a type there and the project's TypeScript settings require type-only
 imports for that.
 ================================================
 ================================================
+Date: 2026-11-28
+Student: Arwa
+Tool: Claude
+Related Requirement: FLT-01 to FLT-30 (Frontend Integration)
+Prompt:
+Help me build the Next.js Airline Dashboard for Member 2. I need a flights list with status badges (Scheduled/Cancelled/Departed), filters, a "Create Flight" form, a "Manage" page to add/edit cabins and cancel flights, and a Bookings page with a CSV download button.
+How the output was used:
+Built the frontend pages, connected them to my backend endpoints using the httpOnly cookies for auth, and verified that all data (seats, statuses, times) displays correctly. Tested the CSV download and cabin error handling in the browser.
+================================================
+================================================
 Date: 2026-11-11
 Student: Suha 
 Tool: Claude
@@ -922,7 +932,319 @@ test-mode PaymentIntents/Refunds via the actual webhook (not simulated): a "pay"
 change ($50 difference) completed and applied correctly; a "refund" change ($100 fare 
 drop) applied instantly
 ================================================
+================================================================================
+Date: 2026-12-01
+Student: Malak Haytham
+Tool: Claude
+Related Requirement: PAY-01, PAY-02, PAY-03, PAY-04
+Prompt:
+Extract my Member 5 tasks from the Milestone 2 frontend division document and
+the team notes, then help me build the checkout page: policies acceptance,
+Stripe Payment Element, retry on failure, hold expiry countdown, and a result
+step that waits for the booking to be confirmed.
+How the output was used:
+Used the task list to order my work. Used the generated CheckoutFlow,
+StripePayForm, PoliciesPanel and RefundStatusBadge components as the base for
+the checkout feature, then reviewed them, ran eslint and tsc, and tested them
+against the real backend.
+================================================================================
+
+================================================================================
+Date: 2026-12-02
+Student: Malak Haytham
+Tool: Claude
+Related Requirement: PAY-01
+Prompt:
+My payment shows "Still processing" and the booking stays pending. The Stripe
+CLI listener shows no events. How do I forward webhook events to the backend?
+How the output was used:
+Learned that the webhook is the only thing that confirms the booking, that
+stripe listen needs the --events flag, and that STRIPE_WEBHOOK_SECRET in the
+backend .env must match the secret printed by the listener. Fixed my local
+setup and re-tested until the booking became Confirmed.
+================================================================================
+
+================================================================================
+Date: 2026-12-02
+Student: Malak Haytham
+Tool: Claude
+Related Requirement: PAY-01, PAY-02
+Prompt:
+The checkout page shows empty policies. This is the JSON returned by
+GET /api/hotel-bookings/:id. Fix the policies panel so it displays the
+cancellation tiers.
+How the output was used:
+Found that the data is in policiesSnapshot with cancellationTiers
+(daysBeforeDeparture, refundPercentage). Used the rewritten PoliciesPanel and
+updated the types and CheckoutFlow to read policiesSnapshot.
+================================================================================
+
+================================================================================
+Date: 2026-12-02
+Student: Malak Haytham
+Tool: Claude
+Related Requirement: PAY-01, PAY-03
+Prompt:
+Build the payment detail page that shows the amount, status, booking link and
+refund status for a payment.
+How the output was used:
+Used the generated PaymentDetail component and the /payments/[id] page, then
+checked the types, lint and the page against a real payment.
+================================================================================
+================================================================================
+Date: 2026-12-02
+Student: Malak Haytham
+Tool: Claude
+Related Requirement: PAY-03
+Prompt:
+Show the refund status on the cancelled hotel reservation page and build a
+payment detail page. The cancelled booking JSON has paymentId and refundId.
+How the output was used:
+Used the generated PaymentDetail page and placed RefundStatusBadge (with the
+booking's refundId) on the reservation page. Added paymentId and refundId to
+the Reservation type. Tested by cancelling a confirmed booking: 50% tier gave
+a $361.50 refund shown as Refunded.
+================================================================================
+================================================================================
+Date: 2026-12-03
+Student: Malak Haytham
+Tool: Claude
+Related Requirement: HTL-23, HTL-24, GEN-09
+Prompt:
+Build the hotel reviews frontend: a "Write review" component for a Completed
+reservation (rating 1-5, text max 1000, edit, delete with confirm) and a
+reviews section for the hotel page (average, count, newest first, pagination,
+Report button, "Deleted user" label). The backend returns
+{avgRating, ratingCount, reviews: {items, total, page, limit}}.
+How the output was used:
+Used the generated WriteReview, HotelReviews, ReviewForm and star components,
+then plugged them into the reservation page and the hotel details page
+placeholders. Checked with tsc and eslint, and tested against the real backend.
+================================================================================
+================================================================================
+Date: 2026-12-03
+Student: Malak Haytham
+Tool: Claude
+Related Requirement: PAY-01
+Prompt: Clicking "Continue to payment" twice (or reloading the checkout page) 
+gave "Duplicate value: this record already exists". How should createPayment 
+handle a booking that already has a pending payment?
+How the output was used: Changed createPayment in payments.service.ts to 
+reuse the open pending PaymentIntent for the booking (returning its client 
+secret), to throw 409 if the intent already succeeded, and to create a new 
+intent with a unique idempotency key only when no usable one exists. 
+Tested manually.
 ================================================
+================================================
+Date: 2026-12-04
+Student: Malak Haytham
+Tool: Claude
+Related Requirement: ACC-14, ACC-15, ACC-16, ACC-07a
+Prompt: Build the admin Accounts page in Next.js against the real backend: 
+paginated table with search and role/status filters, suspend and reactivate 
+with a confirm dialog, and admin password reset that shows the temporary 
+password once.
+How the output was used: Created features/admin-accounts (types, api client, 
+AccountsManager) and app/dashboard/admin/accounts/page.tsx. Tested manually 
+against the backend. Sidebar and home links are added in a separate commit.
+===============================================================
+================================================================
+Date: 2026-12-04
+Student: Malak Haytham
+Tool: Claude
+Related Requirement: ACC-13, FLT-01, HTL-01
+Prompt: Build the admin pages for creating a moderator linked to one airline 
+or hotel, and for creating an airline and a hotel, against the real backend 
+(POST /api/admin/moderators, POST /api/airlines, POST /api/hotels), with 
+validation and backend error messages.
+How the output was used: Created features/admin-providers (types, 
+api client, CreateModeratorForm, CreateProviderForms) and the 
+pages /dashboard/admin/moderators and /dashboard/admin/providers/new. 
+Tested manually: temporary password shown once, duplicate email error, country 
+and city dropdowns. Sidebar links are added in a separate commit.
+====================================================================
+====================================================================
+Date: 2026-12-04
+Student: Malak Haytham
+Tool: Claude
+Related Requirement: ACC-15
+Prompt: The admin page needs to reactivate airlines, but GET /api/airlines only 
+lists active airlines. Add an admin-only list of all airlines, following the 
+existing GET /api/admin/hotels pattern.
+How the output was used: Added listAirlines in AdminService and 
+GET /api/admin/airlines in AdminController, reusing the injected Airline model 
+and PaginationQueryDto. Marked as an extra endpoint in Swagger. Tested deactivate, 
+list and reactivate in Swagger.
+=====================================================================
+======================================================================
+Date: 2026-12-04
+Student: Malak Haytham
+Tool: Claude
+Related Requirement: ACC-15
+Prompt: Build the admin Providers page: tabs for hotels and airlines, status badges, 
+and deactivate or reactivate with a confirm dialog, against 
+PATCH /api/admin/providers/:type/:id/deactivate|reactivate and the admin hotel and 
+airline lists.
+How the output was used: Created ProvidersManager component, updated the admin-providers 
+types and api client, and added /dashboard/admin/providers. Tested manually: deactivate 
+and reactivate a hotel and an airline, deactivated airline hidden from the moderator form.
+==================================================================================================
+===================================================================================================
+Date: 2026-12-05
+Student: Malak Haytham
+Tool: Claude
+Related Requirement: ACC-17
+Prompt: Build the admin all-bookings page: read-only table of flight and hotel bookings 
+with filters for type, status and created date range, against GET /api/admin/bookings.
+How the output was used: Created BookingsManager component, admin-bookings types and api 
+client, and /dashboard/admin/bookings. Tested manually: pagination, type, status and date 
+filters, clear filters.
+===========================================================================================
+===========================================================================================
+Date: 2026-12-05
+Student: Malak Haytham
+Tool: Claude
+
+Related Requirement: ACC-14, ACC-15, ACC-13, ACC-17
+Prompt: Add sidebar links and overview cards for Accounts, Moderators, Providers and 
+Bookings to the admin dashboard, in the same tan and maroon card styles as the existing 
+Reports and Audit Logs.
+How the output was used: Updated the admin layout sidebar to a nav items list and added 
+four overview cards. Existing Reports and Audit Logs entries kept as they were. Checked 
+that a normal user is redirected away from /dashboard/admin.
+===============================================================================================
+Date: 2026-12-05
+Student: Malak Haytham
+Tool: Claude
+Related Requirement: PAY-01
+Prompt: The checkout form offered Bank, Klarna and other payment methods that the webhook 
+flow is not built for. Restrict payments to cards only. The installed Stripe SDK (v23) no 
+longer accepts payment_method_types.
+How the output was used: Added allowed_payment_method_types: ['card'] to the three 
+PaymentIntent create calls in payments.service.ts, and turned off Link in the PaymentElement 
+options in StripePayForm.tsx. Verified in Stripe that new PaymentIntents list only card, and 
+tested card success, decline, Retry and success again.
+================================================================================================
+=================================================================================================
+Date: 2026-12-05
+Student: Malak Haytham
+Tool: Claude
+Related Requirement: HTL-26
+Prompt: Build the moderator reply UI for hotel reviews (bonus): a reply form for the hotel's own 
+moderator or an admin, using POST /api/reviews/:id/reply, shown on the public hotel page and in the 
+hotel dashboard Reviews tab, at the slot Member 4 left.
+How the output was used: Added replyToReview to the reviews api client, created ReviewReplyForm 
+and ReviewReplyBox, updated HotelReviews to show a Reply or Edit reply button only for that hotel's 
+moderator or an admin, and added ReviewReplyBox at the HTL-26 slot in the hotel dashboard reviews page. 
+Type check and lint are clean; the manual test of the reply flow is pending until a Completed 
+reservation exists.
+======================================================================================================
+======================================================================================================
+Date: 2026-12-05
+Student: Malak Haytham
+Tool: Claude
+Related Requirement: BON-01
+Prompt: Build the admin analytics page (bonus): bookings and revenue per provider for a selected 
+period, as summary cards, a bar chart and a table, against GET /api/admin/analytics. Fix the analytics 
+totals, which went negative for refunded payments.
+How the output was used: Created the admin-analytics types, api client, AnalyticsManager 
+(date range, provider type filter, CSS bar chart, table) and /dashboard/admin/analytics, and added Analytics
+ to the admin sidebar and overview. In admin-management.service.ts, getAnalytics now counts partially 
+ refunded and refunded payments as revenue so net revenue is no longer negative. Verified that the 
+ totals add up.
+========================================================================================================
+=========================================================================================================
+Date: 2026-12-05
+Student: Malak Haytham
+Tool: Claude
+Related Requirement: GEN-14, GEN-15, GEN-16, GEN-17 (user pages polish)
+Prompt: I like the Hotels and Blog pages. Make the Flights page use the same layout as Hotels 
+(header with the search bar overlapping it, filters sidebar, results), and add small moving travel doodles 
+to the Itineraries page like the planes on the Blog page. Here are the current Hotels, Blog, Flights and 
+Itineraries page files and the search form components.
+How the output was used: Claude produced FlightsHero, a "bar" variant of FlightSearchForm (the old boxed 
+form stays the default so Member 6's ITN-26 usage is unchanged), a sidebar FlightFilters, a bar mode for 
+AirportPicker, the updated flights page, and an ItineraryDoodles component (SVG suitcase, compass, pin, 
+camera and planes with a slow float animation that stops for reduced-motion) used by the itineraries page. 
+I ran tsc and eslint (both clean) and checked the pages in the browser.
+===================================================================================================================
+Date: 2026-12-05
+Student: Malak Haytham
+Tool: Claude
+Related Requirement: HTL-24 (review author name)
+Prompt: The hotel reviews list showed "Guest" for every author instead of the reviewer's name. Here is 
+reviews.service.ts and review.schema.ts. How do I return the author's name, and "Deleted user" when the 
+account is gone, without exposing other user fields?
+How the output was used: Claude found that listForHotel returned userId as a plain id, so the frontend 
+authorOf() fell back to "Guest". I applied its one-line fix, .populate('userId', 'name'), 
+in backend/src/reviews/reviews.service.ts. Tested locally: the public hotel page and the dashboard Reviews 
+tab now show the real name, and the frontend needed no change.
+========================================================================================================
+========================================================================================================
+Date: 2026-12-07
+Student: Malak Haytham
+Tool: Claude
+Related Requirement: ITN-21 (public itinerary search and public cards)
+Prompt: The public itinerary search at /explore always returned "No itineraries found" (backend 400
+"property keyword should not exist"), and the public cards showed "Edit →" to guests. I pasted the
+backend search DTO, the explore page and ItineraryCard and asked for the fix.
+How the output was used: Claude found that the page sent "keyword" while the backend DTO field is "q"
+(which already matches title, country and city). I changed the explore page to send "q", skip empty
+fields, and keep the filters in the Previous/Next links. I added a "variant" prop to ItineraryCard so
+public cards show "View →" instead of Edit and the visibility pill, and fixed "1 days" and long-title
+overflow. Tested as a guest and as the owner, and ran tsc and eslint with no errors.
+=========================================================================================================
+====================================================================================================
+Date: 2026-12-07
+Student: Malak Haytham
+Tool: Claude
+Related Requirement: ITN-01, ITN-05, ITN-08, ITN-09, ITN-10, ITN-12, ITN-14, ITN-16, ITN-18, ACC-10
+Prompt: After testing the itineraries module I found bugs in the editor: no way to edit the
+itinerary, a day's city/notes, activities, budget entries or transport costs; only one image per
+activity; no group day count or subtotal; no budget breakdown or currency selector; no drag and
+drop reorder; alerts instead of inline errors; and guests could open /itineraries. I asked Claude
+for complete fixed files, then for a better layout and moving monument doodles.
+How the output was used: Replaced the editor files with the generated versions (edit forms, up to
+5 images per activity, group subtotal, budget summary by category/day with currency selector, drag
+reorder, inline errors), added /itineraries to the guest guard in proxy.ts and an Explore link in
+the navbar, and added the MonumentDoodles component. Tested every flow in the browser, then ran tsc
+and eslint.
+=====================================================================================================
+======================================================================================================
+Date: 2026-12-09
+Student: Malak Haytham
+Tool: Claude
+Related Requirement: ITN-25, ITN-26
+Prompt: Show check-in/check-out dates on the itinerary hotels page and outbound/return
+dates on the itinerary flights page, and fix the flights search error when the origin
+airport is the same as the destination city.
+How the output was used: Used the generated hotels and flights pages with dates, tested
+in the browser, and added a friendly error for the same-airport case.
+======================================================================================================
+======================================================================================================
+Date: 2026-12-10
+Student: Malak Haytham
+Tool: Claude
+Related Requirement: PAY-04
+Prompt: The checkout Policies box shows raw values like "Extra Bag Price: 30" and
+"Max Extra Bags: 3". Format them as readable text.
+How the output was used: Used the updated PoliciesPanel component that shows
+"Extra bag: USD 30.00 per bag, up to N bags" or "No extra bags allowed", and tested it in
+the browser on a flight checkout.
+=======================================================================================================
+=======================================================================================================
+Date: 2026-12-10
+Student: Malak Haytham
+Tool: Claude
+Related Requirement: ITN-21
+Prompt: My Itineraries crashes with "Functions cannot be passed directly to Client Components"
+once there are more than 10 itineraries, and page 2 shows the same cards. Also improve the
+doodles on that page.
+How the output was used: Replaced the pagination with plain links and paged the full list
+returned by the backend on the page itself. Rewrote the doodle strips as stacked tiles so
+they fill the page height.
+=========================================================================================================
+
 Date: 2026-11-06
 Student: Malak Elsadek
 Tool: Claude
@@ -1337,4 +1659,624 @@ Write the bonus favourites list for hotels and public itineraries in its own fol
 How the output was used:
 Added a favourites module: save a hotel or a public itinerary (a hotel must exist and be active, an itinerary must be public and not hidden, saving twice is refused), list my favourites newest first with a short summary and an optional type filter, and remove one. Registered it with one line in app.module.ts. Tested with curl, 25 checks: save 201, duplicate 409, unknown or malformed ids 404 and 400, a private itinerary 404, the list drops an itinerary that turns private and shows it again when it is public, removing twice 404, admin 403 and logged out 401.
 ================================================
+================================================================================
+Date: 2026-11-27
+Student: Noor
+Tool: deepseek
+Related Requirement: BLG-02
+Prompt:
+Help me build the public Blog list page in Next.js App Router. I need to use Dynamic SSR, fetch from the backend using the shared api.server.ts, map the backend's `{data, meta}` response to the frontend's `{items, total}` type, and style it with Tailwind using our custom color palette.
+How the output was used:
+Created `features/blog/api.ts` and `app/(public)/blog/page.tsx`. Added a try/catch block for error handling, mapped the API response correctly, and built the UI grid using the team's color tokens.
+================================================================================
+================================================================================
+Date: 2026-11-27
+Student: Noor
+Tool: deepseek
+Related Requirement: BLG-02
+Prompt:
+Help me build the Single Post Detail page using Next.js App Router. I need to implement ISR (revalidate = 60) and fetch a single post using serverGet. It should handle 404s gracefully and display the tags, body, and images.
+How the output was used:
+Created `app/(public)/blog/[id]/page.tsx`. Used dynamic routing and `notFound()` for missing posts. Added ISR revalidation to satisfy the PDF requirements for static rendering.
+================================================================================
+================================================================================
+Date: 2026-11-27
+Student: Noor
+Tool: deepseek
+Related Requirement: BLG-02, BLG-06
+Prompt:
+Help me build the Single Post Detail page with ISR, and create a Client Component for the Like button that communicates with the backend and handles 401 errors.
+How the output was used:
+Created `app/(public)/blog/[id]/page.tsx` using ISR (`revalidate = 60`). Created `features/blog/components/LikeButton.tsx` as a Client Component using the shared `api` wrapper. Tested the API connection via a local Node script and verified likes increment correctly.
+================================================================================
+================================================================================
+Date: 2026-11-27
+Student: Noor
+Tool: deepseek
+Related Requirement: BLG-05, BLG-07
+Prompt:
+Help me build a Client Component for the Blog Comments section. It needs to show existing comments, let logged-in users post new ones (max 500 chars), edit/delete their own, and show a "please log in" banner for guests.
+How the output was used:
+Created `CommentSection.tsx` using `useAuth()` to check login status. Used the shared `api` wrapper for POST/PATCH/DELETE requests. Verified the UI renders comments correctly by creating a comment via a Node script and checking the browser.
+================================================================================
+================================================================================
+Date: 2026-11-27
+Student: Noor
+Tool: deepseek
+Related Requirement: BLG-12
+Prompt:
+Help me build the Public Author Profile page (`/authors/[id]`). It needs to show the author's name, join date, and a list of their published posts. I also need to add a link to this page from the blog list cards.
+How the output was used:
+Created `app/(public)/authors/[id]/page.tsx` as a Server Component. Used `getAuthorProfile` from `api.ts`. Added a styled header card for the author and reused the post card layout. Added a "By Author" link to the Blog List page.
 
+Related Requirement: BLG-08
+Prompt:
+Help me build the Tag Page (`/tags/[tag]`) that shows all published posts with a specific tag. It should be a Dynamic SSR page.
+How the output was used:
+Created `app/(public)/tags/[tag]/page.tsx`. Used `getPostsByTag` from `features/blog/api.ts`. Reused the card layout from the Blog List page. Verified clicking a tag on the Blog List correctly routes to this page.
+================================================================================
+================================================================================
+Date: 2026-11-29
+Student: Noor
+Tool: deepseek
+Related Requirement: BLG-03
+Prompt:
+Help me build the "My Posts" dashboard (protected route `/my/posts`). It needs to be a Client Component that fetches the logged-in user's posts (including drafts) and displays them in a table with Edit/Delete actions.
+How the output was used:
+Created `app/(user)/my/posts/page.tsx`. Split the API file into `api.client.ts` (for client-side auth fetches) and `api.ts` (for server-side SSR/ISR fetches) to fix a `next/headers` build error. Used `useAuth()` and `useEffect` to fetch and display data.
+================================================================================
+================================================================================
+Date: 2026-11-29
+Student: Noor
+Tool: deepseek
+Related Requirement: BLG-01, BLG-08
+Prompt:
+Help me build the Create Post form. It needs title, body, tags (max 5, max 30 chars), and a Draft/Published status toggle.
+How the output was used:
+Created `app/(user)/my/posts/create/page.tsx`. Used `useState` for form fields and tag management. Sent a POST request via the client `api` wrapper. Redirected to `/my/posts` on success.
+================================================================================
+================================================================================
+Date: 2026-11-29
+Student: Noor
+Tool: deepseek
+Related Requirement: BLG-01, BLG-03, BLG-04, BLG-08
+Prompt:
+Help me build the "My Posts" dashboard, Create Post form, Edit Post form, and a custom Delete confirmation modal. I need the modal to use the specific brand color tokens (Tan, Navy, Maroon) and have a hollow-to-filled hover effect on the buttons. I also need a centered toast notification after a successful deletion.
+How the output was used:
+Created `app/(user)/my/posts/page.tsx`, `create/page.tsx`, and `[id]/edit/page.tsx`. Split API logic into `api.client.ts` and `api.ts`. Built a custom Tailwind modal with brand tokens and proper validation. Added a centered toast notification for delete success.
+================================================================================
+================================================================================
+Date: 2026-11-29
+Student: Noor
+Tool: deepseek
+Related Requirement: GEN-09
+Prompt:
+Help me build a reusable ReportButton Client Component. It needs to open a modal to ask for a reason, submit to the backend, and handle 409 (already reported) and 401 (login) errors cleanly.
+How the output was used:
+Created `ReportButton.tsx`. Used the shared `api` wrapper and `ApiError`. Added a custom Tailwind modal with brand colors. Added a success state. Added it to the Post Detail page for testing.
+================================================================================
+================================================================================
+Date: 2026-11-29
+Student: Noor
+Tool: deepseek
+Related Requirement: GEN-10, GEN-07
+Prompt:
+Help me build the Admin Dashboard for moderation (Reports and Audit Logs). It needs a sidebar, a table for reports with confirm modals (Hide/Delete/Dismiss), and a table for audit logs. I also want to use inline SVGs instead of emojis for the icons.
+How the output was used:
+Created `dashboard/admin/layout.tsx` with custom SVG icons and hover effects. Created `reports/page.tsx` and `audit-logs/page.tsx`. Added the API functions to `features/admin/api.client.ts`. Verified that resolving a report logs the action and displays it in the audit log table.
+================================================================================
+================================================================================
+Date: 2026-11-29
+Student: Noor
+Tool: deepseek
+Related Requirement: BLG-02, BLG-05, BLG-06, BLG-07, GEN-09
+Prompt:
+Help me refine the Blog List and Single Post UI. I need to replace emojis with SVG icons, add hover scaling effects to all buttons (Like, Report, Edit, Delete), add a custom tooltip on the comment link, and fix the scroll-to-comments behavior.
+How the output was used:
+Updated `blog/page.tsx`, `[id]/page.tsx`, `CommentSection.tsx`, `LikeButton.tsx`, and `ReportButton.tsx`. Used native SVG icons, `group-hover` for tooltips, `scroll-mt-24` for anchor scrolling, and `hover:scale-105` for interactivity. Fixed the Like button state by fetching it on mount.
+================================================================================
+================================================================================
+Date: 2026-12-02
+Student: Noor
+Tool: deepseek
+Related Requirement: BLG-10
+Prompt:
+Help me integrate the shared ImageUploader component into the Create and Edit Post forms. The backend requires the post to be created first, then the image uploaded separately using FormData.
+How the output was used:
+Updated `create/page.tsx` and `[id]/edit/page.tsx`. Added state for `selectedFile` and `currentImageUrl`. In `handleSubmit`, saved the post first, then called `uploadPostImage` with the new post ID. Verified the image renders on the post detail page.
+================================================================================
+================================================================================
+Date: 2026-12-02
+Student: Noor
+Tool: deepseek
+Related Requirement: BLG-03
+Prompt:
+Make the rows in the "My Posts" table clickable to view the post, add a hover tooltip saying "Click to view post", and replace the emojis with solid SVG icons (Maroon heart, Slate Gray message).
+How the output was used:
+Updated `my/posts/page.tsx`. Added `useRouter` for navigation, `e.stopPropagation()` on the Edit/Delete buttons to prevent row navigation, and applied `hover:scale-[1.01]` and a custom tooltip.
+================================================================================
+================================================
+Date: 2026-11-27
+Student: Renad
+Tool: Claude
+Related Requirement: ACC-19, ACC-10, GEN-13 (frontend foundation)
+Prompt:
+Guide me step by step to create the Next.js frontend: API client with cookie auth and silent refresh, AuthProvider and useAuth, route protection with returnTo, design tokens from our colour palette.
+How the output was used:
+Built frontend/ (lib/api.ts, lib/api.server.ts, lib/auth.tsx, proxy.ts, globals.css tokens). Tested login, logout, refresh and guest redirects myself, and fixed errors found while testing.
+================================================
+================================================
+Date: 2026-11-29
+Student: Renad
+Tool: Claude
+Related Requirement: GEN-02, GEN-03, GEN-04, GEN-16, GEN-17 (shared UI, navbar, footer)
+Prompt:
+Help me build the role-aware navbar, footer, login and register pages and the shared components (pagination, confirm dialog, form field, empty, loading and error states, toast).
+How the output was used:
+Created components/layout and components/ui and the auth pages. Adjusted the colours so the maroon stands out, and tested the mobile menu at 375 px.
+================================================
+================================================
+Date: 2026-12-02
+Student: Renad
+Tool: Claude
+Related Requirement: ACC-08, ACC-13, ACC-07a
+Prompt:
+Build the change-password page and a gate that sends users with a temporary password to it from every page.
+How the output was used:
+Added ChangePasswordForm and MustChangePasswordGate. Tested wrong current password, same password, weak password, and the admin-reset and new-moderator flows.
+================================================
+================================================
+Date: 2026-12-03
+Student: Renad
+Tool: Claude
+Related Requirement: ACC-09, ACC-12
+Prompt:
+Build the profile page (edit name, phone, currency, with a fallback if the currency list is unavailable) and deactivate account with a confirm dialog.
+How the output was used:
+Added ProfileForm and DeactivateAccount. Tested validation, saving, the fallback by blocking the currency request, and deactivation then login.
+================================================
+================================================
+Date: 2026-12-03
+Student: Renad
+Tool: Claude
+Related Requirement: GEN-01, GEN-04, GEN-05
+Prompt:
+Build the notifications page with All and Unread tabs, pagination, mark one or all as read, and a navbar bell showing the unread count.
+How the output was used:
+Added NotificationsList and NotificationBell. Tested pagination by temporarily lowering the page size, the error state by stopping the backend, and the mobile layout.
+================================================
+================================================
+Date: 2026-12-03
+Student: Renad
+Tool: Claude
+Related Requirement: GEN-17 (home page)
+Prompt:
+Design a home page that follows our colour palette and does not look generic, using our real airports and links to existing pages.
+How the output was used:
+Replaced the default Next.js page with the new home page. Reviewed it in the browser and ran eslint and tsc.
+================================================
+================================================================================
+Date: 2026-12-03
+Student: Noor
+Tool: deepseek
+Related Requirement: BLG-13
+Prompt:
+Help me build the bonus feature to attach an itinerary to a blog post. I need a dropdown in the Edit Post form that fetches the user's itineraries, handles the selection, and updates the post via the backend. I also want the dropdown to have a custom animated arrow that rotates when clicked.
+How the output was used:
+Updated `app/(user)/my/posts/[id]/edit/page.tsx`. Added a `getMyItineraries` call in the useEffect. Used `onMouseDown` state management to toggle a chevron SVG between right (`rotate-0`) and down (`rotate-90`), and added hover scaling effects to the wrapper.
+================================================================================
+================================================
+Date: 2026-12-04
+Student: Renad
+Tool: Claude
+Related Requirement: ACC-02, ACC-07, GEN-01-B (bonus)
+Prompt:
+Add the bonus email features: verify-email with a banner that blocks booking until verified, forgot and reset password pages, and confirm the backend sends the emails.
+How the output was used:
+Added the verify-email and resend-verification endpoints with a single-use hashed token, a guard on flight hold and hotel booking, and the /forgot-password, /reset-password and /verify-email pages plus a banner. Tested every flow in the browser with Ethereal emails, then ran eslint, tsc and the build.
+================================================
+Date: 2026-12-04  
+Student: Noor  
+Tool: ChatGPT  
+Related Requirement: BON-02  
+Prompt:  
+Help me implement the BON-02 favourites feature. I need a dedicated favourites page that retrieves the logged-in user's saved hotels and itineraries from the backend API. Include filters for All, Hotels, and Itineraries, pagination, loading and error states, empty states, and the ability to remove favourites with confirmation. Also create a reusable FavouriteButton component that checks whether a hotel or itinerary is already saved and allows the user to add or remove it.
+
+How the output was used:  
+Created `app/(user)/favourites/page.tsx` and the files under `features/favourites/`. Implemented the favourites API functions, types, filtering, pagination, removal confirmation, and reusable FavouriteButton component. Used the existing authentication context and shared UI components.
+================================================
+Date: 2026-11-27
+Student: Malak Elsadek
+Tool: Claude
+Related Requirement: HTL-04, HTL-05
+Prompt:
+Check what my hotel frontend needs from the backend and add the missing routes to list a hotel's rooms and a room's bookable date ranges.
+How the output was used:
+Added two paginated list endpoints restricted to the hotel's moderator and ran the tests.
+================================================
+
+================================================
+Date: 2026-11-27
+Student: Malak Elsadek
+Tool: Claude
+Related Requirement: HTL-11, HTL-12
+Prompt:
+Build the public hotel search page with filters and sorting, following the team's frontend rules.
+How the output was used:
+Added /hotels as a server-rendered page with a search form, sidebar filters, results and paging. Checked it in the browser.
+================================================
+
+================================================
+Date: 2026-11-27
+Student: Malak Elsadek
+Tool: Claude
+Related Requirement: HTL-02, HTL-15
+Prompt:
+Build the hotel details page with photos, check-in and check-out times, the cancellation policy and the rooms free for the chosen dates.
+How the output was used:
+Added /hotels/[id] with a square photo gallery and a room picker. Adjusted the layout after reviewing it.
+================================================
+
+================================================
+Date: 2026-11-27
+Student: Malak Elsadek
+Tool: Claude
+Related Requirement: HTL-02, HTL-11, HTL-15 (design)
+Prompt:
+Make the hotel pages look professional and use the team colour palette, with a simple search header.
+How the output was used:
+Tried several designs, then kept a photo search header, white cards and three palette colours.
+================================================
+
+================================================
+Date: 2026-11-27
+Student: Malak Elsadek
+Tool: Claude
+Related Requirement: HTL-16, HTL-18
+Prompt:
+Build the booking page where the guest sets adults and children per room and the rooms are held before payment.
+How the output was used:
+Added /hotels/book with validation and backend error messages, leading to the payment checkout.
+================================================
+
+================================================
+Date: 2026-11-27
+Student: Malak Elsadek
+Tool: Claude
+Related Requirement: HTL-17, HTL-20, HTL-21
+Prompt:
+Build my reservations, the confirmation and details page, and cancellation that shows the refund first.
+How the output was used:
+Added /bookings/hotels and /bookings/hotels/[id] with tabs, paging and a refund preview. Tested in the browser.
+================================================
+
+================================================
+Date: 2026-12-02
+Student: Malak Elsadek
+Tool: Claude
+Related Requirement: HTL-01, HTL-09, HTL-10, GEN-08
+Prompt:
+Build the hotel moderator dashboard page for the profile, check-in and check-out times, photos and cancellation tiers.
+How the output was used:
+Added /dashboard/hotel using the shared components. Tested saving, validation and photo upload and removal.
+================================================
+
+================================================
+Date: 2026-12-02
+Student: Malak Elsadek
+Tool: Claude
+Related Requirement: HTL-03, HTL-04, HTL-05, HTL-06
+Prompt:
+Build the moderator pages for rooms: add, edit, bookable dates, blocking, deactivate and delete with confirmation.
+How the output was used:
+Added /dashboard/hotel/rooms and the room page. Tested that changes over reservations are rejected.
+================================================
+
+================================================
+Date: 2026-12-04
+Student: Malak Elsadek
+Tool: Claude
+Related Requirement: HTL-08, HTL-22, HTL-18, HTL-20, BON-02
+Prompt:
+Pull the team's changes and finish my part: room status and reservations pages for the moderator, use the shared components, and add the favourite button to the hotel page.
+How the output was used:
+Added the status and reservations tabs, swapped placeholders for the shared components and added Noor's FavouriteButton. Checked with tsc, eslint, the build and the browser.
+================================================
+
+================================================
+Date: 2026-12-04
+Student: Malak Elsadek
+Tool: Claude
+Related Requirement: HTL-26 (slot), HTL-24
+Prompt:
+Check my part against the team division and build the missing reviews tab on the hotel dashboard with a place for the reply component.
+How the output was used:
+Added /dashboard/hotel/reviews listing the hotel's reviews with paging and a marked slot for Member 5's reply component.
+================================================
+
+================================================
+Date: 2026-12-04
+Student: Malak Elsadek
+Tool: Claude
+Related Requirement: HTL-01, HTL-02, HTL-08, HTL-11, HTL-16, HTL-20, HTL-22 (design)
+Prompt:
+Redesign only my hotel pages so they look professional: flat with the same colours, compact buttons, clear arrows, wide desktop layouts that also work on mobile, and fix the layout problems I point out.
+How the output was used:
+Redesigned the dashboard and guest hotel pages with columns, aligned reservation rows, a new font on hotel routes and plain back links. Reviewed in the browser and fixed what I marked on screenshots.
+================================================
+
+================================================
+Date: 2026-12-04
+Student: Suha
+Tool: Claude
+Related Requirement: FLT-19, FLT-21, FLT-22
+Prompt:
+Build the flight booking wizard at /flights/book/[flightId]: passenger forms (name, DOB, passport) with extra baggage within the airline limit,
+a server-priced summary, then hold the seats and redirect to Member 5's checkout. Use lib/api.ts, the shared components and the palette tokens.
+How the output was used:
+Created features/flight-bookings (types, api, passenger validation, PassengerForm, BookingSummary, BookingWizard) and the booking page with
+loading and error states. Checked the backend DTOs, tested the flow in the browser, then ran eslint and tsc.
+================================================
+
+================================================
+Date: 2026-12-04
+Student: Suha
+Tool: Claude
+Related Requirement: FLT-25, FLT-23, GEN-11
+Prompt:
+Build My flight bookings: Upcoming / Past / Cancelled tabs with pagination, and a booking detail page that shows the confirmation
+reference and e-ticket download, the hold countdown with Resume payment, and GEN-11 status badges.
+How the output was used:
+Created the /bookings/flights list and /bookings/flights/[id] detail pages (dynamic SSR) with a server helper that redirects to login on 401.
+Added a client wrapper because the shared Pagination cannot get a function from a server page. Tested every status in the browser.
+================================================
+
+================================================
+Date: 2026-12-04
+Student: Suha
+Tool: Claude
+Related Requirement: FLT-26, PAY-03
+Prompt:
+Add cancelling a confirmed flight booking: show the refund preview from the backend in a ConfirmDialog, cancel, then show the refund status with Member 5's RefundStatusBadge.
+How the output was used:
+Added CancelBooking and CancellationDetails components and the two API calls. Tested preview, confirm and the cancelled view in the browser, then ran eslint and tsc.
+================================================
+
+================================================
+Date: 2026-12-04
+Student: Suha
+Tool: Claude
+Related Requirement: FLT-27 (bonus)
+Prompt:
+Build the change-flight bonus: list the flights the booking can move to with the fare difference, confirm, apply same-price and cheaper changes
+at once, and for a pricier flight pay the difference with Stripe using Member 5's StripePayForm, with retry, hold countdown and cancel change.
+How the output was used:
+Created the /bookings/flights/[id]/change page with ChangeFlight, ChangePayment and ChangeHistory, added the API calls and types, and
+linked it from the booking page. Tested all cases in the browser against a mock API, then ran eslint and tsc.
+================================================
+
+================================================
+Date: 2026-12-04
+Student: Suha
+Tool: Claude
+Related Requirement: FLT-28 (bonus)
+Prompt:
+Build seat selection for a confirmed flight booking: a seat map per cabin from GET /api/flight-bookings/:id/seat, choose or change a seat
+per passenger with PATCH, 3 choices each, confirm before a change, outbound/return tabs, read-only after the 24-hour lock, responsive.
+How the output was used:
+Created the /bookings/flights/[id]/seats page and the SeatSelector component, added the API calls and types, and linked it from the booking
+page. Tested in the browser at desktop and phone width against a mock API, then ran eslint and tsc.
+================================================
+Date: 2026-12-05
+Student: Nourhan
+Tool: Claude
+Related Requirement: ITN-01, ITN-03
+Prompt:
+Build the frontend Itinerary List (Dynamic SSR), Create form, and Delete confirmation dialog. Reused Member 1's serverGet, Pagination, EmptyState, and ConfirmDialog components.
+How the output was used:
+Created features/itineraries/api.ts and ItineraryCard. Built app/(user)/itineraries/page.tsx and new/page.tsx. Tested in the browser: list renders mock/real data, create form pushes to backend and refreshes list, delete removes item.
+================================================
+Date: 2026-12-05
+Student: Nourhan
+Tool: Claude
+Related Requirement: ITN-05, ITN-07, ITN-08, ITN-09, ITN-10, ITN-12
+Prompt:
+Build the interactive Itinerary Editor frontend. Implement day management (add, delete, reorder with up/down buttons), activity CRUD, and image uploads. Reused Member 1's <ImageUploader /> and <ConfirmDialog /> components. Used custom fetch for DELETE images to support body payloads.
+How the output was used:
+Created ActivityForm, ItineraryDay, and ItineraryEditor components. Wired them to the SSR page at /itineraries/[id]/edit. Tested in browser: days can be added/reordered/deleted, activities can be added with optional images, and everything updates dynamically.
+================================================
+Date: 2026-12-05
+Student: Nourhan
+Tool: Claude
+Related Requirement: ITN-14, ITN-16, ITN-18, ITN-20
+Prompt:
+Build the Budget, Transport, and Visibility features for the itinerary editor. Integrate with Member 3's backend endpoints for budget entries, transport costs, and the converted budget summary. Handle backend response shapes where adding an entry returns the single entry rather than the full itinerary.
+How the output was used:
+Created BudgetForm, TransportForm, and BudgetSummaryPanel components. Wired them into ItineraryDay and ItineraryEditor. Added the visibility toggle to call Member 3's specific /visibility endpoint. Tested in browser: adding budgets and transports correctly re-fetches the itinerary and updates the summary panel. Visibility toggles properly.
+================================================
+Date: 2026-12-05
+Student: Nourhan
+Tool: Claude
+Related Requirement: ITN-25, ITN-26
+Prompt:
+Build the frontend integration pages for searching flights and hotels directly from the itinerary. Handle backend reference data limitations (e.g., unsupported cities like Berlin) gracefully with EmptyState components and UI error messages.
+How the output was used:
+Created /itineraries/[id]/flights and /itineraries/[id]/hotels pages. Added link buttons inside the ItineraryDay component. Reused Member 2's <AirportPicker />. Tested in browser: clicking "Find Hotels" correctly routes and displays either the results or the empty state.
+================================================
+Date: 2026-12-05
+Student: Nourhan
+Tool: Claude
+Related Requirement: ITN-21
+Prompt:
+Build the public itinerary search page, ISR read-only detail page, and the Clone functionality. Fixed a Next.js App Router collision by moving public routes to /explore. Fixed React key warnings by falling back to array indexes if the backend strips _id fields.
+How the output was used:
+Created /explore and /explore/[id] pages. Used serverGet with auth:false for public caching. Added the CloneButton component which handles guest redirects and calls the clone endpoint. Tested in browser: public trips appear in search, read-only details render correctly, and cloning creates a private copy for the logged-in user.
+================================================
+Date: 2026-12-05
+Student: Nourhan
+Tool: Claude
+Related Requirement: ITN-28, GEN-16
+Prompt:
+Add the PDF export button to the itinerary editor (using the backend route created by Member 3) and apply mobile responsive Tailwind tweaks to the editor forms and day headers.
+How the output was used:
+Added the "Export PDF" anchor tag linked to /api/itineraries/:id/pdf. Updated ItineraryEditor and ItineraryDay to use flex-col on mobile and flex-row on desktop. Tested PDF download and verified the layout in Chrome DevTools (iPhone SE).
+================================================
+Date: 2026-12-05  
+Student: Noor  
+Tool: ChatGPT  
+Related Requirement: BLG-08, BLG-12 (UI Enhancement)
+
+Prompt:  
+Help me add a professional, travel-themed animated SVG background to the Blog, Author Profile, and Tag Filter pages. Include detailed airplanes, curved dotted flight paths, destination markers, smooth infinite animations, and a vertically repeating background that adapts to page length while keeping content readable.
+
+How the output was used:  
+Added five animated airplanes, curved flight paths, and destination markers to all three pages. Implemented infinite animations and a vertically repeating background, keeping the content layered above it.
+
+================================================================================
+
+================================================
+Date: 2026-12-06
+Student: Malak Elsadek
+Tool: Claude
+Related Requirement: PAY-01 to PAY-04, HTL-23, HTL-24, ACC-04, ACC-13 to ACC-18, GEN-01, GEN-07, BON-01 (test section T4)
+Prompt:
+Guide me through the final test of checkout, payments, refunds, reviews and the admin dashboard (section T4 of the test plan), one test at a time, and help me write bug reports for failures.
+How the output was used:
+Ran all 28 rows against the real app and Swagger with Stripe test cards and the Stripe listener, found 9 bugs (PAY-04, HTL-23, ACC-13, ACC-17, BON-01, GEN-07, PAY-01, PAY-03, HTL-24), 1 mail setup problem and 1 question, reported them to the owners, and will re-test the fixes.
+================================================
+
+================================================
+Date: 2026-12-08
+Student: Suha
+Tool: Claude
+Related Requirement: HTL-01 to HTL-26, GEN-05, GEN-08, ACC-04, ACC-11, ACC-15 (test section T3)
+Prompt:
+Guide me through the final test of Hotels (section T3 of the test plan), one test at a time, with exact app and Swagger steps, and help me write bug reports for failures.
+How the output was used:
+Ran all 32 test rows against the real app and Swagger, found 9 issues and posted them as bug reports; fixes follow in small fix/<REQ-ID> PRs.
+================================================
+
+================================================
+Date: 2026-12-08
+Student: Suha
+Tool: Claude
+Related Requirement: HTL-12
+Prompt:
+Fix the hotel search so the "From" price and the min/max price filter use the cheapest room that can hold the searched guests, not the cheapest free room.
+How the output was used:
+Added cheapestQualifyingPrice in backend/src/hotels/search-price.ts with a unit test, used it in the search, ran the test, and re-tested row 21 in the browser.
+================================================
+
+================================================
+Date: 2026-12-08
+Student: Suha
+Tool: Claude
+Related Requirement: HTL-12
+Prompt:
+Make the hotel search refuse a minimum price greater than the maximum price with a 400, like the flight search, and document the search responses in Swagger.
+How the output was used:
+Added the check in hotels.service.ts search and the Swagger response descriptions in hotels.controller.ts, then tested the message in the app and the 400 in Swagger.
+================================================
+
+================================================
+Date: 2026-12-08
+Student: Suha
+Tool: Claude 
+Related Requirement: GEN-14, HTL-11
+Prompt: 
+Fix two hotel bugs I found while testing: (1) 'Back to search' on the hotel page resets the search instead of returning to what I searched, and the city/filters are lost when changing dates or rooms; 
+(2) searching with no city and no country shows an unclear error. Work only in features/hotels and the hotels routes, use lib/api only, no localStorage.
+How the output was used:
+A small helper (search-link.ts) that carries the full search in the URL through hotel page -> booking page -> back to search, and a friendly message when no location is chosen. I tested every step in the browser myself.
+================================================
+
+================================================
+Date: 2026-12-08
+Student: Suha
+Tool: Claude 
+Related Requirement: ACC-15, HTL-10, HTL-05
+Prompt: 
+Fix three hotel dashboard bugs I found while testing: 
+(1) when the admin deactivates a hotel, its moderator sees a bare 404 instead of a message; 
+(2) an empty cancellation tier says 'Days must be a whole number' instead of asking to fill it in; 
+(3) after the backend rejects a range edit, the rejected dates stay in the boxes until refresh. Work only in features/hotels, no changes to lib/ or components/ui.
+How the output was used:
+A clear deactivated-hotel message on every dashboard page, separate messages for empty tier fields, and range forms that go back to the saved dates when a save is rejected. I tested each one on the real backend myself.
+================================================
+
+================================================
+Date: 2026-12-08
+Student: Suha
+Tool: Claude 
+Related Requirement: HTL
+Prompt: 
+Swagger shows the error codes of the hotel and hotel-booking endpoints as 'Undocumented'. Document every error each endpoint can really return (400, 401, 403, 404, 409) with a description taken from the code, and add a short comment explaining why hotel bookings store 'daysBeforeDeparture'. Don't change any behaviour.
+How the output was used:
+Swagger response decorators on every hotel and hotel-booking endpoint, a small shared helper for the 401/403 pair, and one comment in the booking service. I checked each endpoint in Swagger myself.
+================================================
+
+================================================
+Date: 2026-12-09
+Student: Nourhan
+Tool: Claude
+Related Requirement: BLG-01 to BLG-13, GEN-09, GEN-10, ACC-10, ACC-12, BON-02
+Prompt:
+Guide me through the final test of <T6: Blog, Community & Favourites> (section T6 of the test plan), one test at a time, and help me write bug reports for failures.
+How the output was used:
+Ran all 23 T6 test rows against the real app and Swagger, found 9 bugs (BLG-10, BLG-04, ACC-10, BLG-12, GEN-09, GEN-10, ACC-12, BLG-13, BON-02), reported them to the owner (Member 7), and re-tested the fixes.
+================================================
+
+
+================================================
+Date: 2026-12-09
+Student: Suha
+Tool: Claude
+Related Requirement: HTL
+Prompt: 
+The team agreed to remove the test-only hotel booking routes (test-confirm and test-complete) before submission. Remove both routes, their service methods and any mention in the docs, and check nothing else uses them.
+How the output was used:
+Removed the two admin-only test routes, their service methods and the README line. Checked the backend still starts and Swagger no longer lists them.
+================================================
+================================================
+Date: 2026-12-05
+Student: Arwa
+Tool: Claude
+Related Requirement: FLT-01 to FLT-30 frontend, GEN-02 to GEN-06, GEN-14 to GEN-17
+Prompt:
+Replace the placeholder UI in my flights pages (search, details, airline dashboard) with Member 1's shared components and formatters, and fix the lint errors the leader reported (Date.now() during render and setState called directly inside useEffect).
+How the output was used:
+Switched my pages to the shared Pagination, EmptyState, LoadingState, ErrorState, ConfirmDialog, ImageUploader, StatusBadge, FormField and lib/format helpers, deleted my own PageLinks component, and changed AirportPicker and FlightResults to derive their state during render instead of setting it in effects. Ran eslint and tsc with no errors in my folders.
+================================================
+
+================================================
+Date: 2026-12-06
+Student: Arwa
+Tool: Claude
+Related Requirement: FLT-02, FLT-06, FLT-11, FLT-17, FLT-29, FLT-30
+Prompt:
+Guide me step by step through testing my flights pages in the browser (public search and details, Book as a guest, and every airline dashboard page) and fix whatever fails.
+How the output was used:
+Tested every page with real data and fixed three bugs: the dashboard flights list and bookings page crashed because a server page passed a function to the client Pagination (added a small LinkPagination client wrapper); a cancelled flight still showed the cabin edit form and the "flight created" message (now hidden unless the flight is Scheduled); and the airport picker found nothing for "cairo airport" (filler words are ignored, a single match is picked on blur, and a "no airport matches" hint is shown). Re-tested each fix in the browser and ran eslint and tsc.
+================================================
+
+================================================
+Date: 2026-12-09
+Student: Arwa
+Tool: Claude
+Related Requirement: FLT-06, FLT-12, FLT-19 to FLT-28, GEN-11, PAY-02, ACC-02 (test section T2)
+Prompt:
+Guide me through the final test of flight booking and my bookings (section T2 of the test plan), one test at a time, and help me write bug reports for failures.
+How the output was used:
+Ran all 22 T2 rows against the real app, Swagger and the database with Stripe test payments, including seat holds and a two-browser race for the last seat, expired holds, round trips, flight changes, seat selection and cancellations. Found 5 bugs (FLT-26/FLT-27 refund amount stored on the booking, PAY-03 missing cancellation refund after a cheaper flight change, FLT-22 undocumented Swagger responses, FLT-28 repeated seat-limit message, FLT-25 crash for moderators on My flight bookings) and reported them to the owners (Members 3 and 5).
+================================================
+
+================================================
+Date: 2026-12-09
+Student: Arwa
+Tool: Claude
+Related Requirement: FLT-22, FLT-25, FLT-26, FLT-27, FLT-28, PAY-03
+Prompt:
+Read the flight-bookings and refunds code and fix the 5 bugs I found in T2, sending complete files, without changing any other behaviour.
+How the output was used:
+With the owners' agreement: the booking now records only refunds of a cancelled booking (the flight-change refund was being added to it); RefundsService now also refunds partially refunded payments (cancelling after a cheaper change gave no refund); added Swagger response descriptions to the flight-bookings controller; seats are disabled with one note after 3 picks; and getOwn redirects a 403 to the home page instead of crashing. Re-tested every fix with Stripe test payments and opened one fix PR to develop.
+================================================

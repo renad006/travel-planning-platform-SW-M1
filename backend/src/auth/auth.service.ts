@@ -21,6 +21,7 @@ import { RegisterDto } from './dto/register.dto';
 import { MailService } from '../mail/mail.service';
 import { ForgotPasswordDto } from './dto/forgot-password.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
+import { VerifyEmailDto } from './dto/verify-email.dto';
 import {
   RefreshToken,
   RefreshTokenDocument,
@@ -37,6 +38,7 @@ const LOCK_MINUTES = 15; // ACC-05
 const INVALID_CREDENTIALS = 'Invalid email or password'; // ACC-04
 const SESSION_EXPIRED = 'Session expired, please log in again';
 const RESET_TOKEN_MINUTES = 30; // ACC-07
+const VERIFY_TOKEN_HOURS = 24; // ACC-02
 const FORGOT_PASSWORD_RESPONSE =
   'If an account with this email exists, a password reset link has been sent';
 
@@ -59,12 +61,15 @@ export class AuthService {
     }
     const password = await hash(dto.password, BCRYPT_ROUNDS);
     try {
-      return await this.usersService.create({
+      const user = await this.usersService.create({
         name: dto.name,
         email: dto.email,
         password,
         termsAcceptedAt: new Date(),
+        emailVerified: false, // ACC-02
       });
+      await this.sendVerificationEmail(user);
+      return user;
     } catch (error) {
       // Two requests with the same email at the same moment
       if ((error as { code?: number }).code === 11000) {
@@ -240,6 +245,54 @@ export class AuthService {
     return { message: 'Password has been reset. You can now log in.' };
   }
 
+  // ACC-02: single-use, 24 hours
+  async verifyEmail(dto: VerifyEmailDto) {
+    const user = await this.usersService.consumeVerificationToken(
+      this.hashToken(dto.token),
+      {
+        $set: { emailVerified: true },
+        $unset: { emailVerificationTokenHash: '', emailVerificationExpiresAt: '' },
+      },
+    );
+    if (!user) {
+      throw new BadRequestException(
+        'Verification link is invalid or has expired',
+      );
+    }
+    return { message: 'Email verified. You can now book flights and hotels.' };
+  }
+
+  // ACC-02: send a fresh link; accounts that are already verified are refused
+  async resendVerification(user: UserDocument) {
+    if (user.emailVerified !== false) {
+      throw new BadRequestException('Your email is already verified');
+    }
+    await this.sendVerificationEmail(user);
+    return { message: 'A new verification link has been sent' };
+  }
+
+  // ACC-02: only the hash is stored; a newer link replaces the older one
+  private async sendVerificationEmail(user: UserDocument) {
+    const token = randomBytes(32).toString('hex');
+    await this.usersService.updateById(user.id, {
+      emailVerificationTokenHash: this.hashToken(token),
+      emailVerificationExpiresAt: new Date(
+        Date.now() + VERIFY_TOKEN_HOURS * 3_600_000,
+      ),
+    });
+    const link = `${this.config.get<string>('frontendUrl')}/verify-email?token=${token}`;
+    void this.mailService.send({
+      to: user.email,
+      subject: 'Verify your email',
+      text:
+        `Hi ${user.name},\n\n` +
+        `Please verify your email address to start booking.\n\n` +
+        `Verification link: ${link}\n` +
+        `Verification token (for API testing): ${token}\n\n` +
+        `The link expires in ${VERIFY_TOKEN_HOURS} hours and can be used once.`,
+    });
+  }
+  
   private async registerFailedLogin(userId: string): Promise<never> {
     const updated = await this.usersService.updateById(userId, {
       $inc: { failedLoginCount: 1 },

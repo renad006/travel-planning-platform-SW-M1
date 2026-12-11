@@ -77,7 +77,7 @@ export class HotelBookingsService
 
   /** PAY-04: the one platform currency, read from the same config as Payments. */
   private get platformCurrency(): string {
-    return this.config.get<string>('defaultCurrency') ?? 'USD';
+    return this.config.get<string>('defaultCurrency') ?? 'EGP';
   }
 
   onModuleInit() {
@@ -98,33 +98,6 @@ export class HotelBookingsService
       { status: BookingStatus.CONFIRMED, checkOut: { $lt: new Date() } },
       { status: BookingStatus.COMPLETED },
     );
-  }
-
-  // TEST ONLY: same path the payment webhook uses, with a made-up payment id
-  async testConfirm(id: string) {
-    const confirmed = await this.confirmAfterPayment(
-      id,
-      new Types.ObjectId().toString(),
-    );
-    if (!confirmed) {
-      throw new ConflictException('This reservation is not awaiting payment');
-    }
-    return this.bookingModel.findById(id);
-  }
-
-  // TEST ONLY: skip the wait for check-out so reviews can be tested right away
-  async testComplete(id: string) {
-    const booking = isValidObjectId(id)
-      ? await this.bookingModel.findOneAndUpdate(
-          { _id: id, status: BookingStatus.CONFIRMED },
-          { status: BookingStatus.COMPLETED },
-          { returnDocument: 'after' },
-        )
-      : null;
-    if (!booking) {
-      throw new ConflictException('This reservation is not confirmed');
-    }
-    return booking;
   }
 
   onModuleDestroy() {
@@ -559,6 +532,7 @@ export class HotelBookingsService
               // PAY-02: what the user will accept, frozen at booking time
               policiesSnapshot: {
                 cancellationTiers: hotel.cancellationTiers.map((t) => ({
+                  // Payments (PAY-03) reads the same tier shape for flights and hotels; for a hotel "departure" means check-in
                   daysBeforeDeparture: t.daysBefore,
                   refundPercentage: t.refundPercent,
                 })),

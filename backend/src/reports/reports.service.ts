@@ -5,6 +5,8 @@ import { Report, ReportDocument, ReportStatus } from './schemas/report.schema';
 import { CreateReportDto } from './dto/create-report.dto';
 import { Post, PostDocument } from '../blog/schemas/post.schema';
 import { Comment, CommentDocument } from '../blog/schemas/comment.schema';
+import { Itinerary, ItineraryDocument } from '../itineraries/schemas/itinerary.schema'; // <--- ADD THIS
+import { Review, ReviewDocument } from '../reviews/schemas/review.schema'; // <--- ADD THIS
 import { AuditService } from '../audit/audit.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { Role } from '../common/enums/role.enum';
@@ -17,12 +19,13 @@ export class ReportsService {
     @InjectModel(Report.name) private reportModel: Model<ReportDocument>,
     @InjectModel(Post.name) private postModel: Model<PostDocument>,
     @InjectModel(Comment.name) private commentModel: Model<CommentDocument>,
+    @InjectModel(Itinerary.name) private itineraryModel: Model<ItineraryDocument>, // <--- ADD THIS
+    @InjectModel(Review.name) private reviewModel: Model<ReviewDocument>, // <--- ADD THIS
     private readonly auditService: AuditService,
     private readonly notificationsService: NotificationsService,
   ) {}
 
   async createReport(reporterId: string, dto: CreateReportDto) {
-    // TODO GEN-09: Verify the target actually exists based on targetType.
     try {
       const report = await this.reportModel.create({
         reporterId: new Types.ObjectId(reporterId),
@@ -46,9 +49,8 @@ export class ReportsService {
     adminId: string,
     action: 'hide' | 'delete',
   ) {
-    let authorId = null;
+    let authorId: string | null = null;
 
-    // 1. Handle the content
     if (type === 'post') {
       const post = await this.postModel.findById(id);
       if (!post) throw new NotFoundException('Post not found');
@@ -64,6 +66,7 @@ export class ReportsService {
       const comment = await this.commentModel.findById(id);
       if (!comment) throw new NotFoundException('Comment not found');
       authorId = comment.authorId.toString();
+      const postId = comment.postId; // <--- GET POST ID
       
       if (action === 'hide') {
         comment.isHidden = true;
@@ -71,11 +74,38 @@ export class ReportsService {
       } else {
         await comment.deleteOne();
       }
+
+      // <--- UPDATE POST COUNTERS
+      if (postId) {
+        await this.postModel.findByIdAndUpdate(postId, {
+          $inc: { commentCount: -1, interactionScore: -1 }
+        });
+      }
+    } else if (type === 'itinerary') {
+      const itinerary = await this.itineraryModel.findById(id);
+      if (!itinerary) throw new NotFoundException('Itinerary not found');
+      authorId = itinerary.userId.toString();
+      
+      if (action === 'hide') {
+        itinerary.isHidden = true;
+        await itinerary.save();
+      } else {
+        await itinerary.deleteOne();
+      }
+    } else if (type === 'review') {
+      const review = await this.reviewModel.findById(id);
+      if (!review) throw new NotFoundException('Review not found');
+      authorId = review.userId.toString();
+      
+      if (action === 'hide') {
+        throw new BadRequestException('Reviews cannot be hidden, only deleted');
+      } else {
+        await review.deleteOne();
+      }
     } else {
       throw new BadRequestException('Invalid content type');
     }
 
-    // 2. Log the action
     await this.auditService.log({
       actor: { id: adminId, role: Role.ADMIN },
       action: `DIRECT_${action.toUpperCase()}`,
@@ -84,20 +114,18 @@ export class ReportsService {
       metadata: { source: 'direct_admin_action' },
     });
 
-    // 3. Notify the author (FIXED GRAMMAR)
     if (authorId) {
       const actionPastTense = action === 'hide' ? 'hidden' : 'deleted';
       await this.notificationsService.notify({
         userId: authorId,
         type: 'CONTENT_MODERATED',
-        title: `Content ${actionPastTense}`, 
+        title: `Content ${actionPastTense}`,
         message: `Your ${type} was ${actionPastTense} by an admin.`,
         related: { type, id },
       });
     }
 
-    const actionPastTense = action === 'hide' ? 'hidden' : 'deleted';
-    return { message: `Content ${actionPastTense} successfully` };
+    return { message: `Content ${action === 'hide' ? 'hidden' : 'deleted'} successfully` };
   }
 
   async getOpenReports(dto: PaginationQueryDto) {
@@ -124,7 +152,7 @@ export class ReportsService {
       throw new ConflictException('Report is already resolved');
     }
 
-    let authorId = null;
+    let authorId: string | null = null;
 
     if (dto.action === ReportAction.HIDE || dto.action === ReportAction.DELETE) {
       const isHide = dto.action === ReportAction.HIDE;
@@ -144,14 +172,44 @@ export class ReportsService {
         const comment = await this.commentModel.findById(report.targetId);
         if (comment) {
           authorId = comment.authorId.toString();
+          const postId = comment.postId; // <--- GET POST ID
+          
           if (isHide) {
             comment.isHidden = true;
             await comment.save();
           } else {
             await comment.deleteOne();
           }
+
+          // <--- UPDATE POST COUNTERS
+          if (postId) {
+            await this.postModel.findByIdAndUpdate(postId, {
+              $inc: { commentCount: -1, interactionScore: -1 }
+            });
+          }
         }
-      } 
+      } else if (report.targetType === 'itinerary') {
+        const itinerary = await this.itineraryModel.findById(report.targetId);
+        if (itinerary) {
+          authorId = itinerary.userId.toString();
+          if (isHide) {
+            itinerary.isHidden = true;
+            await itinerary.save();
+          } else {
+            await itinerary.deleteOne();
+          }
+        }
+      } else if (report.targetType === 'review') {
+        const review = await this.reviewModel.findById(report.targetId);
+        if (review) {
+          authorId = review.userId.toString();
+          if (isHide) {
+            throw new BadRequestException('Reviews cannot be hidden, only deleted');
+          } else {
+            await review.deleteOne();
+          }
+        }
+      }
     }
 
     report.status = dto.action === ReportAction.DISMISS ? ReportStatus.DISMISSED : 
@@ -161,7 +219,6 @@ export class ReportsService {
     if (dto.note) report.resolutionNote = dto.note;
     await report.save();
 
-    // Log the action
     await this.auditService.log({
       actor: { id: adminId, role: Role.ADMIN },
       action: `MODERATION_${dto.action.toUpperCase()}`,
@@ -170,7 +227,6 @@ export class ReportsService {
       metadata: { reportId: report.id, note: dto.note || 'none' },
     });
 
-    // Notify the author (FIXED GRAMMAR)
     if (authorId && dto.action !== ReportAction.DISMISS) {
       const actionPastTense = 
         dto.action === ReportAction.HIDE ? 'hidden' : 

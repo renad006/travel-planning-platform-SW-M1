@@ -17,6 +17,7 @@ import { UserDocument } from '../users/schemas/user.schema';
 import { UsersService } from '../users/users.service';
 import { CreateModeratorDto } from './dto/create-moderator.dto';
 import { ListAuditLogsDto } from '../audit/dto/list-audit-logs.dto';
+import { PaginationQueryDto } from '../common/dto/pagination-query.dto';
 
 @Injectable()
 export class AdminService {
@@ -69,13 +70,14 @@ export class AdminService {
       },
     });
 
-    // GEN-01-B: email the new moderator their invite. No other channel exists
-    // yet to hand them the temporary password, so it goes in the message body.
+    // GEN-01-B: email the new moderator their invite. The temporary password is
+    // only in the email text; the stored notification never keeps it.
     await this.notificationsService.notify({
       userId: user.id,
       type: 'MODERATOR_INVITED',
       title: 'Your moderator account was created',
-      message: `You've been added as a ${providerType} moderator for this provider. Log in with ${dto.email} and the temporary password ${temporaryPassword}, then change it immediately.`,
+      message: `You've been added as a ${providerType} moderator for this provider. Log in with ${dto.email} and the temporary password your administrator gave you, then change it immediately.`,
+      emailText: `You've been added as a ${providerType} moderator for this provider. Log in with ${dto.email} and the temporary password ${temporaryPassword}, then change it immediately.`,
       related: { type: providerType, id: dto.providerId },
     });
 
@@ -119,6 +121,48 @@ export class AdminService {
     // Returned once so the admin can hand it over. Never stored in plain text or logged.
     return { userId, temporaryPassword };
   }
+
+    // ACC-13 / ACC-15: paginated hotel list for the admin dashboard
+  async listHotels(query: PaginationQueryDto) {
+    const { page, limit, sortBy, sortOrder } = query;
+    const sortable = ['name', 'createdAt', 'isActive'];
+    const field = sortBy && sortable.includes(sortBy) ? sortBy : 'createdAt';
+    const sort: Record<string, 1 | -1> = { [field]: sortOrder === 'asc' ? 1 : -1 };
+
+    const [items, total] = await Promise.all([
+      this.hotelModel
+        .find()
+        .select('name cityId countryCode isActive createdAt')
+        .sort(sort)
+        .skip((page - 1) * limit)
+        .limit(limit)
+        .lean(),
+      this.hotelModel.countDocuments(),
+    ]);
+    return { items, total, page, limit };
+  }
+
+  // ACC-15 (extra endpoint): paginated list of ALL airlines, including
+  // deactivated ones, so the admin can find and reactivate them.
+  async listAirlines(query: PaginationQueryDto) {
+    const { page, limit, sortBy, sortOrder } = query;
+    const sortable = ['name', 'iataCode', 'createdAt', 'isActive'];
+    const field = sortBy && sortable.includes(sortBy) ? sortBy : 'createdAt';
+    const sort: Record<string, 1 | -1> = { [field]: sortOrder === 'asc' ? 1 : -1 };
+
+    const [items, total] = await Promise.all([
+      this.airlineModel
+        .find()
+        .select('name iataCode isActive logoUrl createdAt')
+        .sort(sort)
+        .skip((page - 1) * limit)
+        .limit(limit)
+        .lean(),
+      this.airlineModel.countDocuments(),
+    ]);
+    return { items, total, page, limit };
+  }
+
   // GEN-07: admin audit log query
   listAuditLogs(query: ListAuditLogsDto) {
     return this.auditService.findAll(query);

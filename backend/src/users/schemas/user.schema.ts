@@ -35,7 +35,7 @@ export class User {
   @Prop({ trim: true })
   phone?: string;
 
-  @Prop({ trim: true, uppercase: true, default: 'USD' })
+  @Prop({ trim: true, uppercase: true, default: 'EGP' })
   preferredCurrency: string;
 
   // ACC-07a / ACC-13: temporary password must be replaced at next login
@@ -59,6 +59,18 @@ export class User {
 
   @Prop({ type: Date, select: false })
   passwordResetExpiresAt?: Date;
+
+  // ACC-02: false after registration, true once the emailed link is used.
+  // No default on purpose: accounts created before ACC-02 have no value and count as verified.
+  @Prop({ type: Boolean })
+  emailVerified?: boolean;
+
+  // ACC-02: only the SHA-256 hash of the emailed verification token is stored
+  @Prop({ type: String, select: false })
+  emailVerificationTokenHash?: string;
+
+  @Prop({ type: Date, select: false })
+  emailVerificationExpiresAt?: Date;
 }
 
 export const UserSchema = SchemaFactory.createForClass(User);
@@ -73,6 +85,8 @@ UserSchema.set('toJSON', {
     delete safe.lockUntil;
     delete safe.passwordResetTokenHash;
     delete safe.passwordResetExpiresAt;
+    delete safe.emailVerificationTokenHash;
+    delete safe.emailVerificationExpiresAt;
     return safe;
   },
 });

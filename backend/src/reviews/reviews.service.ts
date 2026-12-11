@@ -60,6 +60,17 @@ export class ReviewsService {
     }
   }
 
+  // HTL-23: the review the user wrote for one reservation (to show it after a reload)
+  async findForBooking(userId: string, bookingId: string) {
+    const review = await this.reviewModel
+      .findOne({ bookingId: new Types.ObjectId(bookingId), userId })
+      .exec();
+    if (!review) {
+      throw new NotFoundException('No review for this reservation');
+    }
+    return review;
+  }
+
   // HTL-23: edit your own review
   async update(userId: string, reviewId: string, dto: UpdateReviewDto) {
     const review = await this.reviewModel.findById(reviewId).exec();
@@ -97,6 +108,7 @@ export class ReviewsService {
         .sort({ createdAt: -1 })
         .skip(getSkip(query))
         .limit(query.limit)
+        .populate('userId', 'name') // HTL-24: author name only, never other user fields
         .exec(),
       this.reviewModel.countDocuments(filter).exec(),
     ]);

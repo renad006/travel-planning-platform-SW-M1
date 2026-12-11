@@ -13,6 +13,7 @@ import { User, UserDocument } from '../users/schemas/user.schema';
 import { UploadsService } from '../uploads/uploads.service';
 import { Itinerary, ItineraryDocument } from '../itineraries/schemas/itinerary.schema';
 import { AttachItineraryDto } from './dto/attach-itinerary.dto';
+import { AccountStatus } from '../common/enums/account-status.enum';
 
 @Injectable()
 export class BlogService {
@@ -29,7 +30,15 @@ export class BlogService {
     const { page = 1, limit = 10, tag, q } = dto;
     const skip = (page - 1) * limit;
 
-    const query: any = { status: PostStatus.PUBLISHED, isHidden: false };
+    // 1. Find deactivated users to exclude their posts
+    const deactivatedUsers = await this.userModel.find({ status: AccountStatus.DEACTIVATED }).select('_id');
+    const deactivatedIds = deactivatedUsers.map(u => u._id);
+
+    const query: any = { 
+      status: PostStatus.PUBLISHED, 
+      isHidden: false,
+      authorId: { $nin: deactivatedIds } // <--- EXCLUDE DEACTIVATED AUTHORS
+    };
 
     if (tag) {
       query.tags = tag.toLowerCase().trim();
@@ -38,7 +47,6 @@ export class BlogService {
     if (q) {
       const regex = new RegExp(q, 'i');
       
-      // Fix: Search by author name too
       const matchingUsers = await this.userModel.find({ name: regex }).select('_id');
       const userIds = matchingUsers.map((u) => u._id);
 
@@ -53,6 +61,7 @@ export class BlogService {
     const [posts, total] = await Promise.all([
       this.postModel
         .find(query)
+        .populate('authorId', 'name') 
         .sort({ interactionScore: -1, publishedAt: -1 })
         .skip(skip)
         .limit(limit)
@@ -138,7 +147,6 @@ export class BlogService {
     return post.save();
   }
 
-  // Fix: Proper cascade delete for images, likes, and comments
   async deletePost(postId: string, authorId: string) {
     const post = await this.postModel.findById(postId);
     if (!post) throw new NotFoundException('Post not found');
@@ -146,16 +154,13 @@ export class BlogService {
       throw new ForbiddenException('You can only delete your own posts');
     }
 
-    // 1. Delete associated images from disk
     for (const img of post.images) {
       await this.uploadsService.deleteFile('posts', img.filename);
     }
 
-    // 2. Delete likes and comments
     await this.likeModel.deleteMany({ postId: post._id });
     await this.commentModel.deleteMany({ postId: post._id });
 
-    // 3. Delete the post
     await post.deleteOne();
     
     return { message: 'Post deleted successfully' };
@@ -258,8 +263,9 @@ export class BlogService {
   }
 
   async getAuthorProfile(authorId: string, dto: PaginationQueryDto) {
-    const user = await this.userModel.findById(authorId).select('name createdAt');
-    if (!user) {
+    const user = await this.userModel.findById(authorId).select('name createdAt status');
+    
+    if (!user || user.status === AccountStatus.DEACTIVATED) {
       throw new NotFoundException('Author not found');
     }
 
@@ -291,7 +297,7 @@ export class BlogService {
         data: posts,
         meta: { total, page, limit, totalPages: Math.ceil(total / limit) },
       },
-      itineraries: [], // TODO BLG-12: Fetch public itineraries from Member 6's model when ready
+      itineraries: [], 
     };
   }
 
@@ -333,49 +339,80 @@ export class BlogService {
     return { message: 'Image deleted' };
   }
 
-  // Fix: Added the missing GET single post method
   async getPostById(postId: string, userId?: string) {
     const post = await this.postModel.findById(postId);
-    if (!post) throw new NotFoundException('Post not found');
+
+    if (!post) {
+      throw new NotFoundException('Post not found');
+    }
 
     const authorIdStr = post.authorId.toString();
 
     if (post.status === PostStatus.DRAFT && authorIdStr !== userId) {
       throw new NotFoundException('Post not found');
     }
+
     if (post.isHidden && authorIdStr !== userId) {
-       throw new NotFoundException('Post not found');
+      throw new NotFoundException('Post not found');
     }
 
-    const comments = await this.commentModel
-      .find({ postId: post._id, isHidden: false })
-      .sort({ createdAt: 1 })
-      .exec();
-
-    let likedByMe = false;
-    if (userId) {
-      const like = await this.likeModel.findOne({ 
-        postId: post._id, 
-        userId: new Types.ObjectId(userId) 
-      });
-      if (like) likedByMe = true;
+    const postAuthor = await this.userModel.findById(authorIdStr).select('status');
+    if (postAuthor?.status === AccountStatus.DEACTIVATED) {
+      throw new NotFoundException('Post not found');
     }
+
+    await post.populate('authorId', 'name');
+
+    const [comments, likeCount, like] = await Promise.all([
+      this.commentModel
+        .find({ postId: post._id, isHidden: false })
+        .populate('authorId', 'name status')
+        .sort({ createdAt: 1 })
+        .exec(),
+
+      this.likeModel.countDocuments({ postId: post._id }),
+
+      userId
+        ? this.likeModel.findOne({
+            postId: post._id,
+            userId: new Types.ObjectId(userId),
+          })
+        : Promise.resolve(null),
+    ]);
+
+    // Safely map over comments and sanitize deactivated users by returning a new object
+    const sanitizedComments = comments.map((c) => {
+      const commentObj = c.toObject() as Record<string, any>;
+      const author = commentObj.authorId as { _id: Types.ObjectId; name: string; status: string } | undefined;
+      
+      if (author && author.status === AccountStatus.DEACTIVATED) {
+        return {
+          ...commentObj,
+          authorId: {
+            _id: author._id,
+            name: 'Deleted user',
+            status: AccountStatus.DEACTIVATED
+          }
+        };
+      }
+      return commentObj;
+    });
 
     return {
       ...post.toJSON(),
-      comments,
-      likedByMe,
+      comments: sanitizedComments,
+      likeCount,
+      likedByMe: !!like,
     };
   }
 
-    async attachItinerary(postId: string, authorId: string, dto: AttachItineraryDto) {
+  async attachItinerary(postId: string, authorId: string, dto: AttachItineraryDto) {
     const post = await this.postModel.findById(postId);
     if (!post) throw new NotFoundException('Post not found');
     if (post.authorId.toString() !== authorId) {
       throw new ForbiddenException('You can only edit your own posts');
     }
 
-    // Verify the itinerary exists and belongs to the author
     const itinerary = await this.itineraryModel.findById(dto.itineraryId);
     if (!itinerary) {
       throw new NotFoundException('Itinerary not found');

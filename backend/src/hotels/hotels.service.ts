@@ -1,3 +1,5 @@
+import { readFile } from 'fs/promises';
+import { StoredFilesService } from '../stored-files/stored-files.service';
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { unlink } from 'fs/promises';
@@ -27,6 +29,7 @@ import {
     getSkip,
 } from '../common/utils/pagination.helper';
 import { UpdatePoliciesDto } from './dto/update-policies.dto';
+import { cheapestQualifyingPrice } from './search-price';
 
 @Injectable()
 export class HotelsService {
@@ -37,6 +40,7 @@ export class HotelsService {
         @InjectModel(RoomBlock.name) private readonly blockModel: Model<RoomBlockDocument>,
         @InjectModel(HotelBooking.name)private readonly bookingModel: Model<HotelBookingDocument>,
         @InjectModel(City.name) private readonly cityModel: Model<CityDocument>,
+        private readonly storedFiles: StoredFilesService,
     ) {}
 
     // GEN-12: the itinerary search (ITN-25) finds hotels by the seeded city id, so a hotel's
@@ -76,6 +80,32 @@ export class HotelsService {
         return this.hotelModel
             .findByIdAndUpdate(id, dto, { returnDocument: 'after' })
             .exec();
+    }
+
+    // HTL-05, HTL-06: the moderator's room list, deactivated rooms included
+    async listRooms(hotelId: string, query: PaginationQueryDto) {
+        if (!(await this.findById(hotelId))) {
+            throw new NotFoundException('Hotel not found');
+        }
+        const [items, total] = await Promise.all([
+            this.roomModel.find({ hotelId }).sort({ name: 1 }).skip(getSkip(query)).limit(query.limit).exec(),
+            this.roomModel.countDocuments({ hotelId }).exec(),
+        ]);
+        return buildPaginatedResponse(items, total, query);
+    }
+
+    // HTL-04, HTL-05: a room's bookable ranges with their ids, so they can be edited
+    async listAvailability(hotelId: string, roomId: string, query: PaginationQueryDto) {
+        const room = await this.roomModel.findOne({ _id: roomId, hotelId }).exec();
+        if (!room) {
+            throw new NotFoundException('Room not found in this hotel');
+        }
+        const filter = { roomId: room._id };
+        const [items, total] = await Promise.all([
+            this.availabilityModel.find(filter).sort({ startDate: 1 }).skip(getSkip(query)).limit(query.limit).exec(),
+            this.availabilityModel.countDocuments(filter).exec(),
+        ]);
+        return buildPaginatedResponse(items, total, query);
     }
 
     async createRoom(hotelId: string, dto: CreateRoomDto) {
@@ -403,6 +433,14 @@ export class HotelsService {
         if (!query.cityId && !query.countryCode) {
             throw new BadRequestException('Provide a cityId or a countryCode');
         }
+        // HTL-12: same rule as the flight search (FLT-15)
+        if (
+            query.minPrice !== undefined &&
+            query.maxPrice !== undefined &&
+            query.minPrice > query.maxPrice
+        ) {
+            throw new BadRequestException('Minimum price cannot be greater than maximum price');
+        }
         const { checkIn, checkOut } = parseStay(query.checkIn, query.checkOut);
 
         const hotels = await this.hotelModel
@@ -424,19 +462,14 @@ export class HotelsService {
             freeByHotel.set(key, [...(freeByHotel.get(key) ?? []), room]);
         }
 
-        // enough free rooms, and the largest ones together fit all the guests
+        // HTL-11: enough free rooms that together fit all the guests (price is null otherwise).
+        // HTL-12: the hotel's price is its cheapest QUALIFYING room, one that can hold the guests
+        // together with the other chosen rooms, so the price filter and the "From" price match.
         const matching = hotels
             .map((hotel) => {
                 const free = freeByHotel.get(hotel.id as string) ?? [];
-                const capacity = free
-                    .map((r) => r.maxOccupancy)
-                    .sort((a, b) => b - a)
-                    .slice(0, query.rooms)
-                    .reduce((sum, n) => sum + n, 0);
-                const fits = free.length >= query.rooms && capacity >= query.guests;
-                // HTL-12: the hotel's price is its cheapest free room per night
-                const cheapestPrice = Math.min(...free.map((r) => r.pricePerNight));
-                return { hotel, fits, cheapestPrice };
+                const price = cheapestQualifyingPrice(free, query.guests, query.rooms);
+                return { hotel, fits: price !== null, cheapestPrice: price ?? 0 };
             })
             .filter(
                 ({ hotel, fits, cheapestPrice }) =>
@@ -487,7 +520,7 @@ export class HotelsService {
         return hotel;
     }
 
-    // GEN-08: add one photo, at most 5 per hotel. The 'photos.4 does not exist' filter makes
+        // GEN-08: add one photo, at most 5 per hotel. The 'photos.4 does not exist' filter makes
     // the cap hold even if two uploads arrive at the same moment.
     async addPhoto(id: string, file?: Express.Multer.File) {
         if (!file) {
@@ -510,10 +543,12 @@ export class HotelsService {
             }
             throw new ConflictException(`A hotel can have at most ${MAX_HOTEL_PHOTOS} photos`);
         }
+        // keep a copy in MongoDB so every machine sharing the database can show the photo
+        await this.storedFiles.save('hotels', file.filename, await readFile(file.path));
         return hotel;
     }
 
-    async removePhoto(id: string, filename: string) {
+        async removePhoto(id: string, filename: string) {
         const url = `${HOTEL_PHOTO_URL_PREFIX}${basename(filename)}`;
         const hotel = isValidObjectId(id)
             ? await this.hotelModel
@@ -528,6 +563,7 @@ export class HotelsService {
             throw new NotFoundException('Photo not found for this hotel');
         }
         await unlink(join(HOTEL_PHOTO_DIR, basename(filename))).catch(() => undefined);
+        await this.storedFiles.remove('hotels', basename(filename));
         return hotel;
     }
 }

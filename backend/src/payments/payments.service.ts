@@ -124,8 +124,21 @@ export class PaymentsService {
     return { bookingType, bookingId, acceptedAt };
   }
 
-  // PAY-01: create a PaymentIntent for a Pending Payment booking
+    // PAY-01: create a PaymentIntent for a Pending Payment booking
+  // Payments being created right now, so two simultaneous requests for one booking share one payment.
+  // shortcut: in memory, so it covers one backend process; use a unique index on open payments if the backend is ever scaled out.
+  private readonly creating = new Map<string, Promise<{ paymentId: string; clientSecret: string | null }>>();
+
   async createPayment(userId: string, dto: CreatePaymentDto) {
+    const key = `${userId}-${dto.bookingType}-${dto.bookingId}`;
+    const running = this.creating.get(key);
+    if (running) return running;
+    const created = this.createPaymentOnce(userId, dto).finally(() => this.creating.delete(key));
+    this.creating.set(key, created);
+    return created;
+  }
+
+  private async createPaymentOnce(userId: string, dto: CreatePaymentDto) {
     const stripe = this.requireStripe();
     const bookingService = this.bookingServiceFor(dto.bookingType);
     const booking = await bookingService.findPayable(dto.bookingId);
@@ -140,15 +153,58 @@ export class PaymentsService {
       );
     }
 
-    const currency = this.config.get<string>('defaultCurrency') ?? 'USD';
+    // Calling this twice for the same booking must not create a second payment:
+    // reuse the open PaymentIntent (the user may have reloaded the checkout page).
+    const existing = await this.paymentModel
+      .findOne({
+        bookingType: dto.bookingType,
+        bookingId: dto.bookingId,
+        status: PaymentStatus.PENDING,
+        changeId: { $exists: false },
+      })
+      .sort({ createdAt: -1 })
+      .exec();
+
+    if (existing) {
+      let existingIntent: Stripe.PaymentIntent | null = null;
+      try {
+        existingIntent = await stripe.paymentIntents.retrieve(
+          existing.stripePaymentIntentId,
+        );
+      } catch {
+        existingIntent = null;
+      }
+
+      if (existingIntent?.status === 'succeeded') {
+        // already paid at Stripe: never charge twice, wait for the webhook to confirm
+        throw new ConflictException(
+          'This booking has already been paid and is awaiting confirmation',
+        );
+      }
+      if (
+        existingIntent &&
+        existingIntent.status !== 'canceled' &&
+        existingIntent.client_secret
+      ) {
+        return {
+          paymentId: existing.id,
+          clientSecret: existingIntent.client_secret,
+        };
+      }
+    }
+
+    const currency = this.config.get<string>('defaultCurrency') ?? 'EGP';
 
     const intent = await stripe.paymentIntents.create(
       {
         amount: Math.round(booking.amount * 100),
         currency: currency.toLowerCase(),
+        allowed_payment_method_types: ['card'], // card payments only
         metadata: { bookingType: dto.bookingType, bookingId: dto.bookingId },
       },
-      { idempotencyKey: `payment-${dto.bookingType}-${dto.bookingId}` },
+      {
+        idempotencyKey: `payment-${dto.bookingType}-${dto.bookingId}-${Date.now()}`,
+      },
     );
 
     const payment = await this.paymentModel.create({
@@ -164,7 +220,6 @@ export class PaymentsService {
 
     return { paymentId: payment.id, clientSecret: intent.client_secret };
   }
-
   // FLT-27 / PAY-01: create a PaymentIntent for the price difference of a pending flight change
   async createFlightChangePayment(userId: string, dto: FlightChangePaymentDto) {
     const stripe = this.requireStripe();
@@ -179,12 +234,13 @@ export class PaymentsService {
     // no assertPayable / no policiesAcceptedAt check: policies were already accepted on the
     // original booking and the booking stays Confirmed throughout a change
 
-    const currency = this.config.get<string>('defaultCurrency') ?? 'USD';
+    const currency = this.config.get<string>('defaultCurrency') ?? 'EGP';
 
     const intent = await stripe.paymentIntents.create(
       {
         amount: Math.round(change.amount * 100),
         currency: currency.toLowerCase(),
+        allowed_payment_method_types: ['card'], // card payments only
         metadata: {
           bookingType: BookingType.FLIGHT,
           bookingId: dto.bookingId,
@@ -256,6 +312,7 @@ export class PaymentsService {
       {
         amount: Math.round(amount * 100),
         currency: payment.currency.toLowerCase(),
+        allowed_payment_method_types: ['card'], // card payments only
         metadata: {
           bookingType: payment.bookingType,
           bookingId: payment.bookingId.toString(),
