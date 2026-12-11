@@ -45,7 +45,7 @@ export function BaggagePolicyForm({ airline }: { airline: Airline }) {
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-4">
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Price per extra bag" hint="Platform currency (USD)" error={fieldErrors.price}>
+        <Field label="Price per extra bag" hint="Platform currency (EGP)" error={fieldErrors.price}>
           <input
             type="number"
             min={0.01}

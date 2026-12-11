@@ -245,7 +245,7 @@ export function CheckoutFlow({
               Reference {booking?.reference ?? bookingId}
             </p>
             <p className="text-2xl font-bold text-brand-navy">
-              {formatMoney(booking?.totalPrice ?? 0, booking?.currency ?? "USD")}
+              {formatMoney(booking?.totalPrice ?? 0, booking?.currency ?? "EGP")}
             </p>
           </div>
           {booking?.holdExpiresAt && (
@@ -286,7 +286,7 @@ export function CheckoutFlow({
             options={{ clientSecret: payment.clientSecret }}
           >
             <StripePayForm
-              label={`Pay ${formatMoney(booking?.totalPrice ?? 0, booking?.currency ?? "USD")}`}
+              label={`Pay ${formatMoney(booking?.totalPrice ?? 0, booking?.currency ?? "EGP")}`}
               onSucceeded={() => setStep("processing")}
               onFailed={(reason: string) => setFailure(reason)}
             />

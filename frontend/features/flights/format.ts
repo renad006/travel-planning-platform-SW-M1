@@ -4,7 +4,7 @@ import type { CancellationTier, TimeView } from "./types";
 // GEN-06: flight times are always shown in the AIRPORT's time zone, never the browser's,
 // using Member 1's shared formatInZone().
 
-const PLATFORM_CURRENCY = "USD"; // PAY-04: one platform currency (FlightBooking default)
+const PLATFORM_CURRENCY = "EGP"; // PAY-04: one platform currency (FlightBooking default)
 
 export function formatLocalTime(t: TimeView): string {
   return formatInZone(t.utc, t.timeZone, { hour: "2-digit", minute: "2-digit", hour12: false });
@@ -25,7 +25,7 @@ export function formatDuration(minutes: number): string {
   return h > 0 ? `${h}h ${m.toString().padStart(2, "0")}m` : `${m}m`;
 }
 
-/** Member 1's shared money format in the platform currency, e.g. "USD 200.00". */
+/** Member 1's shared money format in the platform currency, e.g. "EGP 200.00". */
 export function formatMoney(amount: number): string {
   return formatMoneyShared(amount, PLATFORM_CURRENCY);
 }

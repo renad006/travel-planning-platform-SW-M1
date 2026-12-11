@@ -58,7 +58,7 @@ function Inputs({ v, e, set }: { v: Values; e: Errors; set: (p: Partial<Values>)
   return (
     <div className="flex flex-wrap items-start gap-3">
       {cell("totalSeats", "Seats", "1")}
-      {cell("price", "Price (USD)", "0.01")}
+      {cell("price", "Price (EGP)", "0.01")}
       {cell("freeBags", "Free bags", "1")}
       {cell("maxWeightKg", "Max kg per bag", "0.1")}
     </div>

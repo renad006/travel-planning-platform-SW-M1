@@ -54,7 +54,7 @@ export function PaymentDetail({ paymentId }: { paymentId: string }) {
       <div className={card}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-3xl font-bold text-brand-navy">
-            {formatMoney(payment.amount, payment.currency ?? "USD")}
+            {formatMoney(payment.amount, payment.currency ?? "EGP")}
           </p>
           <span
             className={`rounded-full px-3 py-1 text-xs font-semibold text-white ${STATUS_STYLE[payment.status]}`}

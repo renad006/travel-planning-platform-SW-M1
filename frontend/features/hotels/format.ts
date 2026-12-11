@@ -1,6 +1,6 @@
 // PAY-04: one platform currency. shortcut: matches the backend DEFAULT_CURRENCY default,
 // read it from the API if an endpoint ever exposes it.
-export const CURRENCY = "USD";
+export const CURRENCY = "EGP";
 
 export function formatPrice(amount: number): string {
   return new Intl.NumberFormat("en-US", { style: "currency", currency: CURRENCY }).format(amount);
