@@ -104,6 +104,8 @@ Use `lib/api.ts` instead of `fetch`, use design tokens, use `ConfirmDialog` for 
 * **Airline Dashboard (`/dashboard/airline/flights`)**: Interactive UI for moderators to view all their flights, filter by status (Scheduled, Cancelled, Departed), and see seat availability.
 * **Flight Management**: Forms to create new flights, manage cabins (Economy, Business, etc.), and cancel scheduled flights.
 * **Bookings & Export**: A dedicated page to view passenger bookings for a flight and download the passenger list as a CSV file (FLT-29).
+
+
 ## Flight Bookings & Itinerary Budgeting (Member 3)
 
 - **Flight bookings** (`/api/flight-bookings`): Booking summary before payment (FLT-19, FLT-21), atomic 10-minute seat hold so seats can never be overbooked, with a job that releases expired holds (FLT-22). After booking is `Confirmed` with a unique reference and a PDF e-ticket (FLT-23). The user can list their bookings as Upcoming, Past and Cancelled (FLT-25) and cancel one after seeing the refund from the airline's tiers (FLT-26). Ownership is enforced (other users get 404).
@@ -112,6 +114,30 @@ Use `lib/api.ts` instead of `fetch`, use design tokens, use `ConfirmDialog` for 
 - **Sharing** (`/api/shared-itineraries`): Public or private visibility (ITN-20), public search and read-only view for guests, and cloning into a private copy that credits the author (ITN-21).
 - **Bonus, seat selection** (FLT-28): `GET` and `PATCH /api/flight-bookings/:id/seat`. Up to 3 picks per passenger, closes 24 hours before departure, remaining seats are auto-assigned.
 - **Bonus, change flight** (FLT-27): `change-options`, `PATCH` and `DELETE /api/flight-bookings/:id/change-flight`. Same price or cheaper is applied at once (cheaper is refunded). A more expensive flight waits 10 minutes for payment of the difference.
+
+### Frontend (Milestone 2)
+
+All pages live in `frontend/features/flight-bookings` and call the API only through `lib/api.ts`.
+
+* **Booking Wizard** (`/flights/book/[flightId]`): A step bar (Passengers › Review › Payment) guides the user through booking. The Passengers step shows one card per adult, child and infant with name, date of birth (checked against the age group) and passport/ID fields, plus an extra-bags picker per passenger. The Review step shows each flight leg (outbound and return for round trips) with local departure and arrival times, passengers, baggage and the full price breakdown. Confirming holds the seats for 10 minutes and moves to Stripe checkout (FLT-19, FLT-21, FLT-22, GEN-06).
+* **My Flight Bookings** (`/bookings/flights`): Upcoming, Past and Cancelled tabs. Each booking is a card with the route, dates, reference and a colour-coded status badge (Pending Payment, Confirmed, Completed, Expired, Cancelled). Friendly empty states per tab and pagination kept in the URL (FLT-25, GEN-11).
+* **Booking Details & Confirmation** (`/bookings/flights/[id]`): The page checkout returns to after payment. Shows the booking reference, e-ticket number with a **Download e-ticket (PDF)** button, every flight leg, passengers and baggage. A Pending Payment booking shows a live hold countdown with a **Resume payment** button, and a clear message once the hold expires (FLT-23, FLT-25, FLT-22, PAY-01).
+* **Cancel Booking** (on the details page): **Cancel booking** first loads the refund from the airline's tiers, then a confirmation dialog (**Cancel this booking** / **Keep booking**). Cancelled bookings show who cancelled, when, and the refund status (FLT-26, GEN-03, PAY-03).
+* **Bonus, Change Flight** (`/bookings/flights/[id]/change`): The user picks which flight to change and an optional new date, then sees a list of other flights on the same route and cabin. Each option is tagged **Same price**, **Refund …** or **Pay …**. Cheaper or same-price changes apply at once; a pricier one opens an embedded Stripe payment for the difference. Past changes are listed on the booking page (FLT-27).
+* **Bonus, Seat Selection** (`/bookings/flights/[id]/seats`): An interactive seat map per cabin. Pick a passenger, then tap a free seat; taken seats are greyed out and the chosen seat is highlighted. Up to 3 picks per passenger, closes 24 hours before departure, and any passenger without a seat is auto-assigned (FLT-28).
+* **States**: Every page has loading skeletons, error screens with a retry, and empty states; every cancel uses the shared `ConfirmDialog`.
+
+### Cross-Team Bug Fixes (Final T3 Testing)
+During final testing, Member 3 was assigned to test the Hotels module (Member 4). Fixed all 9 bugs found:
+- Fixed the search price and price filter to use the cheapest room that can actually hold the guests, not just the cheapest room in the hotel (HTL-12).
+- Rejected a minimum price greater than the maximum price, so the API returns 400 with a clear message instead of an empty list (HTL-12).
+- Fixed "Back to search" on the hotel page to return to the same results: city, dates, guests, rooms and filters are now kept through the hotel page, the change-dates form and the booking page (GEN-14).
+- Replaced the technical "Provide a cityId or a countryCode" error with a friendly "Choose a city or a country to search." message (HTL-11).
+- Showed hotel moderators a clear message when the admin deactivates their hotel, instead of a bare "Page Not Found" on the dashboard (ACC-15).
+- Added clear messages for empty cancellation tiers ("Fill in or remove this tier.", "Enter the number of days.", "Enter the refund percent.") (HTL-10).
+- Made the bookable-date fields go back to the saved range when the backend rejects an edit, instead of keeping the rejected dates until refresh (HTL-04, HTL-05).
+- Documented every error response (400, 401, 403, 404, 409, 413) of the hotel and hotel-booking endpoints in Swagger, which were showing as "Undocumented" .
+- Removed the test-only `test-confirm` and `test-complete` hotel-booking routes before submission, as agreed with the team.
 
 ## Hotels & Hotel Booking (Member 4)
 
