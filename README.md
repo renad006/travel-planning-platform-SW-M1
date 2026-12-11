@@ -87,6 +87,13 @@ Use `lib/api.ts` instead of `fetch`, use design tokens, use `ConfirmDialog` for 
 - **Bonus, email verification** (ACC-02): new accounts get a verification email (`POST /api/auth/verify-email`, `POST /api/auth/resend-verification`). The link is single use, expires after 24 hours, and only its hash is stored. Unverified users get 403 on flight hold and hotel booking. Accounts created before this feature count as verified.
 - **Bonus, email notifications** (GEN-01-B): every in-app notification also sends an email copy. Email problems never break the action that triggered the notification.
 
+### Frontend & Integration (Milestone 2)
+- **Foundation**: Built the Next.js App Router scaffold, `lib/api.ts` (with 401 silent refresh and retry logic), `lib/api.server.ts` (for SSR), and `AuthProvider` / `useAuth()` (with no localStorage).
+- **Route Protection**: Implemented `proxy.ts` middleware to protect `/my`, `/bookings`, `/checkout`, `/profile`, `/notifications`, and `/dashboard/*`, using `returnTo` redirects for guests (ACC-10).
+- **Shared Components Exported**: `<Pagination />`, `<EmptyState />`, `<LoadingState />`, `<ErrorState />`, `<ConfirmDialog />`, `<FormField />`, `<ImageUploader />`, `<Toast />`, `<StatusBadge />`, `<Countdown />`, `formatInZone()`.
+- **Pages Implemented**: Register (with terms checkbox), Login, Role-based landing, Forgot/Reset Password, Email Verification banner, Change Password (forced), Profile (with account deactivation confirm), Notifications (paginated, tabs, mark as read), Navbar (role-aware), Footer.
+- **Cross-Team Testing (T1)**: Tested the Flights module (Member 2) during final QA. Verified airline dashboard CRUD, flight search, filters, time zones, and details pages. Reported bugs and verified fixes.
+
 ## Airlines & Flights (Member 2)
 
 - **Airlines** (`/api/airlines`): An admin creates an airline (FLT-01). Its moderator edits the name and code and uploads one logo, JPG or PNG up to 5 MB, where a new logo replaces the old one (FLT-01, GEN-08). Public list and details.
@@ -100,10 +107,16 @@ Use `lib/api.ts` instead of `fetch`, use design tokens, use `ConfirmDialog` for 
 - **Status**: A flight becomes `Departed` automatically once its departure time passes (FLT-30).
 - **Time zones** (GEN-06): Every flight time is returned as UTC, local time and the airport's time zone.
 - **Seat inventory**: Holding, confirming and releasing seats is atomic, so held plus booked seats can never exceed a cabin's capacity. Member 3's bookings use these methods.
-### Frontend (Milestone 2)
+
+### Frontend & Integration (Milestone 2)
 * **Airline Dashboard (`/dashboard/airline/flights`)**: Interactive UI for moderators to view all their flights, filter by status (Scheduled, Cancelled, Departed), and see seat availability.
-* **Flight Management**: Forms to create new flights, manage cabins (Economy, Business, etc.), and cancel scheduled flights.
+* **Flight Management**: Forms to create new flights, manage cabins (Economy, Business, etc.), and cancel scheduled flights. Includes baggage and cancellation policy forms.
 * **Bookings & Export**: A dedicated page to view passenger bookings for a flight and download the passenger list as a CSV file (FLT-29).
+* **Public Pages**: 
+  * `/flights`: Dynamic SSR search page with passenger counts, cabin class, price filter, and sorting.
+  * `/flights/[id]`: Flight details page showing local times, baggage, and policies.
+* **Shared Components Exported**: `<FlightSearchForm />` and `<FlightResults />` (accepting `defaultValues` for Member 6's ITN-26 integration).
+* **Cross-Team Testing (T2)**: Tested the Flight Booking and My Bookings flow (Member 3) during final QA. Verified passenger forms, 10-minute holds, Stripe checkout redirects, e-ticket downloads, and cancellations.
 
 
 ## Flight Bookings & Itinerary Budgeting (Member 3)
@@ -147,6 +160,7 @@ During final testing, Member 3 was assigned to test the Hotels module (Member 4)
 - **Hotel bookings** (`/api/hotel-bookings`): Book several rooms in one reservation (HTL-16). A unique room-and-night lock prevents double booking. Rooms are held for 10 minutes and a job releases expired holds (HTL-18). Payments confirms the booking with a unique `HTL-` reference (HTL-17). Upcoming, Past and Cancelled lists (HTL-20).
 - **Cancellation** (`GET .../refund-preview`, `POST .../cancel`): The user sees the refund, then cancels before check-in. The rooms are released and Payments creates the refund (HTL-21).
 - **Moderator view** (`GET /api/hotels/:id/reservations`): Reservations of the moderator's own hotel only (HTL-22).
+- **Reviews** (`/api/hotel-bookings/:id/review`, `/api/hotels/:id/reviews`): After a Completed stay, the guest rates it 1 to 5 with an optional review and can edit or delete it (HTL-23). The hotel page shows the average rating and the reviews, newest first (HTL-24). The hotel's moderator can reply (`POST /api/reviews/:id/reply`, HTL-26, bonus).
 - **Bonus:** Link a booking to an itinerary day (ITN-27, `/api/itineraries/:id/days/:dayId/bookings`) and favourites (BON-02, `/api/favourites`).
 - **Frontend pages** (`frontend/features/hotels`):
   - `/hotels` and `/hotels/[id]`: search with filters, hotel details, free rooms, reviews and the favourite button (HTL-02, HTL-11, HTL-12, HTL-15).
@@ -171,6 +185,25 @@ During final testing, Member 3 was assigned to test the Hotels module (Member 4)
   flight-change payments) splits the refund across all of them correctly.
 - **Idempotency**: all Stripe PaymentIntent/Refund calls use per-flow idempotency keys 
   to prevent duplicate charges or refunds on retry or webhook redelivery.
+
+### Frontend & Integration (Milestone 2)
+- **Checkout Flow (`/checkout/[type]/[id]`)**: 
+  - Displays provider policies (cancellation/baggage/hotel rules) with a mandatory "I accept" checkbox.
+  - Integrates Stripe Elements for secure card entry (no card data hits the backend).
+  - Shows a live 10-minute hold countdown and handles expired holds.
+  - Provides a result page that polls the backend until the webhook confirms the booking.
+- **Payments & Refunds**: 
+  - Payment details page (`/payments/[id]`).
+  - Exported `<RefundStatusBadge />` (shows Pending, Refunded, Failed) used across flight and hotel booking pages.
+- **Reviews (`/hotels/[id]`)**: 
+  - Exported `<ReviewForm />` and `<HotelReviews />` for Member 4's hotel details page.
+  - Allows one rating (1-5) and a 1000-char review per Completed reservation, with edit/delete functionality and average rating recalculation.
+- **Admin Dashboard (`/dashboard/admin`)**:
+  - **Accounts**: Table with search, role/status filters, and pagination. Suspend/reactivate buttons, and password reset.
+  - **Providers**: Create airlines and hotels, create moderators tied to them, and deactivate/reactivate.
+  - **Bookings**: Read-only list of all flight and hotel bookings with type/status/date filters.
+  - **Reports & Audit**: Quick links to Member 7's admin pages.
+- **Cross-Team Testing (T5)**: Tested the Itineraries and Budgeting module (Member 6) during final QA. Verified day reordering, budget conversions, image uploads, PDF exports, and public cloning.
 
 ## Itineraries, Activities & Integration (Member 6)
 
@@ -226,29 +259,23 @@ During final testing, Member 6 was assigned to test the Blog/Community module (M
 - **Likes** (`/api/posts/:id/like`): Like/unlike a post (BLG-06).
 - **Tags** (`/api/tags/:tag/posts`): Get posts by tag (BLG-08).
 - **Rules**: Max 5 tags per post (max 30 chars each). Interaction score determines search ranking. Ownership checks prevent editing others' content.
-- **Comments** (`/api/posts/:id/comments`, `/api/comments`): Add a comment to a published post (BLG-05), edit/delete own comments (BLG-07).
-- **Likes** (`/api/posts/:id/like`): Like/unlike a post, preventing double likes at the DB level (BLG-06).
 - **Authors** (`/api/authors/:id`): Public author page with name, join date, published posts, and public itineraries (BLG-12).
 - **Images** (`/api/posts/:id/images`): Upload/delete images for a post (GEN-08, BLG-10). Max 5 JPG/PNG images, 5MB each. Shared `UploadsService` is available for other modules.
-
 - **Reports & Moderation** (`/api/reports`, `/api/admin/reports`): Users can report content once (GEN-09). Admins can view open reports and resolve them by dismissing, hiding, or deleting the content (GEN-10). Admin actions are audited (GEN-07) and authors are notified.
 - **Bonus (BLG-13)**: Attach an itinerary to a post (`PATCH /api/posts/:id/itinerary`).
 
-- **Public Blog List** (`/blog`): Dynamic SSR page showing published posts, with keyword search and pagination (BLG-02, BLG-09).
-- **Post Detail** (`/blog/[id]`): ISR page showing the full post content, tags, images, and metadata (BLG-02).
-- **Post Detail** (`/blog/[id]`): ISR page showing the full post content, tags, images, and metadata (BLG-02).
-- **Like Button**: Interactive Client Component allowing logged-in users to like/unlike a post (BLG-06).
-- **Comments**: Interactive Client Component showing chronological comments, with add/edit/delete functionality for logged-in users (BLG-05, BLG-07).
-- **Author Profile** (`/authors/[id]`): Public profile showing author name, join date, and their published posts (BLG-12).
-- **Tag Page** (`/tags/[tag]`): Filtered view of all posts with a specific tag (BLG-08).
-- **My Posts** (`/my/posts`): Protected dashboard showing the user's own posts (drafts and published) with edit/delete actions (BLG-03).
-- **Create Post** (`/my/posts/create`): Form to create a post with title, body, max 5 tags, and Draft/Published status (BLG-01, BLG-08).
-- **My Posts Dashboard** (`/my/posts`): Table view of drafts and published posts with Edit and Delete actions (BLG-03).
-- **Create/Edit Post** (`/my/posts/create`, `/my/posts/[id]/edit`): Forms with title, body, tag management (max 5, max 30 chars), and Draft/Published status (BLG-01, BLG-04, BLG-08).
-- **Report Button**: Reusable Client Component that opens a modal to report posts, comments, reviews, or itineraries (GEN-09).
-- **Admin Moderation** (`/dashboard/admin/reports`): Resolve user reports (dismiss, hide, delete) with a custom confirmation modal (GEN-10).
-- **Admin Audit Logs** (`/dashboard/admin/audit-logs`): View a chronological history of all moderation actions (GEN-07).
-- **Images (BLG-10)**: Create/Edit Post forms now use the shared `ImageUploader` component to upload cover images (JPG/PNG, max 5MB).
-- **My Posts Table**: Rows are now clickable to view the post, with a hover tooltip and solid SVG icons for likes/comments (BLG-03).
-- **Bonus (BLG-13)**: Attach an itinerary to a post via a custom dropdown in the Edit Post form.
-- **Bonus (BON-02)**: Added a dedicated Favourites page for viewing, filtering, and managing saved hotels and itineraries, with pagination and a reusable FavouriteButton component.
+### Frontend & Integration (Milestone 2)
+- **Blog Pages**: 
+  - `/blog` (Dynamic SSR with tag filter and search) (BLG-02, BLG-09).
+  - `/blog/[id]` (ISR post detail with images, likes, comments, metadata) (BLG-02, BLG-05, BLG-06).
+  - `/tags/[tag]` (Filtered view of all posts with a specific tag) (BLG-08).
+  - `/authors/[id]` (Author profile with their posts and public itineraries) (BLG-12).
+- **Post Management**: 
+  - `/my/posts` (dashboard with drafts/published, hover tooltips, solid SVG icons) (BLG-03).
+  - `/my/posts/create` and `/my/posts/[id]/edit` (with tag management, image uploads via shared `<ImageUploader />`, and itinerary attachment) (BLG-01, BLG-04, BLG-08, BLG-10).
+- **Moderation & Reporting**: 
+  - Exported `<ReportButton />` used across posts, comments, reviews, and itineraries (GEN-09).
+  - Admin dashboard pages for Reports (`/dashboard/admin/reports`) with custom confirmation modals, and Audit Logs (`/dashboard/admin/audit-logs`) (GEN-07, GEN-10).
+- **Bonus (BON-02)**: Built the Favourites page (`/favourites`) and the reusable `<FavouriteButton />` used on hotels and public itineraries.
+- **Cross-Team Testing (T7)**: Tested the Accounts, Auth, Profile, and Notifications modules (Member 1) during final QA. Verified registration, lockouts, email verification, forced password changes, and role-based redirects.
+
