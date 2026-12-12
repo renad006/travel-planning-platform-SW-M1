@@ -19,7 +19,7 @@ const USER_MENU = [
   { href: "/profile", label: "Profile" },
   { href: "/bookings/flights", label: "My flight bookings" },
   { href: "/bookings/hotels", label: "My hotel reservations" },
-  { href: "/my/itineraries", label: "My itineraries" },
+  { href: "/itineraries", label: "My itineraries" },
   { href: "/my/posts", label: "My posts" },
   { href: "/notifications", label: "Notifications" },
   { href: "/change-password", label: "Change password" },
