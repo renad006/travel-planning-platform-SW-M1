@@ -1,38 +1,29 @@
+
 "use client";
 
-// Explore page — enlarged adventure map.
-// Progressive winding routes, larger floating SVG icons,
-// and prominent treasure destinations.
+// Lightweight Explore adventure map.
+// No SVG masks. Routes draw once, then become dashed.
+// Minimal floating animations for better performance.
 
 const CSS = `
   /* ======================================
-     ROUTE DISCOVERY
+     ROUTE DRAWING
      ====================================== */
 
-  @keyframes explore-route-reveal {
-    0% {
+  @keyframes explore-draw {
+    from {
       stroke-dashoffset: 1000;
       opacity: 0;
     }
-
-    5% {
-      opacity: 1;
-    }
-
-    68% {
+    to {
       stroke-dashoffset: 0;
       opacity: 1;
     }
+  }
 
-    82% {
-      stroke-dashoffset: 0;
-      opacity: 1;
-    }
-
-    95%, 100% {
-      stroke-dashoffset: 1000;
-      opacity: 0;
-    }
+  @keyframes explore-dashes-appear {
+    from { opacity: 0; }
+    to { opacity: 1; }
   }
 
   /* ======================================
@@ -41,39 +32,20 @@ const CSS = `
 
   @keyframes explore-float {
     0%, 100% {
-      transform: translate(0, 0) rotate(-4deg);
+      transform: translateY(0) rotate(-3deg);
     }
-
     50% {
-      transform: translate(6px, -14px) rotate(4deg);
+      transform: translateY(-9px) rotate(3deg);
     }
   }
 
-  @keyframes explore-float-reverse {
+  @keyframes explore-float-alt {
     0%, 100% {
-      transform: translate(0, 0) rotate(3deg);
+      transform: translateY(0) rotate(3deg);
     }
-
     50% {
-      transform: translate(-7px, -12px) rotate(-4deg);
+      transform: translateY(-8px) rotate(-3deg);
     }
-  }
-
-  @keyframes explore-pulse {
-    0%, 100% {
-      transform: scale(1);
-      opacity: .75;
-    }
-
-    50% {
-      transform: scale(1.13);
-      opacity: 1;
-    }
-  }
-
-  @keyframes explore-marker {
-    0%, 100% { opacity: .3; }
-    50% { opacity: .95; }
   }
 
   /* ======================================
@@ -96,67 +68,53 @@ const CSS = `
     height: 100%;
   }
 
-  .explore-map-route {
+  /* Continuous route that draws itself */
+
+  .explore-map-draw {
     fill: none;
     stroke: #d5b893;
-    stroke-width: 5; /* Increased from 4 */
+    stroke-width: 4;
     stroke-linecap: round;
     stroke-linejoin: round;
-    stroke-dasharray: 5 15; /* Slightly larger dashes */
-  }
-
-  .explore-map-mask-path {
-    fill: none;
-    stroke: white;
-    stroke-width: 16;
-    stroke-linecap: round;
     stroke-dasharray: 1000;
     stroke-dashoffset: 1000;
-    animation: explore-route-reveal 17s ease-in-out infinite;
+    opacity: 0;
+    animation: explore-draw 4.5s ease-out forwards;
   }
 
-  .explore-map-mask-path--right {
-    animation-delay: 2.5s;
+  /* Dashed route appears after drawing */
+
+  .explore-map-dashes {
+    fill: none;
+    stroke: #d5b893;
+    stroke-width: 5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 5 15;
+    opacity: 0;
+    animation: explore-dashes-appear .6s ease-out 4.3s forwards;
   }
 
-  /* Icons are scaled independently of the SVG viewBox. */
+  .explore-map-draw--right {
+    animation-delay: .8s;
+  }
 
-  .explore-map-icon {
+  .explore-map-dashes--right {
+    animation-delay: 5.1s;
+  }
+
+  /* Only a few icons float */
+
+  .explore-map-float {
     transform-box: fill-box;
     transform-origin: center;
     animation: explore-float 7s ease-in-out infinite;
   }
 
-  .explore-map-icon-reverse {
+  .explore-map-float-alt {
     transform-box: fill-box;
     transform-origin: center;
-    animation: explore-float-reverse 8s ease-in-out infinite;
-  }
-
-  .explore-map-icon-slow {
-    animation-duration: 10s;
-  }
-
-  .explore-map-icon-fast {
-    animation-duration: 5.5s;
-  }
-
-  .explore-map-icon-delay {
-    animation-delay: -3s;
-  }
-
-  .explore-map-icon-delay-2 {
-    animation-delay: -5s;
-  }
-
-  .explore-map-destination {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: explore-pulse 3.5s ease-in-out infinite;
-  }
-
-  .explore-map-marker {
-    animation: explore-marker 3s ease-in-out infinite;
+    animation: explore-float-alt 8s ease-in-out infinite;
   }
 
   @media (max-width: 1279px) {
@@ -166,15 +124,20 @@ const CSS = `
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .explore-map-mask-path {
+    .explore-map-draw {
       animation: none;
+      stroke-dasharray: none;
       stroke-dashoffset: 0;
+      opacity: 1;
     }
 
-    .explore-map-icon,
-    .explore-map-icon-reverse,
-    .explore-map-destination,
-    .explore-map-marker {
+    .explore-map-dashes {
+      animation: none;
+      opacity: 1;
+    }
+
+    .explore-map-float,
+    .explore-map-float-alt {
       animation: none;
     }
   }
@@ -187,7 +150,7 @@ const CSS = `
 
 function Compass() {
   return (
-    <g className="explore-map-icon explore-map-icon-slow">
+    <g className="explore-map-float">
       <circle
         r="25"
         fill="#faf6f0"
@@ -233,7 +196,7 @@ function Compass() {
 
 function LocationPin() {
   return (
-    <g className="explore-map-icon-reverse">
+    <g>
       <path
         d="
           M0 27
@@ -259,7 +222,7 @@ function LocationPin() {
 
 function TreasureX() {
   return (
-    <g className="explore-map-destination">
+    <g>
       <circle
         r="31"
         fill="#d5b893"
@@ -269,7 +232,11 @@ function TreasureX() {
         strokeDasharray="3 6"
       />
 
-      <circle r="23" fill="#faf6f0" fillOpacity=".85" />
+      <circle
+        r="23"
+        fill="#faf6f0"
+        fillOpacity=".85"
+      />
 
       <path
         d="M-13 -13 L13 13 M13 -13 L-13 13"
@@ -290,7 +257,7 @@ function TreasureX() {
 
 function Binoculars() {
   return (
-    <g className="explore-map-icon explore-map-icon-slow">
+    <g className="explore-map-float-alt">
       <path
         d="M-12 -12 L-17 -21 M12 -12 L17 -21"
         stroke="#6f4d38"
@@ -317,8 +284,21 @@ function Binoculars() {
         strokeLinejoin="round"
       />
 
-      <circle cx="-16" cy="7" r="7" fill="#617891" fillOpacity=".3" />
-      <circle cx="16" cy="7" r="7" fill="#617891" fillOpacity=".3" />
+      <circle
+        cx="-16"
+        cy="7"
+        r="7"
+        fill="#617891"
+        fillOpacity=".3"
+      />
+
+      <circle
+        cx="16"
+        cy="7"
+        r="7"
+        fill="#617891"
+        fillOpacity=".3"
+      />
 
       <path
         d="M-5 0 H5"
@@ -332,15 +312,27 @@ function Binoculars() {
 
 
 /* ======================================
-   SMALL WAYPOINT
+   ROUTE
    ====================================== */
 
-function Waypoint() {
+function Route({ d, side }: { d: string; side: "left" | "right" }) {
+  const right = side === "right";
+
   return (
-    <g className="explore-map-marker">
-      <circle r="5" fill="#617891" fillOpacity=".2" />
-      <circle r="2.5" fill="#617891" />
-    </g>
+    <>
+      {/* Animated solid drawing line */}
+      <path
+        d={d}
+        pathLength={1000}
+        className={`explore-map-draw ${right ? "explore-map-draw--right" : ""}`}
+      />
+
+      {/* Dashed line appears after drawing */}
+      <path
+        d={d}
+        className={`explore-map-dashes ${right ? "explore-map-dashes--right" : ""}`}
+      />
+    </>
   );
 }
 
@@ -361,35 +353,9 @@ function LeftMap() {
         className="explore-map-svg"
         fill="none"
       >
-        <defs>
-          <mask id="explore-left-mask">
-            <path
-              d={route}
-              pathLength={1000}
-              className="explore-map-mask-path"
-            />
-          </mask>
-        </defs>
+        <Route d={route} side="left" />
 
-        <path
-          d={route}
-          className="explore-map-route"
-          mask="url(#explore-left-mask)"
-        />
-
-        <g transform="translate(105 300)">
-          <Waypoint />
-        </g>
-
-        <g transform="translate(145 590)">
-          <Waypoint />
-        </g>
-
-        <g transform="translate(85 900)">
-          <Waypoint />
-        </g>
-
-        {/* Larger floating icons */}
+        {/* Floating decorations */}
 
         <g transform="translate(195 155) scale(1.8)">
           <Compass />
@@ -400,12 +366,10 @@ function LeftMap() {
         </g>
 
         <g transform="translate(65 840) scale(1.8)">
-          <g className="explore-map-icon-reverse explore-map-icon-delay">
-            <LocationPin />
-          </g>
+          <LocationPin />
         </g>
 
-        {/* Large treasure destination */}
+        {/* Final destination */}
 
         <g transform="translate(125 1080) scale(1.8)">
           <TreasureX />
@@ -432,53 +396,23 @@ function RightMap() {
         className="explore-map-svg"
         fill="none"
       >
-        <defs>
-          <mask id="explore-right-mask">
-            <path
-              d={route}
-              pathLength={1000}
-              className="explore-map-mask-path explore-map-mask-path--right"
-            />
-          </mask>
-        </defs>
+        <Route d={route} side="right" />
 
-        <path
-          d={route}
-          className="explore-map-route"
-          mask="url(#explore-right-mask)"
-        />
-
-        <g transform="translate(175 330)">
-          <Waypoint />
-        </g>
-
-        <g transform="translate(115 630)">
-          <Waypoint />
-        </g>
-
-        <g transform="translate(195 925)">
-          <Waypoint />
-        </g>
-
-        {/* Larger floating icons */}
+        {/* Floating decorations */}
 
         <g transform="translate(75 185) scale(1.8)">
           <LocationPin />
         </g>
 
         <g transform="translate(210 480) scale(1.8)">
-          <g className="explore-map-icon-reverse explore-map-icon-fast">
-            <Binoculars />
-          </g>
+          <Binoculars />
         </g>
 
         <g transform="translate(65 790) scale(1.8)">
-          <g className="explore-map-icon explore-map-icon-delay">
-            <Compass />
-          </g>
+          <Compass />
         </g>
 
-        {/* Large treasure destination */}
+        {/* Final destination */}
 
         <g transform="translate(125 1080) scale(1.8)">
           <TreasureX />
@@ -497,7 +431,6 @@ export function ExploreDoodles() {
   return (
     <>
       <style>{CSS}</style>
-
       <LeftMap />
       <RightMap />
     </>
